@@ -57,7 +57,7 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
     return Utils::generate_pdf_poster_block($id);
   }
 
-  // Raw PDF ShortCode
+  /** Raw PDF ShortCode */
   public function raw_pdf($atts) {
     extract(shortcode_atts(array(
       'id' => null,
@@ -75,15 +75,10 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
       return current_user_can('manage_options') ? '<p style="color:red">PDF Poster: Invalid PDF Poster ID.</p>' : '';
     }
 
-    // get_post() still returns a trashed poster, so without this the shortcode kept
-    // rendering a PDF the user had already thrown away.
     if ($post->post_status === 'trash') {
       return current_user_can('manage_options') ? '<p style="color:red">PDF Poster: This PDF Poster is in the trash.</p>' : '';
     }
 
-    // One call, because the handles have to be asked for the same way everywhere: a
-    // page builder rendering this shortcode over admin-ajax never ran
-    // `wp_enqueue_scripts`, so the helper (re)registers before enqueuing.
     Assets::enqueue_viewer_assets();
 
     $block = $this->resolve_block($id, $post);
@@ -95,8 +90,6 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
   public function pdf_embed($atts) {
     $attrs = shortcode_atts($this->pdf_embed_attrs(), $atts);
 
-    // Without a URL the viewer would mount an empty container. Show the shared
-    // empty-state card instead (editors also get the fix).
     if (empty($attrs['url'])) {
       return Utils::pdfp_empty_state('shortcode', array(
         'width' => is_string($attrs['width'] ?? null) ? $attrs['width'] : '100%',
@@ -105,9 +98,6 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
 
     $block = $this->pdf_embed_to_block($attrs);
 
-    // One call, because the handles have to be asked for the same way everywhere: a
-    // page builder rendering this shortcode over admin-ajax never ran
-    // `wp_enqueue_scripts`, so the helper (re)registers before enqueuing.
     Assets::enqueue_viewer_assets();
 
     return render_block($block);
@@ -145,9 +135,6 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
       $title = ucwords(pathinfo($title, PATHINFO_FILENAME));
     }
 
-    // Settings > Quick Embedder > Fullscreen Button. This was hard-coded true, so the
-    // switcher on that screen could never do anything -- it is free now, so it has to
-    // actually reach the shortcode. An absent option keeps the old behaviour.
     $fullscreen = Utils::pdfp_preset('view_fullscreen_btn', '1');
 
     return [

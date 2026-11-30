@@ -39,16 +39,7 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 			}
 		}
 
-		/**
-		 * Options for the Viewer button set.
-		 *
-		 * FlipBook and Slider are free, but they render through dFlip -- so they are only
-		 * offered when that engine is actually on disk. Adobe and Scroll are Pro and are
-		 * not listed at all: this build ships no upgrade modal to intercept the click, so
-		 * a listed-but-locked option could be selected and then refused by
-		 * PDFP_Functions::pdfp_resolve_viewer(). The General section's ledger names them
-		 * instead.
-		 */
+		/** Options for the Viewer button set. */
 		private function viewer_options() {
 			$options = array(
 				'default' => __('Default', 'pdf-poster'),
@@ -70,19 +61,21 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 				'title' => __('General', 'pdf-poster'),
 				'fields' => array(
 					array(
+						'id' => 'source',
+						'type' => 'upload',
+						'title' => __('PDF Source', 'pdf-poster'),
+						'desc' => __('Select or upload your PDF file.', 'pdf-poster'),
+						'library' => 'application/pdf',
+						'sanitize' => array('\\PDFPro\\Helper\\PDFP_Functions', 'pdfp_sanitize_pdf_source'),
+						'attributes' => array('id' => 'picker_field')
+					),
+					array(
 						'id' => 'viewer',
 						'type' => 'button_set',
 						'title' => __('Viewer', 'pdf-poster'),
 						'desc' => __('Select the PDF viewer engine.', 'pdf-poster'),
 						'default' => 'default',
 						'options' => $this->viewer_options()
-					),
-					array(
-						'id' => 'source',
-						'type' => 'upload',
-						'title' => __('PDF Source', 'pdf-poster'),
-						'desc' => __('Select or upload your PDF file.', 'pdf-poster'),
-						'attributes' => array('id' => 'picker_field')
 					),
 					array(
 						'id' => 'flipbook_source_type',
@@ -147,8 +140,6 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 						'type' => 'dimensions',
 						'width' => false,
 						'desc' => __('Set the height of the viewer for mobile.', 'pdf-poster'),
-						// 500, not 400: on a 390px phone an A4/Letter page renders 456px tall
-						// under a 32px toolbar, so 400 cut every portrait page off.
 						'default' => [
 							'height' => 500,
 							'unit' => 'px'
@@ -301,8 +292,6 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 						'type' => 'switcher',
 						'default' => Utils::pdfp_preset('preset_show_download_btn', true),
 						'desc' => __('Display a download button at the top of the viewer.', 'pdf-poster'),
-						// Global (4th arg): Viewer Source lives in General, not in this section,
-						// and without the flag CSF never finds it and hides the switch for good.
 						'dependency' => array('flipbook_source_type', '!=', 'images', true)
 					),
 					array(
@@ -322,6 +311,7 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 					),
 					Utils::pro_feature_list(array(
 						__('Customize Download Button Label', 'pdf-poster'),
+						__('Print Button in Action Bar', 'pdf-poster'),
 						__('Open Fullscreen in New Tab', 'pdf-poster'),
 						__('Custom Actions Position (Top/Bottom)', 'pdf-poster'),
 					)),
@@ -330,13 +320,7 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 		}
 
 
-		/**
-		 * Popup (lightbox) trigger. Free.
-		 *
-		 * Every id here is the `popup_*` key generate_pdf_poster_block() maps into the
-		 * block's popupOptions object, so the shortcode and the block draw the same
-		 * trigger from the same values.
-		 */
+		/** Popup (lightbox) trigger. */
 		public function popup()
 		{
 			\CSF::createSection($this->metabox_prefix, array(
@@ -379,7 +363,7 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 						'title' => __('Image', 'pdf-poster'),
 						'type' => 'media',
 						'library' => 'image',
-						'desc' => __('Select an image to use as the popup trigger.', 'pdf-poster'),
+						'desc' => __('Select an image to use as the popup trigger. Leave it empty to show the PDF’s cover.', 'pdf-poster'),
 						'dependency' => array('popup_trigger_type|popup', '==|==', 'image|1')
 					),
 					array(
@@ -441,24 +425,7 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 			));
 		}
 
-		/**
-		 * Watermark & Branding.
-		 *
-		 * This build draws the TEXT mark in the three text themes and decides where it
-		 * lands (Apply To, Pages). The logo mark, the Custom theme and everything it owns,
-		 * Who Sees It and the Anti-leak pair are Pro -- and they are NOT rendered here as
-		 * inert rows. The ledger at the foot of the section names them instead, which is
-		 * how every other locked group in this metabox reads (see controls(), actions()
-		 * and performance()).
-		 *
-		 * The clamp is not a UI concern either way: PDFP_Functions::pdfp_watermark_resolve()
-		 * is the single point every render path funnels through, so hand-edited meta or a
-		 * poster imported from Pro degrades to a look this build may draw.
-		 *
-		 * Every row below the Enable switch depends on it, so a poster that is not
-		 * watermarked shows one toggle and the intro card -- and the intro card is the one
-		 * thing that depends on the switch being OFF, so the two swap places.
-		 */
+		/** Watermark & Branding. */
 		public function watermark() {
 			\CSF::createSection($this->metabox_prefix, array(
 				'title' => __('Watermark & Branding', 'pdf-poster'),
@@ -476,15 +443,10 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 						__('Your wording, and the look it is stamped in.', 'pdf-poster'),
 						array('watermark_enable', '==', '1')
 					),
-					// No Mark Type row: text is the only mark this build renders, so a
-					// button set with one usable choice would be a control that cannot be
-					// used. The ledger below says what the other two modes are.
 					array(
 						'id' => 'watermark_theme',
 						'title' => __('Theme', 'pdf-poster'),
 						'type' => 'image_select',
-						// Only the themes this build may draw -- pdfp_watermark_thumbs()
-						// filters them, so the picker is right with JavaScript off too.
 						'options' => Utils::pdfp_watermark_thumbs(),
 						'default' => 'confidential',
 						'desc' => __('Three ready-made looks. Each one sets the angle, repeat, weight and blend for you.', 'pdf-poster'),
@@ -508,10 +470,6 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 						'title' => __('Apply To', 'pdf-poster'),
 						'type' => 'checkbox',
 						'inline' => true,
-						// Printing and Downloads are stored and carried through the resolver
-						// already, but nothing writes the mark into either output yet -- that
-						// lands in the next release. Labelled here the same way the block
-						// sidebar labels them, so the two editors do not disagree.
 						'options' => array(
 							'screen'   => __('Viewer', 'pdf-poster'),
 							'print'    => __('Printing · next release', 'pdf-poster'),
@@ -534,9 +492,6 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 						'desc' => __('Brand just the cover, or gate everything after it.', 'pdf-poster'),
 						'dependency' => array('watermark_enable', '==', '1'),
 					),
-					// Gated on the Enable switch like the rows it stands in for: while the
-					// feature is off the intro card above is already doing the selling, and
-					// two pitches stacked on one screen is one too many.
 					array_merge(
 						Utils::pro_feature_list(array(
 							__('Logo Watermark (Image, or Text + Image)', 'pdf-poster'),
@@ -664,13 +619,7 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 			));
 		}
 
-		/**
-		 * Per-poster class and CSS. Free.
-		 *
-		 * generate_pdf_poster_block() maps these into the block's `additional` object,
-		 * so the class lands on the viewer wrapper and the CSS is printed alongside the
-		 * block container -- the same route the block sidebar's Additional panel uses.
-		 */
+		/** Per-poster class and CSS. */
 		public function advanced()
 		{
 			\CSF::createSection($this->metabox_prefix, array(
@@ -687,8 +636,6 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 						'id' => 'custom_css',
 						'title' => __('Custom CSS', 'pdf-poster'),
 						'type' => 'code_editor',
-						// CSF_Field_code_editor reads the mode out of ['settings'], not off
-						// the field root -- a top-level 'mode' is silently ignored.
 						'settings' => array('mode' => 'css'),
 						'desc' => __('CSS for this poster only. Loaded wherever this poster is embedded, on top of the site-wide Custom CSS in Settings.', 'pdf-poster'),
 						'default' => '',

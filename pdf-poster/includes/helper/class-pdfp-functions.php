@@ -41,46 +41,35 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             }
         }
 
-        /**
-         * Resolve a stored PDF reference to a URL this site can actually serve.
-         *
-         * Posters store an absolute URL and nothing else, which is why "some files"
-         * 404 while others load: the moment a site changes domain, switches to HTTPS,
-         * moves to or out of a subdirectory, or is cloned to staging, every URL saved
-         * before the move points at a host that no longer serves that file. PDF.js
-         * turns that 404 into "Missing PDF file." with no hint of the cause.
-         *
-         * Two repairs, cheapest first:
-         *
-         *  1. An attachment id, when the editor recorded one, is authoritative --
-         *     wp_get_attachment_url() rebuilds the URL from wherever the media lives
-         *     today, so the embed survives any move.
-         *  2. Otherwise, rebase a stale uploads URL onto the current uploads baseurl
-         *     and keep it only if the file is really on disk. That covers every poster
-         *     saved before ids were stored, and one file_exists() is the whole cost.
-         *
-         * Anything we cannot prove is ours -- a CDN, Dropbox, Google Drive, a URL
-         * outside the uploads tree -- keeps its address, but only over http(s). The
-         * stored value is author input (a Contributor can write any block attribute),
-         * and the viewer turns it into an iframe src, so a javascript: or data: URL
-         * comes back empty instead of executing for whoever views the poster.
-         *
-         * @param string $url           URL as stored.
-         * @param int    $attachment_id Attachment id, when one was recorded.
-         * @return string
-         */
+        /** Resolve a stored PDF reference to a URL this site can actually serve. */
+        /** PDF Source keeps PDF links only: a .pdf file, a Google Drive / Dropbox link, or a Drive file in the Media Library (ccpigd). */
+        public static function pdfp_sanitize_pdf_source($url) {
+            $url = trim((string) $url);
+            if ('' === $url) {
+                return '';
+            }
+            $url = esc_url_raw($url, array('http', 'https'));
+            if ('' === $url) {
+                return '';
+            }
+            $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+            if (preg_match('/(^|\.)(drive|docs)\.google\.com$|(^|\.)dropbox(usercontent)?\.com$/', $host)) {
+                return $url;
+            }
+            $path = strtolower(rawurldecode((string) wp_parse_url($url, PHP_URL_PATH)));
+            $query = strtolower(rawurldecode((string) wp_parse_url($url, PHP_URL_QUERY)));
+            if ('.pdf' === substr($path, -4) || preg_match('/\.pdf\b/', $query) || preg_match('#/ccpigd/(attachment|preview)/#', $path)) {
+                return $url;
+            }
+            return '';
+        }
+
         public static function pdfp_resolve_file_url($url, $attachment_id = 0) {
             $attachment_id = (int) $attachment_id;
 
             if ($attachment_id > 0 && 'attachment' === get_post_type($attachment_id)) {
                 $resolved = wp_get_attachment_url($attachment_id);
 
-                // Attachment ids are not stable across an import or a clone, so the id is
-                // trusted only while it still names a PDF -- and the same file as the
-                // stored URL. The sidebar's Upload PDF field used to change the URL but
-                // leave the previous id behind, so a mismatched filename means the id
-                // is stale and the URL is what the author picked. Otherwise fall through
-                // to the stored URL.
                 if (is_string($resolved) && '' !== $resolved
                     && self::pdfp_is_pdf_attachment($attachment_id, $resolved)
                     && self::pdfp_same_file_name($url, $resolved)) {
@@ -95,14 +84,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return self::pdfp_safe_file_url(self::pdfp_rebase_uploads_url($url));
         }
 
-        /**
-         * Allow-list the scheme of a document URL: http, https or site-relative.
-         * esc_url_raw() also strips the whitespace and control characters a browser
-         * would ignore, so "java\tscript:" cannot slip past as a different scheme.
-         *
-         * @param string $url URL to check.
-         * @return string The cleaned URL, or '' when the scheme is not allowed.
-         */
+        /** Allow only http, https or site-relative document URLs. */
         public static function pdfp_safe_file_url($url) {
             if (!is_string($url) || '' === trim($url)) {
                 return '';
@@ -111,12 +93,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return esc_url_raw($url, array('http', 'https'));
         }
 
-        /**
-         * Do the stored URL and the attachment's URL name the same file? Only the
-         * filename is compared: the host and uploads path legitimately differ after a
-         * domain change or a clone, which is the case the id exists to repair. An empty
-         * stored URL has nothing to contradict the id, so it matches.
-         */
+        /** Do the stored URL and the attachment's URL name the same file? */
         private static function pdfp_same_file_name($url, $resolved) {
             if (!is_string($url) || '' === trim($url)) {
                 return true;
@@ -132,10 +109,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return wp_basename(rawurldecode($stored)) === wp_basename(rawurldecode($actual));
         }
 
-        /**
-         * Does this attachment id still name a PDF? The extension is accepted too, because
-         * an imported PDF can be recorded as application/octet-stream.
-         */
+        /** Does this attachment id still name a PDF? */
         private static function pdfp_is_pdf_attachment($attachment_id, $url) {
             $mime = get_post_mime_type($attachment_id);
 
@@ -148,14 +122,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return is_string($path) && 'pdf' === strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
         }
 
-        /**
-         * Point a stale uploads URL at this install's uploads directory.
-         *
-         * Only the path *below* the uploads root is trusted from the stored URL; the
-         * scheme, host and uploads root all come from wp_get_upload_dir(). The rebased
-         * URL is returned only when the file is present on disk, so a genuinely deleted
-         * file still surfaces as the 404 it is instead of being papered over.
-         */
+        /** Point a stale uploads URL at this install's uploads directory. */
         private static function pdfp_rebase_uploads_url($url) {
             $uploads = wp_get_upload_dir();
 
@@ -168,10 +135,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 return $url;
             }
 
-            // Everything after the last "/uploads/" segment. Matching on the segment
-            // rather than on the current baseurl is what lets a URL from a differently
-            // laid-out install (subdirectory, renamed content dir, multisite path) be
-            // recognised at all.
             $marker = '/uploads/';
             $at = strrpos($path, $marker);
             if (false === $at) {
@@ -183,8 +146,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 return $url;
             }
 
-            // A name whose JSON \uXXXX escapes lost their backslashes, or null when there
-            // is nothing to repair.
             $repaired = self::pdfp_unmangle_json_escapes($relative);
 
             $rebased = trailingslashit($uploads['baseurl']) . $relative;
@@ -192,7 +153,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 return $url;
             }
 
-            // rawurldecode: the stored URL is encoded, the filesystem is not.
             $basedir = trailingslashit($uploads['basedir']);
 
             if (file_exists($basedir . rawurldecode($relative))) {
@@ -206,13 +166,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $url;
         }
 
-        /**
-         * Undo a stripslashes() that ate the backslashes off JSON unicode escapes,
-         * turning "\u0420" into "u0420" and a non-ASCII filename into gibberish that 404s.
-         *
-         * Runs are decoded whole so a surrogate pair recombines into one character. The
-         * caller only accepts the result when that file is really on disk.
-         */
+        /** Restore JSON unicode escapes stripped by stripslashes(). */
         private static function pdfp_unmangle_json_escapes($relative) {
             if (!preg_match('/u[0-9a-fA-F]{4}/', $relative)) {
                 return null;
@@ -231,16 +185,12 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return (is_string($decoded) && $decoded !== $relative) ? $decoded : null;
         }
 
-        /**
-         * scrambel data removed (premium only)
-         */
+        /** scrambel data removed (premium only) */
         public static function scramble__premium_only($do = 'encode', $data = '') {
             return $data;
         }
 
-        /**
-         * Detect Browser
-         */
+        /** Detect Browser */
         public static function getBrowser() {
             $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
             $browser = "N/A";
@@ -275,17 +225,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return self::pdfp_block_from_meta(pdfp__get_post_meta($id, '_fpdf', true), (int) $id, get_the_title($id));
         }
 
-        /**
-         * The poster block for a set of `_fpdf` metabox values.
-         *
-         * Split out of generate_pdf_poster_block() so the Elementor widget can lay its own
-         * settings out as metabox fields and go through this same converter -- one
-         * mapping from metabox keys to block attributes, not two to keep in step.
-         *
-         * @param callable $meta  Reader with pdfp__get_post_meta()'s signature: ($key, $default, $is_boolean).
-         * @param int      $id    The saved poster's id, or 0 when there is none.
-         * @param string   $title The poster title.
-         */
+        /** The poster block for a set of `_fpdf` metabox values. */
         public static function pdfp_block_from_meta(callable $meta, $id = 0, $title = '') {
             $height = $meta('height', ['height' => 1122, 'unit' => 'px']);
             $width = $meta('width', ['width' => 100, 'unit' => '%']);
@@ -309,9 +249,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             $attrs = [
                 'uniqueId' => wp_unique_id('pdf-poster'),
                 'posterId' => (int) $id,
-                // Resolved rather than echoed: the metabox stores whatever absolute URL
-                // the media modal handed it, which stops being reachable the moment the
-                // site moves. See pdfp_resolve_file_url().
                 'file' => self::pdfp_resolve_file_url($meta('source', ''), (int) $meta('source_id', 0, false)),
                 'title' => $title,
                 'height' => $responsive_height,
@@ -337,7 +274,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 'flipbookSound' => $meta('flipbook_sound', true, true),
             ];
 
-            // CSF gallery stores comma-separated attachment IDs; convert to URLs for the flipbook image pages.
             $fb_images_raw = $meta('flipbook_images', '', false);
             $fb_image_urls = [];
             if (!empty($fb_images_raw)) {
@@ -363,16 +299,12 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 "padding" => $popupBtnPadding
             ];
 
-            // Advanced (metabox > Advanced): the class lands on the viewer wrapper and the
-            // CSS is printed beside the block container by render.php.
             $attrs['additional'] = [
                 'ID' => '',
                 'Class' => $meta('custom_class', '', false),
                 'CSS' => $meta('custom_css', '', false),
             ];
 
-            // Popup / lightbox trigger (metabox > Popup). btnStyles is built above because
-            // popupOptions carries a copy of it.
             $popup_image_height = $meta('popup_image_height', ['height' => 200, 'unit' => 'px']);
             $popup_image_width = $meta('popup_image_width', ['width' => 300, 'unit' => 'px']);
             $popup_image = $meta('popup_image', []);
@@ -390,18 +322,10 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 "btnStyle" => $attrs['btnStyles']
             ];
 
-            // Auto Thumbnail (metabox > Cover). 'default' follows the site setting;
-            // render.php resolves it. coverPdfId is only known when the caller has an id
-            // (the Elementor widget); a poster's PDF is found from its URL, cached.
             $attrs['coverFirst'] = $meta('cover_first', 'default');
             $attrs['coverButtonText'] = (string) $meta('cover_btn_text', '');
             $attrs['coverPdfId'] = (int) $meta('source_id', 0, false);
 
-            // Watermark (metabox > Watermark & Branding). Resolved here rather than mapped
-            // raw: pdfp_watermark_resolve() applies the audience rule, expands the static
-            // placeholders and clamps this build to the text mark and a free theme, so a
-            // poster imported from Pro degrades instead of rendering a Pro look.
-            // CSF's upload field returns an array, the same unwrapping popup_image needs.
             $wm_image = $meta('watermark_image', []);
             $attrs['watermark'] = self::pdfp_watermark_resolve([
                 'enabled'    => $meta('watermark_enable', false, true),
@@ -443,13 +367,11 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
         public function isUnsupportedDevice() {
             $userAgent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
 
-            // Detect iPad
             $isIPad = stripos($userAgent, 'iPad') !== false;
 
-            // Detect iPhone 6
             $isIPhone6 = stripos($userAgent, 'iPhone') !== false &&
                 isset($_SERVER['HTTP_USER_AGENT']) &&
-                preg_match('/iPhone OS [0-10]\/', $userAgent) && // Adjust for iOS versions
+                preg_match('/iPhone OS [0-10]\/', $userAgent) &&
                 stripos($userAgent, '375x667') !== false;
 
             if ($isIPad) {
@@ -485,29 +407,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
         }
 
 
-        /**
-         * Put a badge on an admin submenu entry that is already registered.
-         *
-         * The Analytics entry can badge itself because it calls add_submenu_page()
-         * directly and WordPress prints submenu titles unescaped -- the same reason
-         * core's own update-count bubbles work. Settings cannot: it is created by
-         * CSF::createOptions(), and CSF runs esc_attr() over `menu_title`
-         * (vendor/codestar-framework/classes/admin-options.class.php, add_admin_menu()),
-         * so markup passed there shows up in the sidebar as literal escaped HTML.
-         *
-         * Rewriting $submenu after the menu is built is therefore the only route. Run it
-         * on admin_menu at a priority above everything that registers a page (CSF is 10,
-         * PDFP_AdminLoader::adminMenu is 15).
-         *
-         * Only index 0 is touched -- the menu label. Index 3, the page title CSF already
-         * escaped, is left alone so the browser tab and screen heading stay plain text.
-         *
-         * @param string $parent_slug Parent menu slug, e.g. 'edit.php?post_type=pdfposter'.
-         * @param string $menu_slug   Slug of the submenu entry to badge.
-         * @param string $title_html  Replacement label. Printed unescaped -- build it here,
-         *                            never from request data.
-         * @return bool Whether a matching entry was found.
-         */
+        /** Put a badge on an admin submenu entry that is already registered. */
         public static function pdfp_badge_submenu($parent_slug, $menu_slug, $title_html)
         {
             if (empty($GLOBALS['submenu'][$parent_slug]) || !is_array($GLOBALS['submenu'][$parent_slug])) {
@@ -524,22 +424,14 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return false;
         }
 
-        /**
-         * Standalone PRO badge for a single locked option inside an otherwise usable field.
-         */
+        /** Standalone PRO badge for a single locked option inside an otherwise usable field. */
         public static function pdfp_pro_badge($label = 'PRO') {
             return '<span class="pdfp-pro-badge">' . esc_html($label) . '</span>';
         }
 
 
 
-        /**
-         * Is the dFlip flipbook engine available in this build?
-         *
-         * The FlipBook / Slider / Scroll viewers all depend on assets/dflip. Kept as a
-         * capability check rather than a hard-coded true so a package built without the
-         * engine degrades to the bundled PDF.js viewer instead of rendering nothing.
-         */
+        /** Is the dFlip flipbook engine available in this build? */
         public static function pdfp_has_flipbook_engine() {
             static $has = null;
 
@@ -550,22 +442,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $has;
         }
 
-        /**
-         * What an embed shows when it has no document: a block saved before a file was
-         * picked, a poster with an empty PDF field, `[pdf_embed]` without a url, or an
-         * Elementor widget with nothing chosen. It used to print an empty container.
-         *
-         * Self-contained on purpose (inline <style>, printed once per request): the
-         * `[pdf_embed]` and Elementor paths return before render_block() runs, so the
-         * block stylesheet is not guaranteed to be on the page.
-         *
-         * Visitors get a calm "not available" card. Anyone who can edit posts also gets
-         * a one-line fix for the place they embedded it -- never shown to visitors.
-         *
-         * @param string $context  block | poster | shortcode | elementor | elementor-poster
-         * @param array  $args     width, theme (light|dark|auto), poster_id
-         * @return string HTML
-         */
+        /** Render the empty state for an embed with no document. */
         public static function pdfp_empty_state($context = 'block', $args = array())
         {
             static $styled = false;
@@ -573,8 +450,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             $width = isset($args['width']) && is_string($args['width']) && $args['width'] !== '' ? $args['width'] : '100%';
             $theme = isset($args['theme']) && in_array($args['theme'], array('light', 'dark', 'auto'), true) ? $args['theme'] : 'light';
             $poster_id = isset($args['poster_id']) ? absint($args['poster_id']) : 0;
-            // The block's own align (none|wide|full) and Additional CSS class, so the outer
-            // wrapper is sized by the theme's layout exactly like the real viewer's wrapper.
             $align = isset($args['align']) && is_string($args['align']) && $args['align'] !== '' ? $args['align'] : 'none';
             $class = isset($args['class']) && is_string($args['class']) ? trim($args['class']) : '';
 
@@ -607,8 +482,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             if (!$styled) {
                 $styled = true;
                 $out .= '<style id="pdfp-empty-state-css">'
-                    // The outer wrapper gets NO width rules: a block theme's constrained layout
-                    // (content-size max-width + auto margins) applies to it as to any block.
                     . '.pdfp_empty_wrap{box-sizing:border-box}'
                     . '.pdfp_empty_state{box-sizing:border-box;max-width:100%;min-width:min(100%,340px);margin:0 auto;min-height:240px;display:flex;align-items:center;justify-content:center;padding:36px 24px;text-align:center;border:1.5px dashed #cbd2dc;border-radius:12px;background:linear-gradient(180deg,#fafbfc 0%,#f2f4f7 100%);color:#475467;font-family:inherit;line-height:1.5}'
                     . '.pdfp_empty_state *{box-sizing:border-box}'
@@ -653,20 +526,10 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 . ($hint !== '' ? '<p class="pdfp_empty_hint"><strong>' . esc_html__('Only you can see this:', 'pdf-poster') . '</strong> ' . $hint . '</p>' : '')
                 . '</div></div></div>';
 
-            /**
-             * Filter the empty-state markup (e.g. to hide it from visitors: return '').
-             */
             return apply_filters('pdfp_empty_state_html', $out, $context, $args);
         }
 
-        /**
-         * Resolve the viewer engine, enforcing capability server-side.
-         *
-         * FlipBook and Slider are free, but they render through dFlip, so they are only
-         * honoured when that engine is on disk. Adobe needs the premium PDF Embed bridge
-         * and Scroll is premium-only; both fall back to the bundled PDF.js viewer so a
-         * value carried over from a Pro export can never render an empty container.
-         */
+        /** Resolve the viewer engine, enforcing capability server-side. */
         public static function pdfp_resolve_viewer($viewer) {
             if ($viewer === true) {
                 $viewer = 'adobe';
@@ -682,15 +545,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
         }
 
 
-        /**
-         * Where every "go Pro" link in the admin points.
-         *
-         * Pricing is a route inside the dashboard SPA, not a menu page of its own, so the
-         * link is the dashboard screen plus a hash -- admin.php?page=pdf-poster-pricing
-         * is not a registered page and lands on "You do not have sufficient permissions".
-         * One accessor so the route only has to be corrected in one place if it moves
-         * again; the JS side's copy lives in src/blocks/pdf-poster/utils.js.
-         */
+        /** Where every "go Pro" link in the admin points. */
         public static function pricing_url() {
             return admin_url('edit.php?post_type=pdfposter&page=pdf-poster#/pricing');
         }
@@ -702,27 +557,12 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             );
         }
 
-        /**
-         * The small lock used on every gated row, inline so it needs no asset and
-         * inherits the row colour. Shared with PDFP_SidebarCards so the metabox card
-         * and the side-column card mark locked settings the same way.
-         */
+        /** The small lock used on every gated row, inline so it needs no asset and inherits the row colour. */
         public static function lock_icon() {
             return '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="1.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
         }
 
-        /**
-         * The card that lists the settings a section keeps shut on the free build.
-         *
-         * Same ledger surface as the cards in the side column (PDFP_SidebarCards):
-         * ink border, a ruled header strip naming what it reports, hairline-ruled
-         * feature cells and a single blue CTA. Styles live in src/admin.scss under
-         * .pdfp-ledger--wide -- build/admin.css is enqueued on every admin screen, so
-         * the metabox and the settings pages both pick them up.
-         *
-         * @param array $features Labels of the gated settings, in the order shown.
-         * @return array CSF 'content' field.
-         */
+        /** The card that lists the settings a section keeps shut on the free build. */
         public static function pro_feature_list($features) {
             $features = array_filter((array) $features);
             $total = count($features);
@@ -798,23 +638,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
         }
 
 
-        /**
-         * ------------------------------------------------------------------
-         * Document Insights  (view / download counting)
-         * ------------------------------------------------------------------
-         * Everything here is shared between the render path (which only STAMPS a
-         * document key into the markup) and the track endpoint (which counts). No
-         * counting ever happens during render: render.php runs on a cache miss, so a
-         * counter living there records one view per cache generation instead of one
-         * per visitor.
-         */
-
-        /**
-         * All-time totals for one document, straight from the rollup table.
-         *
-         * @param string $doc_key A key from pdfp_doc_key().
-         * @return array{views:int,downloads:int,prints:int,last_day:?string}
-         */
+        /** All-time totals for one document, straight from the rollup table. */
         public static function pdfp_doc_totals($doc_key)
         {
             global $wpdb;
@@ -850,20 +674,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             );
         }
 
-        /**
-         * TODAY's counters for one document. The free tier's entire readout.
-         *
-         * One row on the (doc_id, day) unique key -- the cheapest read in the feature,
-         * which is why this is the slice that can be given away.
-         *
-         * `day` is written by PDFP_Track::record() with current_time(), so it is read
-         * back with current_time() too. Using gmdate() here would silently disagree with
-         * the counter by the site's UTC offset, and the number would appear to reset at
-         * the wrong hour.
-         *
-         * @param string $doc_key A key from pdfp_doc_key().
-         * @return array{views:int,downloads:int}
-         */
+        /** TODAY's counters for one document. */
         public static function pdfp_doc_today($doc_key)
         {
             global $wpdb;
@@ -897,18 +708,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             );
         }
 
-        /**
-         * The first day anything was ever counted, site-wide or for one document.
-         *
-         * Serves both tiers from one query. Free uses it for the "Counting since" line
-         * that gives today's number a provenance; Pro uses it to clip the chart, because
-         * a range that starts before this date is not "nobody read anything" -- it is
-         * "not measured yet", and zero-filling it makes a good first week look like a
-         * failure.
-         *
-         * @param string $doc_key Optional. Narrow to one document.
-         * @return string|null Y-m-d, or null if nothing has ever been counted.
-         */
+        /** The first day anything was ever counted, site-wide or for one document. */
         public static function pdfp_first_day($doc_key = '')
         {
             global $wpdb;
@@ -931,18 +731,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $day ? $day : null;
         }
 
-        /**
-         * Today's counters for every SAVED poster, keyed by post id.
-         *
-         * For the list table, which draws two cells per row over twenty rows. Reading each
-         * one on its own would be forty queries; today's rows are at most one per document
-         * that has actually been opened today, so fetching the lot once is both cheaper and
-         * simpler. Held in a static for the rest of the request.
-         *
-         * Only `p:` rows are returned -- url-keyed embeds have no row on this screen.
-         *
-         * @return array<int, array{views:int,downloads:int}>
-         */
+        /** Today's counters for every SAVED poster, keyed by post id. */
         public static function pdfp_today_rows_by_post()
         {
             static $rows = null;
@@ -976,17 +765,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $rows;
         }
 
-        /**
-         * One line of provenance to sit under a "today" number.
-         *
-         * A bare 0 reads as a broken feature. It has three quite different causes -- the
-         * owner switched counting off, counting is on but this document has never been
-         * opened, or it has been read before but not yet today -- and each deserves its
-         * own sentence. This is the only place that decides which.
-         *
-         * @param string $doc_key
-         * @return string Plain text, ready to escape.
-         */
+        /** One line of provenance to sit under a "today" number. */
         public static function pdfp_counting_since_text($doc_key)
         {
             if (!self::pdfp_tracking_enabled()) {
@@ -1006,26 +785,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             );
         }
 
-        /**
-         * How much history is already recorded, and therefore how much a licence reads back.
-         *
-         * The free Analytics screen's whole pitch rests on this being the site's OWN
-         * number rather than a feature list, so it is counted, not estimated:
-         * COUNT(DISTINCT day) is literally "days recorded", where the calendar span
-         * between the first row and today would also count weeks a site sat idle and
-         * overstate the offer.
-         *
-         * Both figures EXCLUDE today, because today is already readable on every tier --
-         * what a licence unlocks is everything before midnight. A site counting for the
-         * first time today therefore reports zero days, which is the truth and is the
-         * case the card has separate copy for.
-         *
-         * Free-build only by call site: nothing Pro draws needs it, and it is two
-         * aggregates over the whole table.
-         *
-         * @param string $doc_key Optional single document.
-         * @return array{days:int,rows:int,firstDay:string|null}
-         */
+        /** How much history is already recorded, and therefore how much a licence reads back. */
         public static function pdfp_recorded_history($doc_key = '')
         {
             global $wpdb;
@@ -1036,13 +796,10 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             $doc = self::pdfp_is_doc_key($doc_key) ? $doc_key : '';
             $today = current_time('Y-m-d');
 
-            // The classic editor's side box asks twice -- once for the panel, once to
-            // label its button -- and they must not disagree either.
             if (isset($cache[$doc])) {
                 return $cache[$doc];
             }
 
-            // `rows` is reserved in MySQL 8, hence the alias.
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $row = $wpdb->get_row(
                 $wpdb->prepare(
@@ -1063,21 +820,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $cache[$doc];
         }
 
-        /**
-         * The locked-history block for the classic editor's side box.
-         *
-         * The same three moves as the Analytics screen and the block sidebar, at side-box
-         * width: the real figures stay sharp above this, the withholding is COUNTED, and
-         * the shape is an example -- frosted and labelled, because no daily figure for a
-         * past day is read on a free build, so there is no numeral here for the blur to
-         * be hiding.
-         *
-         * .pdfp-lock-field on the wrapper is what the existing PDFP_ProModal click
-         * handler listens for, so the whole block stays the way into the upgrade modal.
-         *
-         * @param string $doc_key
-         * @return string Built and escaped, ready to echo.
-         */
+        /** The locked-history block for the classic editor's side box. */
         public static function pdfp_locked_history_html($doc_key) {
             $days = (int) self::pdfp_recorded_history($doc_key)['days'];
 
@@ -1098,8 +841,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                     : __('Recording now', 'pdf-poster')
             ) . '<em>' . esc_html__('example', 'pdf-poster') . '</em></span>';
 
-            // An example shape, not a measurement: fixed points, blurred in CSS, and
-            // marked presentational so it is never announced as data.
             $html .= '<svg class="pdfp-insights-veil" viewBox="0 0 260 44" role="presentation">'
                 . '<polyline fill="none" stroke="#146ef5" stroke-width="2" stroke-linejoin="round"'
                 . ' stroke-linecap="round" points="4,33 25,26 46,30 67,19 88,24 109,13 130,21 151,11'
@@ -1124,17 +865,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $html . '</a>';
         }
 
-        /**
-         * Daily view counts for one document, most recent last, zero-filled.
-         *
-         * Zero-filling matters for a sparkline: a gap that is simply skipped draws a
-         * straight line across days nobody read anything, which is a different shape from
-         * the truth.
-         *
-         * @param string $doc_key
-         * @param int    $days
-         * @return int[]
-         */
+        /** Daily view counts for one document, most recent last, zero-filled. */
         public static function pdfp_doc_series($doc_key, $days = 14) {
             global $wpdb;
 
@@ -1175,31 +906,12 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $out;
         }
 
-        /**
-         * The 14-day trend graphic: sparkline plus its percentage change.
-         *
-         * Hand-authored SVG, mirroring the <Spark> component in the block sidebar so both
-         * editors show the same shape from the same numbers.
-         *
-         * Drawn even when the window is empty. Returning '' there made the licensed side
-         * box SHORTER than the free one, which shows an example shape in the same place,
-         * and a chart that vanishes when a number reaches zero reads as broken rather
-         * than as empty. The old worry -- a flat blue line looking like steady traffic --
-         * is answered by the finish instead: the empty line drops to the slate the rest
-         * of the admin uses for absent values, loses its endpoint dot, and is labelled
-         * "no views yet" in words beside it.
-         *
-         * @param string $doc_key
-         * @param int    $days
-         * @return string HTML
-         */
+        /** The 14-day trend graphic: sparkline plus its percentage change. */
         public static function pdfp_insights_trend_html($doc_key, $days = 14)
         {
             $series = self::pdfp_doc_series($doc_key, $days);
             $count = count($series);
 
-            // Two points minimum: one day cannot draw a line. The values are not
-            // tested -- an empty window is a state to render, not a reason to hide.
             if ($count < 2) {
                 return '';
             }
@@ -1227,8 +939,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 $last_y = $y;
             }
 
-            // Split the window in half and compare, the same arithmetic the read model
-            // uses for the block sidebar, so the two never disagree.
             $half = (int) floor($count / 2);
             $recent = array_sum(array_slice($series, $half));
             $earlier = array_sum(array_slice($series, 0, $half));
@@ -1246,8 +956,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 . '<polyline fill="none" stroke="' . esc_attr($stroke) . '" stroke-width="2" stroke-linejoin="round"'
                 . ' stroke-linecap="round" points="' . esc_attr(implode(' ', $points)) . '" />';
 
-            // No endpoint dot on an empty window: a marked "latest value" implies there
-            // is a value to mark.
             if (!$empty) {
                 $html .= '<circle cx="' . esc_attr(round($last_x, 1)) . '" cy="' . esc_attr(round($last_y, 1)) . '"'
                     . ' r="3.2" fill="' . esc_attr($stroke) . '" stroke="#fff" stroke-width="2" />';
@@ -1275,15 +983,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $html . '</div>';
         }
 
-        /**
-         * Views and Downloads as two tiles, plus the trend graphic underneath.
-         *
-         * The shape the block sidebar uses, so the classic editor's side box is the same
-         * panel rather than a second design of the same information.
-         *
-         * @param int $post_id
-         * @return void
-         */
+        /** Views and Downloads as two tiles, plus the trend graphic underneath. */
         public static function pdfp_render_insights_panel($post_id)
         {
             $post_id = (int) $post_id;
@@ -1294,13 +994,8 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
 
             $doc = 'p:' . $post_id;
 
-            // Free build: real numbers, for today. The box keeps its place and its shape;
-            // what is withheld is every reading of the past, and the note that says so is
-            // a link to the pricing screen.
             if (!self::pdfp_analytics_available()) {
                 $counting = self::pdfp_tracking_enabled();
-                // Only queried when there is a figure to show: with counting off the
-                // tiles render an em dash, so the row lookup would be thrown away.
                 $today = $counting ? self::pdfp_doc_today($doc) : array('views' => 0, 'downloads' => 0);
 
                 echo '<div class="pdfp-insights pdfp-insights-compact">';
@@ -1312,11 +1007,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 );
 
                 foreach ($tiles as $label => $value) {
-                    // With counting switched off there is no figure, and a hard 0 would
-                    // claim the document was measured and nobody looked -- a different
-                    // (and untrue) fact. Same em dash the PDF Posters columns use, with
-                    // the reason in a screen-reader label; the note below says it in
-                    // words for everyone else.
                     $figure = $counting
                         ? '<span class="pdfp-insight-value">'
                             . esc_html(number_format_i18n((int) $value)) . '</span>'
@@ -1339,9 +1029,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                     esc_html(self::pdfp_counting_since_text($doc))
                 );
 
-                // A PRO chip beside a sentence names the price list. The block below
-                // names the site's own past instead, which is the thing a licence
-                // actually reads back.
                 // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- built and escaped in pdfp_locked_history_html()
                 echo self::pdfp_locked_history_html($doc);
 
@@ -1372,12 +1059,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             echo '</div>';
         }
 
-        /**
-         * Every PDF URL embedded in a post's content, block or shortcode.
-         *
-         * @param string $content
-         * @return string[]
-         */
+        /** Every PDF URL embedded in a post's content, block or shortcode. */
         public static function pdfp_extract_embed_files($content)
         {
             $files = array();
@@ -1386,8 +1068,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 foreach (parse_blocks($content) as $block) {
                     $stack = array($block);
 
-                    // Blocks nest -- an embed inside a column inside a group is normal --
-                    // so walk the tree rather than only its top level.
                     while ($stack) {
                         $current = array_pop($stack);
 
@@ -1412,20 +1092,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return array_unique($files);
         }
 
-        /**
-         * Which page each url-keyed embed currently lives on.
-         *
-         * Built by reading post content, not from tracking data. `origin_post_id` on the
-         * stats row only gets filled the next time someone views a document, so it is
-         * blank for everything recorded before that column existed -- and it goes stale
-         * if an embed is moved to another page. Scanning content answers "where is this
-         * embedded *now*", which is the question the report is really asking.
-         *
-         * Cached for five minutes: it is one indexed-ish query plus a parse, and the
-         * report asks for up to twenty rows at once.
-         *
-         * @return array<string,int> doc key => post id
-         */
+        /** Which page each url-keyed embed currently lives on. */
         public static function pdfp_embed_origin_map()
         {
             $cached = get_transient('pdfp_embed_origins');
@@ -1435,8 +1102,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
 
             global $wpdb;
 
-            // pdfposter is excluded on purpose: a block inside a saved poster resolves to
-            // a `p:<id>` key, never a `u:` one, so it would only ever add wrong entries.
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $rows = $wpdb->get_results(
                 "SELECT ID, post_content FROM {$wpdb->posts}
@@ -1454,8 +1119,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 foreach (self::pdfp_extract_embed_files($row['post_content']) as $file) {
                     $key = self::pdfp_doc_key($file, 0);
 
-                    // First match wins, and rows arrive newest-modified first, so the most
-                    // recently edited page is the one a reader is sent to.
                     if ($key !== '' && !isset($map[$key])) {
                         $map[$key] = (int) $row['ID'];
                     }
@@ -1474,14 +1137,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $wpdb->prefix . 'pdfposter_stats';
         }
 
-        /**
-         * Strip a file URL down to the part that identifies the document.
-         *
-         * Scheme, query and fragment all vary for the same file (http vs https, a
-         * cache-buster, a Drive `usp=` tail) and would otherwise split one document
-         * into several. Host is lower-cased; the path is kept as-is because it is
-         * case-sensitive on most servers.
-         */
+        /** Strip a file URL down to the part that identifies the document. */
         public static function pdfp_normalize_url($url)
         {
             $url = trim((string) $url);
@@ -1500,15 +1156,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $host . rtrim($path, '/');
         }
 
-        /**
-         * The identity a document is counted under.
-         *
-         * A saved PDF Poster gets `p:<post id>`, so its counts can be read back with a
-         * plain meta lookup and shown on the post list. Anything embedded ad hoc --
-         * `[pdf_embed url="..."]`, a block dropped straight on a page, a remote CDN file
-         * -- gets `u:<sha1 of the normalised url>`. That second case is exactly what the
-         * market leader cannot count, because it keys on Media Library attachments.
-         */
+        /** The identity a document is counted under. */
         public static function pdfp_doc_key($file, $poster_id = 0)
         {
             $poster_id = (int) $poster_id;
@@ -1524,7 +1172,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return 'u:' . sha1($normalized);
         }
 
-        /** Does this string look like a key we issued? Used to reject junk payloads. */
+        /** Does this string look like a key we issued? */
         public static function pdfp_is_doc_key($key)
         {
             return (bool) preg_match('/^(p:[1-9][0-9]{0,18}|u:[0-9a-f]{40})$/', (string) $key);
@@ -1539,46 +1187,19 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return 0;
         }
 
-        /**
-         * Can this build read the HISTORY back?
-         *
-         * The tier line, and the only place it lives. Every build counts (see
-         * pdfp_should_count()); every build shows TODAY (see pdfp_doc_today()). What a
-         * licence unlocks is every reading of the past: all-time totals, ranges, the
-         * chart, the previous-period delta, the sparkline and trend, the busiest day, the
-         * ranking and the CSV.
-         *
-         * Because it is checked at read time and never written into a row, entitlement can
-         * change in either direction for free -- upgrading reveals the history a free site
-         * already accumulated, and a lapsed licence simply re-locks it without deleting
-         * anything.
-         *
-         * Kept separate from pdfp_tracking_enabled(), which is the site owner's switch.
-         * The two answer different questions and the UI needs to tell them apart: "not in
-         * your plan" and "you turned it off" call for different words and different
-         * controls.
-         */
+        /** Can this build read the HISTORY back? */
         public static function pdfp_analytics_available()
         {
             return false;
         }
 
-        /**
-         * Are the site's own editors kept out of the numbers?
-         *
-         * A setting, not a fact -- so any UI that tells the reader "your own visits are
-         * not counted" has to ask first. Reads the same preset pdfp_should_count()
-         * enforces, so the promise and the behaviour cannot drift apart.
-         */
+        /** Are the site's own editors kept out of the numbers? */
         public static function pdfp_excluding_editors()
         {
             return self::pdfp_preset('pdfp_tracking_exclude_editors', '1') === '1';
         }
 
-        /**
-         * Settings > Performance > Lazy Loading. Missing means on: the key only exists
-         * once the settings screen has been saved after this field was added.
-         */
+        /** Settings > Performance > Lazy Loading. */
         public static function pdfp_lazy_loading_enabled()
         {
             $settings = get_option('fpdf_option');
@@ -1588,7 +1209,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return (string) $settings['pdfp_lazy_loading'] === '1';
         }
 
-        /** Is counting switched on for this site at all? Default on. */
+        /** Is counting switched on for this site at all? */
         public static function pdfp_tracking_enabled()
         {
             $settings = get_option('fpdf_option');
@@ -1598,29 +1219,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return (string) $settings['pdfp_tracking_enable'] === '1';
         }
 
-        /**
-         * Who is actually making this request?
-         *
-         * Not the same question as is_user_logged_in(), and the difference is why
-         * "Exclude Logged-in Editors" silently did nothing.
-         *
-         * The beacon posts to a public REST route carrying cookies but NO nonce -- on
-         * purpose, because a nonce baked into cached HTML expires and takes counting
-         * down with it. But core's rest_cookie_check_errors() treats a nonce-less
-         * request as anonymous and calls wp_set_current_user(0) during
-         * authentication, before any route callback runs. So by the time the track
-         * endpoint asks, an administrator's request looks exactly like a stranger's:
-         * is_user_logged_in() is false, current_user_can() is false, and every editor
-         * on the site was being counted as an audience.
-         *
-         * Reading the logged-in cookie directly answers the question core threw away.
-         * It is a READ, never a login -- nothing is written to the session, no
-         * capability is granted, and the answer is only ever used to SUPPRESS a
-         * count. Whether the request is authorised does not enter into it: the route
-         * grants nothing, so there is nothing here for a forged request to gain.
-         *
-         * @return int User id, or 0 for a genuine visitor.
-         */
+        /** Who is actually making this request? */
         public static function pdfp_current_visitor_id()
         {
             $user_id = get_current_user_id();
@@ -1632,40 +1231,18 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 return 0;
             }
 
-            // '' means "read it out of $_COOKIE"; the scheme picks LOGGED_IN_COOKIE,
-            // which is the one present on a plain front-end request over either
-            // protocol. Expiry and session token are validated for us.
             $user_id = (int) wp_validate_auth_cookie('', 'logged_in');
 
             return $user_id > 0 ? $user_id : 0;
         }
 
-        /**
-         * Should this particular request be counted?
-         *
-         * Called by the endpoint, not by render, so it can see the real visitor rather
-         * than whoever happened to warm the cache.
-         */
+        /** Should this particular request be counted? */
         public static function pdfp_should_count()
         {
-            // Deliberately NOT gated on entitlement. Every build counts; what a licence
-            // buys is the right to read the history back (see pdfp_analytics_available(),
-            // which guards the readers instead).
-            //
-            // Writing unconditionally is what makes upgrading instant: the rows a free
-            // site accumulated are ordinary rows, so the moment a licence activates the
-            // range readers simply stop refusing and the chart is already full. Stamping
-            // entitlement into the data would turn every purchase, lapse and renewal into
-            // a migration.
             if (!self::pdfp_tracking_enabled()) {
                 return false;
             }
 
-            // Staff previewing their own site are not an audience. Default on.
-            //
-            // Resolved through pdfp_current_visitor_id() rather than current_user_can(),
-            // because this runs inside a nonce-less REST request where core has already
-            // reset the current user to 0 -- see that method.
             $exclude_editors = self::pdfp_preset('pdfp_tracking_exclude_editors', '1') === '1';
             if ($exclude_editors) {
                 $pdfp_user_id = self::pdfp_current_visitor_id();
@@ -1689,13 +1266,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return true;
         }
 
-        /**
-         * Crude but effective bot check.
-         *
-         * The real defence is architectural: counting happens from a JS beacon, and the
-         * crawlers that matter fetch HTML and stop. This only catches the headless
-         * minority that does execute scripts.
-         */
+        /** Crude but effective bot check. */
         public static function pdfp_is_bot()
         {
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -1719,14 +1290,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return false;
         }
 
-        /**
-         * A per-visitor identifier that cannot be turned back into a person.
-         *
-         * sha1(daily salt + ip + user agent). The salt is regenerated every day and the
-         * previous one is thrown away, so today's hashes cannot be matched against
-         * yesterday's and no raw IP is ever written anywhere. Used only as a transient
-         * key for de-duplication -- in v2.6.0 it is never stored in a table.
-         */
+        /** A per-visitor identifier that cannot be turned back into a person. */
         public static function pdfp_visitor_hash()
         {
             $day = gmdate('Y-m-d');
@@ -1748,28 +1312,13 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
         }
 
 
-        /**
-         * Watermark themes the free build may render.
-         *
-         * The three TEXT themes. The logo themes need the image mark, and Custom is the
-         * escape hatch that unlocks every THEME_OWNED row -- both stay Pro.
-         */
+        /** Watermark themes the free build may render. */
         public static function pdfp_watermark_free_themes()
         {
             return apply_filters('pdfp_watermark_free_themes', array('confidential', 'draft', 'wash'));
         }
 
-        /**
-         * ------------------------------------------------------------------
-         * Watermark & Branding
-         * ------------------------------------------------------------------
-         * The panel stores TOKENS ('subtle', 'dense', 'diagonal'), never numbers.
-         * This table is the single place tokens become values, so improving a
-         * recipe in a later release improves every document already using it.
-         * Kept deliberately in step with the JS copy in
-         * src/blocks/pdf-poster/components/Common/watermarkSVG.js -- if you edit
-         * one, edit the other.
-         */
+        /** Watermark & Branding The panel stores TOKENS ('subtle', 'dense', 'diagonal'), never numbers. */
         public static function pdfp_watermark_themes()
         {
             $themes = array(
@@ -1828,22 +1377,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return apply_filters('pdfp_watermark_themes', $themes);
         }
 
-        /**
-         * A group headline for the Watermark section — "label, rule right".
-         *
-         * CSF renders `subheading` as a plain grey band that disappears between the
-         * fields it separates. This gives each group a left-aligned label in the brand
-         * blue with a hairline carrying on to the right edge, and a plain-language line
-         * beneath saying what the group is for. It reads as a section break rather than
-         * another setting, and adds almost no weight -- which matters because it repeats
-         * four times down the panel.
-         *
-         * The rule is drawn with ::after on the title row rather than a knocked-out
-         * background, so it works on any band colour.
-         *
-         * Styles live in src/admin.scss (.pdfp-wm-subhead); build/admin.css is enqueued
-         * on post.php, post-new.php and every pdfposter screen.
-         */
+        /** A group headline for the Watermark section — "label, rule right". */
         public static function pdfp_watermark_subhead($title, $desc, $dependency = null)
         {
             $field = array(
@@ -1857,10 +1391,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                     . '</div>',
             );
 
-            // CSF writes the dependency attributes on the field wrapper, before it
-            // looks at the type, so a headline can hide with the rows it introduces --
-            // no id needed. Without this a group whose every row is conditional leaves
-            // its headline stranded over nothing.
             if ($dependency) {
                 $field['dependency'] = $dependency;
             }
@@ -1868,17 +1398,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $field;
         }
 
-        /**
-         * The Watermark section's opening card, shown only while the feature is off.
-         *
-         * An author who opens the tab otherwise sees one toggle set to Off and no reason
-         * to touch it. This deals the six shipped looks out like a hand of cards -- the
-         * same SVGs the Theme row uses, so the pitch can never advertise something the
-         * renderer does not produce -- and states the thing that makes the switch safe to
-         * try: the mark is drawn over the document as it displays, the file is untouched.
-         *
-         * The deck spreads on hover, and the button flips the switcher (see src/admin.js).
-         */
+        /** The Watermark section's opening card, shown only while the feature is off. */
         public static function pdfp_watermark_intro($dependency = null)
         {
             $themes = array(
@@ -1890,7 +1410,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 'logo-caption'  => __('Logo + Caption', 'pdf-poster'),
             );
 
-            // The fan: rotation, horizontal offset and scale per card, dealt left to right.
             $fan = array(
                 array(-16, -30, 0.90), array(-10, -18, 0.94), array(-4, -6, 0.97),
                 array(3, 6, 1.00), array(9, 18, 0.97), array(15, 30, 0.94),
@@ -1917,8 +1436,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 $chiphtml .= '<li>' . esc_html($chip) . '</li>';
             }
 
-            // Free and Pro both get the button: the Enable switch is free, and the free
-            // build has three text themes to land on once it is flipped.
             $go = '<button type="button" class="button button-primary pdfp-wm-intro__go" data-pdfp-enable="watermark_enable">'
                 . esc_html__('Turn on watermarking', 'pdf-poster') . ' <span aria-hidden="true">&rarr;</span>'
                 . '</button>';
@@ -1951,15 +1468,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $field;
         }
 
-        /**
-         * image_select options for the Theme row. CSF runs esc_url() over these,
-         * which strips data: URIs -- hence real files rather than inline SVG.
-         *
-         * Filtered to what this build may draw, rather than offering all seven and
-         * hiding the rest in JavaScript: pdfp_watermark_resolve() would refuse to render
-         * a locked theme anyway, so a picker that offers one is wrong with scripts off
-         * as well as on. The metabox section names the Pro themes in its ledger instead.
-         */
+        /** image_select options for the Theme row. */
         public static function pdfp_watermark_thumbs()
         {
             $base = PDFPRO_PLUGIN_DIR . 'assets/admin/img/watermark/';
@@ -1976,10 +1485,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $out;
         }
 
-        /**
-         * Tokens that can be resolved server-side without leaking one visitor's
-         * data into another visitor's cached page.
-         */
+        /** Watermark tokens that are safe to resolve server-side. */
         public static function pdfp_watermark_static_tokens($post_id)
         {
             $tokens = array(
@@ -1993,18 +1499,13 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return apply_filters('pdfp_watermark_placeholders', $tokens, $post_id);
         }
 
-        /**
-         * Any token whose value belongs to the *visitor* rather than the document.
-         * These are never resolved here -- see the note on $config['dynamic'].
-         */
+        /** Any token whose value belongs to the *visitor* rather than the document. */
         public static function pdfp_watermark_dynamic_tokens()
         {
             return array('{user_name}', '{user_email}', '{user_ip}', '{page}', '{pages}');
         }
 
-        /**
-         * Should this visitor see a mark at all?
-         */
+        /** Should this visitor see a mark at all? */
         public static function pdfp_watermark_audience_allows($audience)
         {
             $logged_in = is_user_logged_in();
@@ -2030,16 +1531,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return true;
         }
 
-        /**
-         * Turn stored meta into the config the front end consumes.
-         *
-         * Returns an empty array when this visitor shouldn't see a mark, so the
-         * renderer has nothing to strip rather than something to hide.
-         *
-         * IMPORTANT: visitor tokens are left UNRESOLVED and the config is flagged
-         * dynamic. Resolving them here would bake one visitor's email into a
-         * full-page cache and serve it to the next person.
-         */
+        /** Turn stored meta into the config the front end consumes. */
         public static function pdfp_watermark_resolve($config, $post_id = 0)
         {
             $config = wp_parse_args((array) $config, array(
@@ -2068,9 +1560,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 return array('enabled' => false);
             }
 
-            // Clamp every token to a value the renderer knows. Meta can predate this
-            // release, be hand-edited, or arrive from an import, and a stray value must
-            // degrade to the default rather than render something broken.
             $allowed = array(
                 'markType'   => array('text', 'image', 'both'),
                 'imageStyle' => array('original', 'grayscale', 'white', 'black'),
@@ -2098,9 +1587,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 }
             }
 
-            // "Watermark on, but applied to nothing" is never a state anyone wants, and
-            // it is what an unsaved or emptied checkbox group looks like. Fall back to
-            // the viewer so enabling the feature always produces a visible mark.
             $config['apply'] = array_values(array_intersect(
                 array_map('strval', (array) $config['apply']),
                 array('screen', 'print', 'download')
@@ -2110,10 +1596,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 $config['apply'] = array('screen');
             }
 
-            // The Anti-Leak group is a gate, not a setting: with it off, the two switches
-            // it hides must not apply. Enforced here so the block editor and the metabox
-            // cannot disagree -- the metabox hides them with a CSF dependency, the block
-            // sidebar hides them in React, and both funnel through this.
             if (empty($config['antileak'])) {
                 $config['stamp'] = false;
                 $config['lock']  = false;
@@ -2125,19 +1607,9 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 $config['theme'] = 'confidential';
             }
 
-            // Entitlement. Free gets the TEXT mark and the text themes; the logo marks
-            // and the Custom theme stay Pro. Clamped HERE, not in the two admin UIs,
-            // because this resolver is the single point every path funnels through --
-            // block, shortcode and metabox alike. So a lapsed licence, an import or
-            // hand-edited meta degrades to a look this build is allowed to draw instead
-            // of rendering a Pro one for free.
-            // This build only ever draws the text mark and a free theme.
             {
                 $config['markType'] = 'text';
                 $config['image']    = '';
-                // Apply To and Pages stay as saved -- they only route a mark this build may
-                // already draw. Who Sees It does not: it is the row that hands some visitors
-                // an unmarked document, so free always marks everyone.
                 $config['audience'] = 'everyone';
 
                 if (!in_array($config['theme'], self::pdfp_watermark_free_themes(), true)) {
@@ -2145,9 +1617,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 }
             }
 
-            // A stored theme that can't render the chosen mark type would show
-            // nothing at all, so clamp to the first theme that can -- the same
-            // rule the panel applies when you switch Mark Type.
             $theme = $themes[$config['theme']];
 
             if (!in_array($config['markType'], (array) $theme['types'], true)) {
@@ -2163,7 +1632,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 return array('enabled' => false);
             }
 
-            // Static tokens now; visitor tokens deferred.
             $config['text'] = strtr((string) $config['text'], self::pdfp_watermark_static_tokens($post_id));
 
             $needs_visitor = (bool) $config['stamp'];

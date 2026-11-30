@@ -21,7 +21,6 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
             add_action( 'admin_footer',                       [ $this, 'enqueue_scripts' ] );
             add_action( 'wp_ajax_pdfp_dismiss_promo_banner',  [ $this, 'ajax_dismiss' ] );
 
-            // Add promotional offer link to plugin action links on plugins.php
             $plugin_file = defined( 'PDFPRO_PATH' ) ? plugin_basename( PDFPRO_PATH . 'pdf-poster.php' ) : 'pdf-poster/pdf-poster.php';
             add_filter( "plugin_action_links_{$plugin_file}",               [ $this, 'add_plugin_action_link' ], 20 );
             add_filter( "network_admin_plugin_action_links_{$plugin_file}", [ $this, 'add_plugin_action_link' ], 20 );
@@ -51,7 +50,6 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
                 }
             }
 
-            // 3. Screen object detection
             $screen = get_current_screen();
             if ( $screen ) {
                 $id   = $screen->id ?? '';
@@ -79,18 +77,14 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
             return false;
         }
 
-        /**
-         * Check if current date is past December 5, 2026
-         */
+        /** Check if current date is past December 5, 2026 */
         private function is_expired(): bool {
             $expiry_timestamp = strtotime( self::EXPIRATION_DATE );
             $current_time     = time();
             return ( $current_time > $expiry_timestamp );
         }
 
-        /**
-         * Check if current user has permanently dismissed the banner
-         */
+        /** Check if current user has permanently dismissed the banner */
         private function is_dismissed(): bool {
             if ( isset( $_GET['pdfp_show_banner'] ) ) {
                 return false;
@@ -98,9 +92,7 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
             return (bool) get_user_meta( get_current_user_id(), self::DISMISSED_KEY, true );
         }
 
-        /**
-         * Determine if the banner should be omitted
-         */
+        /** Determine if the banner should be omitted */
         private function should_skip(): bool {
             if ( ! $this->is_target_screen() ) {
                 return true;
@@ -116,9 +108,7 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
             return false;
         }
 
-        /* ------------------------------------------------------------------ */
-        /*  Pro CSS Styles (Design 5)                                         */
-        /* ------------------------------------------------------------------ */
+        /** Pro CSS Styles (Design 5) */
 
         public function enqueue_styles(): void {
             if ( $this->should_skip() ) { return; }
@@ -385,16 +375,13 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
             $coupon_url = esc_url( self::COUPON_URL );
             $icon_url   = esc_url( PDFPRO_PLUGIN_DIR . 'assets/icon.svg' );
             ?>
-            <!-- PDF Poster Promo Banner (Standalone container, immune to .notice suppression) -->
             <div id="pdfp-promo-banner" class="pdfp-promo-banner-wrap">
 
-                <!-- Left Asymmetric Brand Ribbon -->
                 <div class="pdfp-brand-ribbon">
                     <img src="<?php echo $icon_url; ?>" alt="PDF Poster" />
                     <span class="pdfp-ribbon-title">PDF Poster</span>
                 </div>
 
-                <!-- Main Content Zone -->
                 <div class="pdfp-content-zone">
                     <div class="pdfp-text-stack">
                         <div class="pdfp-headline">
@@ -410,13 +397,11 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
                         </div>
                     </div>
 
-                    <!-- CTA Button -->
                     <a href="<?php echo $coupon_url; ?>" target="_blank" rel="noopener noreferrer" class="pdfp-btn-cta">
                         <?php esc_html_e( 'Save 45% Now →', 'pdf-poster' ); ?>
                     </a>
                 </div>
 
-                <!-- Dismiss Button -->
                 <button id="pdfp-banner-close"
                         class="pdfp-banner-dismiss-btn"
                         title="<?php esc_attr_e( 'Dismiss', 'pdf-poster' ); ?>"
@@ -428,9 +413,7 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
             <?php
         }
 
-        /* ------------------------------------------------------------------ */
-        /*  Plugin Action Links on plugins.php                                */
-        /* ------------------------------------------------------------------ */
+        /** Plugin Action Links on plugins.php */
         public function add_plugin_action_link( array $actions ): array {
             if ( $this->is_expired() ) {
                 return $actions;
@@ -448,9 +431,7 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
             return $actions;
         }
 
-        /* ------------------------------------------------------------------ */
-        /*  AJAX Handler: Permanent Dismissal                                 */
-        /* ------------------------------------------------------------------ */
+        /** AJAX Handler: Permanent Dismissal */
 
         public function ajax_dismiss(): void {
             check_ajax_referer( 'pdfp_dismiss_promo', 'nonce' );

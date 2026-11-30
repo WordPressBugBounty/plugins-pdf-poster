@@ -1,6 +1,3 @@
-/* PDF Poster -- Auto Thumbnail (wp-admin). */
-
-/* Shared cover row: attachment details, poster Cover box, list column. */
 .pdfp-cover-field {
     display: flex;
     gap: 12px;
@@ -57,7 +54,6 @@
     align-items: center;
 }
 
-/* Poster Cover box: a bigger preview. */
 #pdfp_cover_box .pdfp-cover-field {
     flex-direction: column;
 }
@@ -68,7 +64,6 @@
     height: 260px;
 }
 
-/* All PDF Posters: compact column. */
 .wp-list-table .column-pdfp_cover {
     width: 64px;
 }
@@ -89,7 +84,6 @@
     font-size: 12px;
 }
 
-/* Settings > Auto Thumbnail bulk box. */
 #pdfp-cover-bulk {
     display: flex;
     flex-wrap: wrap;
@@ -102,26 +96,27 @@
     height: 10px;
 }
 
-/* Block editor Cover panel. */
 .pdfp-cover-panel__row {
     display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    margin-bottom: 10px;
+    gap: 12px;
+    align-items: stretch;
 }
 
 .pdfp-cover-panel__thumb {
-    flex: 0 0 54px;
-    width: 54px;
-    height: 70px;
+    flex: 0 0 84px;
+    box-sizing: border-box;
+    width: 84px;
+    height: 112px;
+    padding: 7px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f6f7f7;
-    border: 1px solid #c3c4c7;
-    color: #b32d2e;
-    font-size: 11px;
+    border: 1px solid #d8dde6;
+    background: radial-gradient(120% 80% at 50% 0%, #f5f8fe 0%, transparent 70%), #f7f8fb;
+    color: #1d5bd8;
+    font-size: 10px;
     font-weight: 700;
+    letter-spacing: .08em;
     overflow: hidden;
 }
 
@@ -129,11 +124,40 @@
     max-width: 100%;
     max-height: 100%;
     display: block;
+    border: 1px solid #e6e9ef;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(20, 26, 38, .16);
+}
+
+.pdfp-cover-panel__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
 }
 
 .pdfp-cover-panel__status {
-    color: #50575e;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #3b4352;
     font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.pdfp-cover-panel__status::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    background: #1d5bd8;
+}
+
+.pdfp-cover-panel__status:has(.pdfp-cover-panel__error)::before {
+    background: #b32d2e;
 }
 
 .pdfp-cover-panel__error {
@@ -141,19 +165,68 @@
 }
 
 .pdfp-cover-panel__actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
-    flex-wrap: wrap;
-    align-items: center;
+}
+
+.pdfp-cover-panel__actions .components-button.is-secondary {
+    justify-content: center;
+    height: 28px;
+    min-height: 28px;
+    margin: 0;
+    padding: 0 8px;
+    border: 1px solid #c3cad6;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+    color: #141a26;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.pdfp-cover-panel__actions .components-button.is-secondary:hover:not(:disabled) {
+    border-color: #1d5bd8;
+    box-shadow: none;
+    background: #f5f8fe;
+    color: #1d5bd8;
+}
+
+.pdfp-cover-panel__actions .components-button.is-secondary:focus-visible {
+    border-color: #1d5bd8;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1d5bd8;
+}
+
+.pdfp-cover-panel__actions .components-button.is-secondary:disabled {
+    opacity: .55;
+    border-color: #d8dde6;
+    box-shadow: none;
+    background: #f7f8fb;
+    color: #8b93a3;
+}
+
+.pdfp-cover-panel__actions .components-button.is-link.is-destructive {
+    justify-self: start;
+    height: auto;
+    padding: 0;
+    color: #b32d2e;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pdfp-cover-panel__actions .components-button.is-link.is-destructive:hover {
+    color: #8a1f20;
+    text-decoration: underline;
 }
 
 .pdfp-cover-panel__help {
-    color: #757575;
-    font-size: 12px;
+    color: #8b93a3;
+    font-size: 11.5px;
+    line-height: 1.45;
     margin: 0;
 }
 
-/* Block editor: Cover design color rows. */
 .pdfp-cover-design .pdfp-cover-color {
     margin-bottom: 12px;
 }
@@ -162,7 +235,6 @@
     margin-bottom: 14px;
 }
 
-/* Settings > Auto Thumbnail: what "Cover first (site default)" does to existing PDFs. */
 .pdfp-cover-first-notice p {
     margin: 0 0 6px;
 }

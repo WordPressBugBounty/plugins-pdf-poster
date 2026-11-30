@@ -8,21 +8,9 @@ if (!defined('ABSPATH'))
     exit;
 
 if (!class_exists('PDFPro\Rest\PDFP_Track')) {
-    /**
-     * The one public write surface in the plugin.
-     *
-     * Everything else PDF Poster does is read-only rendering, so this route is treated
-     * as hostile input from end to end: a fixed event vocabulary, a key format that must
-     * match what render.php issued, a hard cap on batch size, per-visitor rate limiting,
-     * and de-duplication before a single row is touched.
-     *
-     * It is public on purpose -- an anonymous visitor is the thing being counted, so
-     * there is no nonce to check. A nonce would also be baked into cached HTML and expire,
-     * which is precisely the failure mode this whole design exists to avoid.
-     */
+    /** The one public write surface in the plugin. */
     class PDFP_Track
     {
-        /** Events the endpoint will accept, mapped to their stats column. */
         const EVENTS = array(
             'view'       => 'views',
             'download'   => 'downloads',
@@ -31,9 +19,8 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
             'share'      => 'shares',
         );
 
-        /** How long one visitor's event for one document is considered a repeat. */
         const DEDUPE = array(
-            'view'       => 1800, // 30 minutes
+            'view'       => 1800,
             'download'   => 2,
             'print'      => 2,
             'fullscreen' => 2,
@@ -63,12 +50,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
             ));
         }
 
-        /**
-         * Accept a batch of events.
-         *
-         * Always answers 204 with no body. sendBeacon discards the response anyway, and
-         * a silent endpoint gives nothing back to someone probing it.
-         */
+        /** Accept a batch of events. */
         public function track(\WP_REST_Request $request)
         {
             $noop = new \WP_REST_Response(null, 204);
@@ -90,8 +72,6 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
 
             $events = array_slice($events, 0, self::MAX_EVENTS_PER_REQUEST);
 
-            // Collapse the batch first, so six identical events in one payload become one
-            // increment and one query instead of six of each.
             $pending = array();
 
             foreach ($events as $event) {
@@ -129,10 +109,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
             return $noop;
         }
 
-        /**
-         * Cheap flood guard. One counter per visitor hash per minute, in the object
-         * cache where one exists.
-         */
+        /** Cheap flood guard. */
         protected function is_rate_limited($visitor)
         {
             $key = 'pdfp_rl_' . $visitor;
@@ -146,12 +123,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
             return false;
         }
 
-        /**
-         * Has this visitor already been counted for this document and event?
-         *
-         * The window is what makes a "view" mean something: reloading an article five
-         * times in ten minutes is one person reading one document, not five views.
-         */
+        /** Has this visitor already been counted for this document and event? */
         protected function is_duplicate($visitor, $doc, $type)
         {
             $window = isset(self::DEDUPE[$type]) ? self::DEDUPE[$type] : 2;
@@ -165,13 +137,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
             return false;
         }
 
-        /**
-         * Write the increments for one document.
-         *
-         * A single INSERT ... ON DUPLICATE KEY UPDATE against the (doc_id, day) unique
-         * key. Never read-then-write: two visitors landing in the same millisecond both
-         * get counted, which a SELECT-modify-UPDATE pair cannot guarantee.
-         */
+        /** Write the increments for one document. */
         protected function record($doc, $columns)
         {
             global $wpdb;
@@ -180,7 +146,6 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
             $post_id = Utils::pdfp_doc_post_id($doc);
             $day = current_time('Y-m-d');
 
-            // Not a counter: pulled out before the loop that sums the rest.
             $origin = isset($columns['_origin']) ? (int) $columns['_origin'] : 0;
             unset($columns['_origin']);
 
@@ -194,15 +159,9 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
                 $insert_cols[] = $name;
                 $insert_placeholders[] = '%d';
                 $values[] = (int) $columns[$name];
-                // Back-tick-free identifiers: $names only ever holds values from
-                // self::EVENTS, never anything that came off the wire.
                 $updates[] = "{$name} = {$name} + VALUES({$name})";
             }
 
-            // Neither of these is a counter: last_seen is the most recent moment, and
-            // origin_post_id the most recent page. Both are set, never summed -- and the
-            // origin only overwrites when the new one is real, so a beacon that arrives
-            // without one cannot erase the page we already knew about.
             $values[] = current_time('mysql');
             $values[] = $origin;
 
@@ -218,13 +177,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
             $this->mirror_meta($post_id, $columns);
         }
 
-        /**
-         * Keep the all-time totals on the post itself.
-         *
-         * The only reason these exist: they make the Views and Downloads columns on the
-         * PDF Posters list sortable through `orderby=meta_value_num`, with no join and no
-         * query cost. Every other read goes to the stats table.
-         */
+        /** Keep the all-time totals on the post itself. */
         protected function mirror_meta($post_id, $columns)
         {
             if ($post_id <= 0) {

@@ -6,15 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 if ( ! class_exists( 'PDFPro\Database\PDFP_Table' ) ) {
     class PDFP_Table {
-    /**
-     * Create a database table
-     *
-     * @param string $name
-     * @param string $columns
-     * @param integer $version
-     * @param array $opts
-     * @return void
-     */
+    /** Create a database table */
     public function create($name, $columns, $version = 1, $opts = []) {
         $current_version = get_option("{$name}_database_version", 0);
 
@@ -44,7 +36,6 @@ if ( ! class_exists( 'PDFPro\Database\PDFP_Table' ) ) {
 
         $table_options = $charset_collate . ' ' . $opts['table_options'];
 
-        // use dbDelta by default
         if ('dbDelta' == $opts['upgrade_method']) {
             require_once ABSPATH . 'wp-admin/includes/upgrade.php';
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter
@@ -65,18 +56,12 @@ if ( ! class_exists( 'PDFPro\Database\PDFP_Table' ) ) {
         update_option("{$name}_database_version", $version);
     }
 
-    /**
-     * Drops the table and database option
-     *
-     * @param string $name
-     * @return void
-     */
+    /** Drops the table and database option */
     public function drop($name) {
         global $wpdb;
         $name = sanitize_key($name);
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $wpdb->query("DROP TABLE IF EXISTS " . esc_sql($wpdb->prefix . $name));
-        // delete_option("{$name}_database_version");
     }
 }
 

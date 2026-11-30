@@ -22,12 +22,7 @@ if ( ! class_exists( 'PDFPro\Database\PDFP_Presets' ) ) {
         return $wpdb->prefix . $this->name;
     }
 
-    /**
-     * Add videos table
-     * This is used for global video analytics
-     *
-     * @return void
-     */
+    /** Add videos table This is used for global video analytics */
     public function install()
     {
         return $this->table->create($this->name, "
@@ -40,11 +35,7 @@ if ( ! class_exists( 'PDFPro\Database\PDFP_Presets' ) ) {
             ", $this->version);
     }
 
-    /**
-     * Uninstall tables
-     *
-     * @return void
-     */
+    /** Uninstall tables */
     public function uninstall()
     {
         $this->table->drop($this->getName());

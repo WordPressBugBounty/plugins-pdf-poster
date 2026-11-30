@@ -6,23 +6,7 @@ if (!defined('ABSPATH'))
     exit;
 
 if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
-    /**
-     * Auto Thumbnail -- the cover image of a PDF.
-     *
-     * One cover per PDF ATTACHMENT, never per poster or block: every embed of the same
-     * file shares it. It is made once, in wp-admin, by the browser of whoever uploaded
-     * the PDF (pdf.js, assets/admin/js/auto-thumbnail.js), or copied from WordPress's own
-     * PDF preview when the host made one. A page view only ever READS it.
-     *
-     * Stored on the PDF attachment:
-     *   _pdfp_cover_id     image attachment id
-     *   _pdfp_cover_auto   '1' made by us, '0' chosen or removed by a person (never overwritten)
-     *   _pdfp_cover_hash   size-mtime of the PDF when the cover was made (stale check)
-     *   _pdfp_cover_page   page it was drawn from
-     *   _pdfp_cover_error  why the last attempt failed (cleared on success)
-     * Stored on the image:
-     *   _pdfp_cover_of     the PDF it belongs to
-     */
+    /** Auto Thumbnail -- the cover image of a PDF. */
     class PDFP_Cover
     {
         const META_ID = '_pdfp_cover_id';
@@ -32,10 +16,9 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
         const META_ERROR = '_pdfp_cover_error';
         const META_OF = '_pdfp_cover_of';
 
-        const MAX_UPLOAD_BYTES = 8388608; // 8 MB is far above any 3000 px JPEG/WebP page.
+        const MAX_UPLOAD_BYTES = 8388608;
         const ERRORS = array('unreadable', 'password', 'invalid', 'timeout', 'failed');
 
-        /** Guards delete_attachment re-entry while we delete a cover ourselves. */
         private static $deleting = false;
 
         public function register()
@@ -45,14 +28,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             add_action('delete_attachment', array($this, 'on_delete_attachment'));
         }
 
-        /* ---------------------------------------------------------------------------
-         * Settings
-         * ------------------------------------------------------------------------ */
-
-        /**
-         * Settings > Auto Thumbnail. Missing keys
-         * mean the defaults: the section only writes them once it has been saved.
-         */
+        /** Settings > Auto Thumbnail. */
         public static function settings()
         {
             static $settings = null;
@@ -66,8 +42,6 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
                 return array_key_exists($key, $o) ? ((string) $o[$key] === '1') : $default;
             };
 
-            // The page, the image width and the format are chosen in the Pro version;
-            // this build always draws page 1 at 1200 px as a JPEG.
             $settings = array(
                 'enabled' => $flag('pdfp_autothumb_enable', true),
                 'popup' => $flag('pdfp_autothumb_popup', true),
@@ -80,9 +54,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             return $settings;
         }
 
-        /* ---------------------------------------------------------------------------
-         * Read side (render.php, admin UI)
-         * ------------------------------------------------------------------------ */
+        /** Read side (render.php, admin UI) */
 
         public static function is_pdf($id)
         {
@@ -92,13 +64,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
                 && in_array(strtolower((string) get_post_mime_type($id)), array('application/pdf', 'application/x-pdf'), true);
         }
 
-        /**
-         * Which Media Library PDF an embed shows, cheapest source first.
-         *
-         * An id is only trusted while its file name still matches the embed's URL (ids are
-         * not stable across imports). Without an id, a URL inside this site's uploads is
-         * looked up once and the answer cached, so a page view never repeats the query.
-         */
+        /** Which Media Library PDF an embed shows, cheapest source first. */
         public static function pdf_id_for($file, $ids = array())
         {
             foreach ((array) $ids as $id) {
@@ -163,10 +129,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             return ($id && wp_attachment_is_image($id)) ? $id : 0;
         }
 
-        /**
-         * What the viewer needs to draw a cover: one image, with srcset so a phone does
-         * not download the 1200 px original, and its size so the page does not jump.
-         */
+        /** Build the cover image data the viewer needs. */
         public static function cover_data($pdf_id, $alt = '')
         {
             $id = self::cover_id($pdf_id);
@@ -212,7 +175,6 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
 
             return array(
                 'pdfId' => $pdf_id,
-                // Site-relative: pdf.js must fetch it from whichever host the admin is on.
                 'url' => wp_make_link_relative((string) wp_get_attachment_url($pdf_id)),
                 'title' => get_the_title($pdf_id),
                 'cover' => $cover,
@@ -225,9 +187,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             );
         }
 
-        /* ---------------------------------------------------------------------------
-         * REST
-         * ------------------------------------------------------------------------ */
+        /** REST */
 
         public function register_routes()
         {
@@ -272,12 +232,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             return rest_ensure_response(self::state((int) $request['id']));
         }
 
-        /**
-         * Three ways in:
-         *   file      a page the browser rendered (multipart)  -> automatic cover
-         *   image_id  an image a person picked                 -> manual cover
-         *   error     why the browser could not render it      -> recorded for the UI
-         */
+        /** Save a cover from a rendered page, a picked image, or a render error. */
         public function save_cover(\WP_REST_Request $request)
         {
             $pdf_id = (int) $request['id'];
@@ -307,7 +262,6 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
                 return new \WP_Error('pdfp_too_big', __('The cover image is too large.', 'pdf-poster'), array('status' => 413));
             }
 
-            // A person's choice is never overwritten by the robot.
             if ('0' === get_post_meta($pdf_id, self::META_AUTO, true) && !$request->get_param('force')) {
                 return rest_ensure_response(self::state($pdf_id));
             }
@@ -338,10 +292,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             return rest_ensure_response(self::state($pdf_id));
         }
 
-        /**
-         * PDFs that still need a cover, for the bulk run. Skips PDFs that already failed
-         * or that a person removed the cover from, so a run always ends.
-         */
+        /** PDFs that still need a cover, for the bulk run. */
         public function missing(\WP_REST_Request $request)
         {
             $limit = min(50, max(1, (int) ($request->get_param('limit') ?: 20)));
@@ -378,7 +329,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             ));
         }
 
-        /** Totals for the Settings screen. Two COUNT queries, admin only. */
+        /** Totals for the Settings screen. */
         public static function counts()
         {
             $q = new \WP_Query(array(
@@ -400,9 +351,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             return array('total' => (int) $q->found_posts, 'withCover' => (int) $with->found_posts);
         }
 
-        /* ---------------------------------------------------------------------------
-         * Writing a cover
-         * ------------------------------------------------------------------------ */
+        /** Writing a cover */
 
         private static function sideload($tmp, $name, $pdf_id, $copy)
         {
@@ -489,10 +438,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             }
         }
 
-        /**
-         * Delete an image only if we made it for this PDF and nothing outside PDF Poster
-         * uses it as a featured image. A person's own image is never deleted.
-         */
+        /** Delete a generated cover image when nothing else uses it. */
         private static function delete_if_ours($image_id, $pdf_id)
         {
             if ((int) get_post_meta($image_id, self::META_OF, true) !== (int) $pdf_id) {
@@ -514,15 +460,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             self::$deleting = false;
         }
 
-        /* ---------------------------------------------------------------------------
-         * WordPress hooks
-         * ------------------------------------------------------------------------ */
-
-        /**
-         * Shortcut: when the server itself can render PDFs (Imagick + Ghostscript),
-         * WordPress already made a page-1 preview on upload. Copy it; the browser then
-         * has nothing to do. Only for page 1 -- core never renders another page.
-         */
+        /** Use WordPress's own page-1 preview when the server made one. */
         public function copy_core_preview($metadata, $attachment_id, $context = 'create')
         {
             if ('create' !== $context || empty($metadata['sizes']['full']['file']) || !self::is_pdf($attachment_id)) {
@@ -553,7 +491,6 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
                 return;
             }
 
-            // A PDF going away takes its automatic cover with it.
             if (self::is_pdf($post_id)) {
                 $cover = (int) get_post_meta($post_id, self::META_ID, true);
                 if ($cover) {
@@ -562,7 +499,6 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
                 return;
             }
 
-            // A person deleted the cover image itself: respect that, do not remake it.
             $pdf_id = (int) get_post_meta($post_id, self::META_OF, true);
             if ($pdf_id && (int) get_post_meta($pdf_id, self::META_ID, true) === (int) $post_id) {
                 delete_post_meta($pdf_id, self::META_ID);
@@ -571,14 +507,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             }
         }
 
-        /* ---------------------------------------------------------------------------
-         * Front end
-         * ------------------------------------------------------------------------ */
-
-        /**
-         * Resolve the per-embed Cover first setting: 'on' / 'off' / 'default' (site setting).
-         * Booleans are accepted for embeds built in code.
-         */
+        /** Resolve the per-embed Cover first setting: 'on' / 'off' / 'default' (site setting). */
         public static function cover_first_on($value)
         {
             if (true === $value || 'on' === $value || '1' === $value) {
@@ -590,22 +519,15 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             return false;
         }
 
-        /* ---------------------------------------------------------------------------
-         * Cover look
-         *
-         * Mirrored in src/blocks/pdf-poster/components/Common/coverStyle.js -- keep the
-         * defaults, the classes and the custom properties in step.
-         * ------------------------------------------------------------------------ */
-
         const STYLE_DEFAULTS = array(
             'bgOn' => true,
             'bg' => '#525659',
             'radius' => 4,
-            'height' => 'viewer',   // viewer | auto
-            'fit' => 'contain',     // contain | cover
-            'imgWidth' => 100,      // % of the box
+            'height' => 'viewer',
+            'fit' => 'contain',
+            'imgWidth' => 100,
             'shadow' => true,
-            'btnPos' => 'below',    // below | bottom | center | none
+            'btnPos' => 'below',
             'btnBg' => '#2271b1',
             'btnColor' => '#ffffff',
             'btnHoverBg' => '#135e96',
@@ -615,11 +537,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             'btnPadding' => array('top' => 11, 'right' => 20, 'bottom' => 11, 'left' => 20),
         );
 
-        /**
-         * Every cover in this build uses the standard look above. Designing the cover
-         * (background, size, fit, the Open button's colours and placement) is part of
-         * the Pro version, so nothing here reads a stored design.
-         */
+        /** Every cover in this build uses the standard look above. */
         public static function effective_style($embed = array())
         {
             return self::STYLE_DEFAULTS;
@@ -670,11 +588,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             return array(implode(' ', $classes), $style);
         }
 
-        /**
-         * The server-side cover, printed before the viewer script runs so it paints at
-         * once and holds its space. view.js replaces it with the same markup
-         * (CoverPoster.js).
-         */
+        /** Render the server-side cover markup. */
         public static function markup(array $attributes)
         {
             $cover = $attributes['cover'] ?? null;

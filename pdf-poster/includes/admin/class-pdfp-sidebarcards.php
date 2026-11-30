@@ -9,16 +9,8 @@ if (!defined('ABSPATH'))
 
 if (!class_exists('PDFPro\Admin\PDFP_SidebarCards')) {
 	/**
-	 * The two panels in the side column of the pdfposter edit screen: a compatibility
-	 * note, and the list of settings Pro unlocks.
-	 *
-	 * This is the free build, so the Pro card always renders -- there is no licence
-	 * to check.
-	 *
-	 * Both draw their own surface, so the postbox chrome around them is stripped in
-	 * CSS. They only appear on the classic version of the screen: when the block
-	 * editor is in use, PDFP_PDFPoster::remove_metabox() drops every meta box for
-	 * this post type, this pair included.
+	 * The two panels in the side column of the pdfposter edit screen: a compatibility note, and the list
+	 * of settings Pro unlocks.
 	 */
 	class PDFP_SidebarCards {
 		const POST_TYPE = 'pdfposter';
@@ -34,11 +26,7 @@ if (!class_exists('PDFPro\Admin\PDFP_SidebarCards')) {
 			add_filter('get_user_option_meta-box-order_' . self::POST_TYPE, array($this, 'release_cards'));
 		}
 
-		/**
-		 * The side column is ordered by priority: submitdiv registers at 'core', so
-		 * 'default' puts the compatibility card under Publish and 'low' closes the
-		 * column out with the Pro card.
-		 */
+		/** Register the side-column cards. */
 		public function add_cards() {
 			add_meta_box(
 				self::COMPAT_ID,
@@ -63,14 +51,7 @@ if (!class_exists('PDFPro\Admin\PDFP_SidebarCards')) {
 			add_filter('postbox_classes_' . self::POST_TYPE . '_' . self::PRO_ID, array($this, 'flat_postbox_class'));
 		}
 
-		/**
-		 * A box named in the user's stored meta-box order is rendered from the 'sorted'
-		 * bucket, which WordPress draws ahead of 'core' -- that is how a card like this
-		 * ends up above Publish once a layout has been saved, and hiding the drag handle
-		 * means it cannot be dragged back. Dropping our IDs out of the stored string
-		 * hands them back to their priorities and leaves every other box the user
-		 * arranged exactly where they put it.
-		 */
+		/** Remove the cards from the user's saved meta-box order. */
 		public function release_cards($order) {
 			if (!is_array($order) || empty($order['side'])) {
 				return $order;
@@ -84,21 +65,14 @@ if (!class_exists('PDFPro\Admin\PDFP_SidebarCards')) {
 			return $order;
 		}
 
-		/**
-		 * The panel draws its own surface, so the postbox chrome around it is stripped
-		 * in CSS. Hiding .postbox-header also removes the toggle and the drag handle,
-		 * which is what keeps the card open and in place.
-		 */
+		/** The panel draws its own surface, so the postbox chrome around it is stripped in CSS. */
 		public function flat_postbox_class($classes) {
 			$classes[] = 'pdfp-flat-box';
 
 			return $classes;
 		}
 
-		/**
-		 * Short label for the ruled cell, full name for its tooltip -- "Beaver Builder"
-		 * does not fit a 10px cell in a 280px column without wrapping the row.
-		 */
+		/** Short label and full tooltip name for a compatibility cell. */
 		private function builders() {
 			return array(
 				__('Gutenberg', 'pdf-poster') => __('Block editor (Gutenberg)', 'pdf-poster'),
@@ -112,18 +86,8 @@ if (!class_exists('PDFPro\Admin\PDFP_SidebarCards')) {
 			);
 		}
 
-		/**
-		 * The settings this build gates. Kept in step with the pro_feature_list() ledgers
-		 * in PDFP_MetaBox and PDFP_Settings, the entitlement clamps in
-		 * PDFP_Functions::pdfp_resolve_viewer() / pdfp_watermark_resolve() /
-		 * pdfp_analytics_available(), and the Analytics panel PDFP_PDFPoster registers in
-		 * this same column -- so the card and the boxes above it agree on what Pro adds.
-		 *
-		 * Popup and the text watermark are NOT here: both ship in this build.
-		 */
+		/** The settings this build gates. */
 		private function locked_features() {
-			// Short labels: the card is ~260px wide and the count in its heading is
-			// derived from this array, so every entry has to earn its row.
 			return array(
 				__('Analytics history & trends', 'pdf-poster'),
 				__('Adobe & Scroll viewers', 'pdf-poster'),

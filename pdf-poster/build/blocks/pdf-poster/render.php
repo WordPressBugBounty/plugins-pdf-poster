@@ -1,6 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) {
-    exit; // Exit if accessed directly.
+    exit;
 }
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
@@ -41,19 +41,11 @@ $pdfp_block_class_name = 'wp-block-pdfp-pdf-poster ' . $pdfp_class_name . ' alig
 $pdfp_popup_options = $pdfp_attributes['popupOptions'] ?? [];
 $pdfp_is_popup_enabled = isset($pdfp_popup_options['enabled']) ? $pdfp_popup_options['enabled'] : false;
 
-// Resolve before anything reads it. A block stores an absolute URL captured when the
-// file was picked; after a domain change, an HTTPS switch or a clone to staging that URL
-// 404s and PDF.js reports it as "Missing PDF file." with no clue why. The resolver
-// rebuilds it from the attachment id when the editor recorded one, and otherwise rebases
-// a stale uploads URL onto this install -- keeping it only if the file is really there.
 $pdfp_attributes['file'] = \PDFPro\Helper\PDFP_Functions::pdfp_resolve_file_url(
     $pdfp_attributes['file'] ?? '',
     $pdfp_attributes['fileId'] ?? 0
 );
 
-// Nothing to show: no file, and not an image-gallery flipbook with pages (the same test
-// Viewer.js uses for useImagesFlipbook/hasContent). Without this the viewer mounted on an
-// empty container and the visitor saw a blank gap. See PDFP_Functions::pdfp_empty_state().
 $pdfp_has_images = in_array(($pdfp_attributes['adobeEmbedder'] ?? ''), array('flipbook', 'slider'), true)
     && ($pdfp_attributes['flipbookSourceType'] ?? '') === 'images'
     && count(array_filter((array) ($pdfp_attributes['flipbookImages'] ?? array()))) > 0;
@@ -73,6 +65,9 @@ if ('' === trim((string) $pdfp_attributes['file']) && !$pdfp_has_images) {
 }
 
 $pdfp_file = $pdfp_attributes['file'];
+$pdfp_attributes['remoteProxy'] = class_exists('\PDFPro\Rest\PDFP_RemoteProxy')
+    ? \PDFPro\Rest\PDFP_RemoteProxy::proxy_url($pdfp_file)
+    : '';
 $pdfp_is_dropbox = strpos($pdfp_file, 'dropbox.com') !== false;
 
 $pdfp_track_doc_key = '';
@@ -95,10 +90,6 @@ $pdfp_width = $pdfp_attributes['width'] ?? '100%';
 $pdfp_alignment = $pdfp_attributes['alignment'] ?? 'left';
 $pdfp_protect = $pdfp_attributes['protect'] ?? false;
 
-// Auto Thumbnail. Decided here, once per render, so a page view never renders anything:
-// it reads one stored image id. Nothing is looked up unless this embed shows a cover
-// (Cover first) or borrows it for an image popup that has none. Protect Content never
-// gets one -- a public picture of page 1 is exactly what it exists to prevent.
 $pdfp_cover_first = false;
 $pdfp_attributes['cover'] = null;
 $pdfp_popup_needs_image = !empty($pdfp_popup_options['enabled']) && ($pdfp_popup_options['triggerType'] ?? '') === 'image' && empty($pdfp_popup_options['image']);
@@ -110,12 +101,17 @@ if (!$pdfp_protect && class_exists('\PDFPro\Rest\PDFP_Cover')) {
     if ($pdfp_cover_first || $pdfp_borrow) {
         $pdfp_images = ($pdfp_attributes['flipbookSourceType'] ?? '') === 'images' ? array_values(array_filter((array) ($pdfp_attributes['flipbookImages'] ?? array()))) : array();
         if ($pdfp_images) {
-            // An image-gallery flipbook already has a cover: its first page.
             $pdfp_first = is_array($pdfp_images[0]) ? ($pdfp_images[0]['url'] ?? '') : $pdfp_images[0];
             $pdfp_attributes['cover'] = $pdfp_first ? array('src' => esc_url_raw($pdfp_first)) : null;
         } else {
             $pdfp_pdf_id = \PDFPro\Rest\PDFP_Cover::pdf_id_for($pdfp_file, array($pdfp_attributes['fileId'] ?? 0, $pdfp_attributes['coverPdfId'] ?? 0));
             $pdfp_attributes['cover'] = $pdfp_pdf_id ? \PDFPro\Rest\PDFP_Cover::cover_data($pdfp_pdf_id, (string) ($pdfp_attributes['title'] ?? '')) : null;
+        }
+        if (empty($pdfp_attributes['cover']['src'])) {
+            $pdfp_fallback = apply_filters('pdfp_block_cover', null, $pdfp_attributes);
+            if (is_array($pdfp_fallback) && !empty($pdfp_fallback['src'])) {
+                $pdfp_attributes['cover'] = array_merge(array('srcset' => '', 'sizes' => '', 'alt' => (string) ($pdfp_attributes['title'] ?? '')), $pdfp_fallback);
+            }
         }
         if ($pdfp_borrow && !empty($pdfp_attributes['cover']['src'])) {
             $pdfp_attributes['popupOptions']['image'] = $pdfp_attributes['cover']['src'];
@@ -123,7 +119,6 @@ if (!$pdfp_protect && class_exists('\PDFPro\Rest\PDFP_Cover')) {
     }
 }
 $pdfp_attributes['coverFirst'] = $pdfp_cover_first;
-// Every cover uses the standard look in this build (cover design is Pro).
 $pdfp_attributes['coverStyle'] = $pdfp_cover_first ? \PDFPro\Rest\PDFP_Cover::effective_style() : array();
 
 if ($pdfp_is_dropbox) {

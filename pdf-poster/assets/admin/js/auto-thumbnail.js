@@ -1,20 +1,3 @@
-/**
- * PDF Poster -- Auto Thumbnail (wp-admin only).
- *
- * Makes the cover of a Media Library PDF by drawing one page with the pdf.js the plugin
- * already ships, then hands the image to pdfp/v1/cover/{id}. Runs in the browser of
- * whoever uploads or edits, so no host needs Imagick or Ghostscript, and a page view on
- * the front end never renders anything.
- *
- * Triggers, all feeding one queue (2 PDFs at a time):
- *   - an upload through the media modal / Media Library (wp.Uploader)
- *   - an upload through the block editor (apiFetch POST /wp/v2/media)
- *   - anyone looking at a PDF without a cover (attachment details, the block's Cover
- *     panel, the poster screen) -- this is what heals PDFs uploaded before the feature
- *   - the Settings bulk button and the All PDF Posters bulk action
- *
- * window.pdfpCover is the store the block editor reads (src/hooks/useCoverState.js).
- */
 (function () {
     'use strict';
 
@@ -26,10 +9,6 @@
     var MAX_PARALLEL = 2;
     var TIMEOUT_MS = 20000;
     var t = C.i18n || {};
-
-    /* ------------------------------------------------------------------------
-     * REST
-     * --------------------------------------------------------------------- */
 
     function api(path, options) {
         options = options || {};
@@ -55,10 +34,6 @@
             });
         });
     }
-
-    /* ------------------------------------------------------------------------
-     * pdf.js, loaded only when the first cover is actually made
-     * --------------------------------------------------------------------- */
 
     var libPromise = null;
     function loadPdfJs() {
@@ -112,11 +87,9 @@
         return 'failed';
     }
 
-    /** Draw one page to an image Blob. Reads only the bytes that page needs. */
+    /** Draw one page to an image Blob. */
     function renderPage(url, page, width, format) {
         return loadPdfJs().then(function (lib) {
-            // No streaming and no auto-fetch: with range requests only the bytes page 1
-            // needs are downloaded, even from a 300-page PDF.
             var task = lib.getDocument({ url: url, disableAutoFetch: true, disableStream: true, isEvalSupported: false });
             var timer;
             var timeout = new Promise(function (_, reject) {
@@ -142,7 +115,7 @@
                         var mime = format === 'webp' && supportsWebp() ? 'image/webp' : 'image/jpeg';
                         return new Promise(function (resolve, reject) {
                             canvas.toBlob(function (blob) {
-                                canvas.width = canvas.height = 0; // free the bitmap now
+                                canvas.width = canvas.height = 0;
                                 blob ? resolve({ blob: blob, page: number }) : reject(new Error('encode failed'));
                             }, mime, 0.85);
                         });
@@ -157,12 +130,8 @@
         });
     }
 
-    /* ------------------------------------------------------------------------
-     * Store + queue
-     * --------------------------------------------------------------------- */
-
-    var states = new Map();   // id -> last known state
-    var jobs = new Map();     // id -> promise of a running/queued job
+    var states = new Map();
+    var jobs = new Map();
     var queue = [];
     var active = 0;
 
@@ -287,13 +256,9 @@
                 refreshMediaModel.busy[id] = true;
                 attachment.fetch().always(function () { delete refreshMediaModel.busy[id]; });
             }
-        } catch (e) { /* the grid is optional */ }
+        } catch (e) { }
     }
     refreshMediaModel.busy = {};
-
-    /* ------------------------------------------------------------------------
-     * Upload hooks
-     * --------------------------------------------------------------------- */
 
     function isPdf(mime) {
         return mime === 'application/pdf' || mime === 'application/x-pdf';
@@ -309,7 +274,7 @@
                 var mime = attachment && (attachment.get ? attachment.get('mime') : attachment.mime);
                 var id = attachment && (attachment.get ? attachment.get('id') : attachment.id);
                 if (C.auto && id && isPdf(mime)) get(id);
-            } catch (e) { /* never break an upload */ }
+            } catch (e) { }
         };
         Uploader.prototype.__pdfpCover = true;
     }
@@ -329,10 +294,6 @@
         });
         apiFetch.__pdfpCover = true;
     }
-
-    /* ------------------------------------------------------------------------
-     * Admin fields: attachment details row, poster Cover box, list column
-     * --------------------------------------------------------------------- */
 
     var ERRORS = {
         unreadable: t.unreadable, password: t.password, invalid: t.invalid,
@@ -431,10 +392,6 @@
         (root || document).querySelectorAll('[data-pdfp-cover-field]').forEach(bindField);
     }
 
-    /* ------------------------------------------------------------------------
-     * Bulk: Settings button and the All PDF Posters bulk action
-     * --------------------------------------------------------------------- */
-
     function bulkSettings() {
         var box = document.getElementById('pdfp-cover-bulk');
         if (!box) return;
@@ -464,8 +421,6 @@
                     total = data.counts.total;
                     withCover = data.counts.withCover;
                     paint();
-                    // A PDF whose save failed without a recorded reason would come back in
-                    // every batch; stop rather than loop on it.
                     var fresh = data.items.filter(function (item) { return !tried[item.id]; });
                     fresh.forEach(function (item) { tried[item.id] = true; });
                     if (!fresh.length) {
@@ -508,10 +463,6 @@
         });
     }
 
-    /* ------------------------------------------------------------------------
-     * Boot
-     * --------------------------------------------------------------------- */
-
     function boot() {
         hookUploader();
         hookApiFetch();
@@ -519,7 +470,6 @@
         bulkSettings();
         bulkPosters();
 
-        // Attachment details render later, inside the media modal.
         if (window.MutationObserver) {
             var queued = false;
             new MutationObserver(function () {

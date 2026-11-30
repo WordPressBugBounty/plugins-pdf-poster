@@ -17,9 +17,7 @@ if (!class_exists('PDFPro\Base\PDFP_RegisterBlock')) {
       add_action('init', [$this, 'enqueue_script']);
     }
 
-    /**
-     * Create Instance
-     */
+    /** Create Instance */
     public static function instance()
     {
       if (self::$_instance === null) {
@@ -29,8 +27,6 @@ if (!class_exists('PDFPro\Base\PDFP_RegisterBlock')) {
     }
 
     public function enqueue_script() {
-      // wp_register_script(	'pdfp-editor', PDFPRO_PLUGIN_DIR.'build/editor.js', array( 'wp-blocks', 'wp-i18n', 'wp-element', 'wp-editor', 'jquery'  ), PDFPRO_VER, true );
-
       wp_register_style('pdfp-editor', PDFPRO_PLUGIN_DIR . 'build/editor.css', array(), PDFPRO_VER);
 
       register_block_type(PDFPRO_PATH . 'build/blocks/pdf-poster');
@@ -53,11 +49,6 @@ if (!class_exists('PDFPro\Base\PDFP_RegisterBlock')) {
       wp_localize_script('pdfp-pdfposter-editor-script', 'pdfp', $pdfp_data);
       wp_localize_script('meta-box-document-embedder-editor-script', 'pdfp', $pdfp_data);
 
-      // Handles are the ones register_block_type() derives from each block.json
-      // `name` -- 'pdfp-editor' was never registered (see the commented-out
-      // wp_register_script above), so the old call here translated nothing.
-      // Passing the plugin's own languages dir keeps bundled .json working; WP
-      // falls back to WP_LANG_DIR/plugins for translate.wordpress.org files.
       wp_set_script_translations('pdfp-pdfposter-editor-script', 'pdf-poster', PDFPRO_PATH . 'languages');
       wp_set_script_translations('meta-box-document-embedder-editor-script', 'pdf-poster', PDFPRO_PATH . 'languages');
     }

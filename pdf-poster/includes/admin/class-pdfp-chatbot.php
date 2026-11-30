@@ -12,15 +12,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
             add_action('admin_footer', [$this, 'render_html']);
         }
 
-        /**
-         * Whether the current admin screen belongs to PDF Poster.
-         * Used by BOTH enqueue() and render_html() so the styles always load
-         * on the same pages the markup is printed on.
-         *
-         * NOTE: the $hook passed to admin_enqueue_scripts is "edit.php",
-         * "post.php" or "post-new.php" on the list/editor screens and does NOT
-         * contain the post type, so we must check the screen object instead.
-         */
+        /** Whether the current admin screen belongs to PDF Poster. */
         private function is_pdfp_screen() {
             $screen = get_current_screen();
             if (!$screen) return false;
@@ -68,7 +60,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                 'pricingUrl'  => 'https://bplugins.com/products/pdf-poster/pricing',
                 'productUrl'  => 'https://bplugins.com/products/pdf-poster/',
                 'supportUrl'  => 'https://bplugins.com/support/',
-                'demoUrl'     => 'https://bplugins.com/products/pdf-poster/#demos',
+                'demoUrl'     => 'https://pdfposter.com/demos/#ppd-gallery',
                 'suggestions' => $this->get_suggestions(),
                 'kb'          => $this->get_knowledge_base(),
             ]);
@@ -112,8 +104,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
         }
 
         private function get_suggestions() {
-            // These appear as clickable chips when the chat opens.
-            // Keep them short — max 5 words each.
             return [
                 'What is PDF Poster?',
                 'How do I embed a PDF?',
@@ -125,19 +115,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
         }
 
         private function get_knowledge_base() {
-            // ---------------------------------------------------------------
-            // KNOWLEDGE BASE
-            // Add or edit Q&A pairs here freely.
-            //  - "q"    : the question Fuse.js searches against.
-            //  - "a"    : the answer (basic HTML allowed).
-            //  - "tags" : synonyms/keywords that improve fuzzy matching.
-            //  - "pro"  : set to true for Pro-only features. The chatbot
-            //             automatically appends an "Upgrade to Pro" link
-            //             (pricingUrl) to every answer flagged Pro.
-            // ---------------------------------------------------------------
             return [
 
-                // ── About / Overview ────────────────────────────────────────
                 [
                     'q'    => 'What is PDF Poster?',
                     'tags' => 'what is about overview plugin purpose use case pdf embedder viewer tell me explain describe intro introduction details information',
@@ -154,7 +133,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
 					'a'    => 'The <strong>Free</strong> version includes: interactive PDF Chatbot assistant, responsive Width &amp; Height (separate Desktop / Tablet / Mobile values), Download button with custom label, Display Filename, Allow Printing, Full-screen button, Social Share (Facebook, X/Twitter, LinkedIn, Pinterest), a Gutenberg block, the Quick Embedder, and shortcode embedding.',
 				],
 
-                // ── Installation ────────────────────────────────────────────
                 [
                     'q'    => 'How do I install PDF Poster?',
                     'tags' => 'install setup activate plugin add new',
@@ -171,11 +149,10 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'Go to <strong>Dashboard → Updates</strong>, or <strong>Plugins → Installed Plugins</strong>. If a new version is available it will show an update notice — click <strong>Update Now</strong>.',
                 ],
 
-                // ── Uploading & Adding a PDF ────────────────────────────────
                 [
                     'q'    => 'How do I add or upload a PDF?',
                     'tags' => 'upload add pdf file media library new create source',
-                    'a'    => 'Go to <strong>PDF Poster → Add New</strong>, then in the <strong>PDF Poster Configuration → General</strong> tab use the <strong>PDF Source</strong> field to upload a PDF or pick one from your Media Library. Give it a title and click <strong>Publish</strong>.',
+                    'a'    => 'Go to <strong>PDF Poster → Add New PDF</strong>, then in the <strong>PDF Poster Configuration → General</strong> tab use the <strong>PDF Source</strong> field to upload a PDF or pick one from your Media Library. Give it a title and click <strong>Publish</strong>.',
                 ],
                 [
                     'q'    => 'How do I embed a PDF? (overview)',
@@ -193,7 +170,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'PDF Poster supports <strong>PDF files only</strong> (.pdf). It does not display Word documents, images, or other file types directly.',
                 ],
 
-                // ── Shortcodes ──────────────────────────────────────────────
                 [
                     'q'    => 'What shortcode do I use to embed a PDF?',
                     'tags' => 'shortcode embed insert pdf page post which tag',
@@ -215,7 +191,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'Quick Embedder is under <strong>PDF Poster → Settings → Quick Embedder</strong>. It lets you embed a PDF by URL without creating a full post, using <code>[pdf_embed url="your_file_url"]</code>. You can set default viewer height, width, filename display, and download button there.',
                 ],
 
-                // ── Gutenberg Block ─────────────────────────────────────────
                 [
                     'q'    => 'How do I embed a PDF using the Gutenberg block?',
                     'tags' => 'gutenberg block editor insert pdf layout elements slash command',
@@ -227,7 +202,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'Make sure the plugin is active and that <strong>Gutenberg Integration</strong> is enabled under <strong>PDF Poster → Settings → Shortcode</strong>. Try searching "PDF" or typing <code>/pdf</code> in the inserter. If it is still missing, deactivate and reactivate the plugin to refresh block registration.',
                 ],
 
-                // ── Display / Size Settings ─────────────────────────────────
                 [
                     'q'    => 'How do I change the PDF width or height?',
                     'tags' => 'width height size dimensions change resize responsive',
@@ -244,7 +218,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'In the post editor open the <strong>Controls</strong> tab and toggle <strong>Display Filename</strong> to show or hide the PDF file name at the top of the viewer.',
                 ],
 
-                // ── Actions: Download / Print / Fullscreen ──────────────────
                 [
                     'q'    => 'How do I show or hide the download button?',
                     'tags' => 'download button enable disable hide remove show',
@@ -267,14 +240,12 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'Customizing the download button label is a <strong>Pro</strong> feature. Pro also adds full-screen button control, opening full-screen in a new tab, and custom action positions (top/bottom).',
                 ],
 
-                // ── Social Share ────────────────────────────────────────────
                 [
                     'q'    => 'How do I enable social sharing?',
                     'tags' => 'social share facebook twitter linkedin pinterest buttons enable',
                     'a'    => 'Open the <strong>Social Share</strong> tab in the post editor, toggle <strong>Enable Sharing</strong>, choose the position, and turn on the networks you want: <strong>Facebook, X/Twitter, LinkedIn, and Pinterest</strong>.',
                 ],
 
-                // ── Pro: Viewer Modes ───────────────────────────────────────
                 [
 					'q'    => 'What is FlipBook mode / viewer?',
 					'tags' => 'flipbook flip book 3d page turn mode realistic viewer pro',
@@ -311,7 +282,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'A distraction-free <strong>Reader Mode</strong> hides the background and viewer menu so only the PDF shows. This is a <strong>Pro</strong> feature.',
                 ],
 
-                // ── Pro: Navigation & Controls ──────────────────────────────
                 [
                     'q'    => 'Can I show thumbnails or a sidebar navigation?',
                     'tags' => 'thumbnails sidebar navigation toggle panel auto open pro',
@@ -337,7 +307,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
 					'a'    => '<strong>Annotation Mode Configuration</strong> (to show notes, drawings, and comments saved inside the PDF) and <strong>Open PDF links in new tab</strong> are <strong>Pro</strong> features available under the Controls tab for the default viewer.',
 				],
 
-                // ── Pro: Popup ──────────────────────────────────────────────
                 [
                     'q'    => 'Can I open a PDF in a popup / modal?',
                     'tags' => 'popup modal lightbox trigger button image overlay pro',
@@ -345,7 +314,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'The <strong>Popup</strong> feature opens PDFs in a modal window, triggered by a button or image, with custom alignment and a PDF icon overlay. This is a <strong>Pro</strong> feature.',
                 ],
 
-                // ── Pro: Content Protection ─────────────────────────────────
                 [
                     'q'    => 'Can I protect the PDF content (disable right-click / copy)?',
                     'tags' => 'protect content security disable right click copy text selection lock password pro',
@@ -353,7 +321,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => '<strong>Content Protection</strong> lets you disable right-click, disable text selection, and suppress blocked-action warnings to safeguard your documents. This is a <strong>Pro</strong> feature.',
                 ],
 
-                // ── Pro: Cloud Integration ──────────────────────────────────
                 [
                     'q'    => 'Can I use a PDF from Google Drive or Dropbox?',
                     'tags' => 'google drive dropbox cloud storage sync integration picker pro',
@@ -367,7 +334,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'The <strong>Google Doc Viewer</strong> fallback renders PDFs through Google\'s viewer to bypass display issues in some browsers. This is a <strong>Pro</strong> feature.',
                 ],
 
-                // ── Pro: Custom CSS & Presets ───────────────────────────────
                 [
                     'q'    => 'How do I add custom CSS to the viewer?',
                     'tags' => 'custom css style design branding appearance override pro',
@@ -381,7 +347,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => '<strong>Presets</strong> let you set site-wide default viewer settings that apply automatically to every embed for a consistent experience. This is a <strong>Pro</strong> feature under <strong>Settings → Presets</strong>.',
                 ],
 
-                // ── Pro overview & upgrade ──────────────────────────────────
                 [
 					'q'    => 'What are the Pro features?',
 					'tags' => 'pro premium features upgrade paid list what extra',
@@ -395,7 +360,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'You can upgrade from <strong>PDF Poster → Upgrade to PRO</strong> in the admin menu, or see all plans on the pricing page below.',
                 ],
 
-                // ── Compatibility & Requirements ────────────────────────────
                 [
                     'q'    => 'What PHP and WordPress versions are required?',
                     'tags' => 'php wordpress version requirement minimum wp compatibility',
@@ -422,7 +386,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'Yes. Add several blocks or paste multiple shortcodes (each with its own ID/URL) on the same page — each embed works independently.',
                 ],
 
-                // ── Troubleshooting ─────────────────────────────────────────
                 [
                     'q'    => 'My PDF is not showing / blank white screen',
                     'tags' => 'pdf not showing blank white screen not loading not displaying empty',
@@ -444,7 +407,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'a'    => 'Purge your caching plugin (WP Rocket, W3 Total Cache, LiteSpeed, etc.) and your browser cache after changing a PDF. You can also exclude the page from caching.',
                 ],
 
-                // ── Support & Docs ──────────────────────────────────────────
                 [
                     'q'    => 'Where is the documentation?',
                     'tags' => 'docs documentation help guide manual tutorial',
@@ -458,7 +420,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                 [
                     'q'    => 'Where can I see a demo?',
                     'tags' => 'demo example preview try test sample',
-                    'a'    => 'See live demos at <a href="https://bplugins.com/products/pdf-poster/#demos" target="_blank">bplugins.com/products/pdf-poster</a>.',
+                    'a'    => 'See live demos at <a href="https://pdfposter.com/demos/#ppd-gallery" target="_blank">pdfposter.com/demos</a>.',
                 ],
             ];
         }

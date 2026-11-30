@@ -1,8 +1,5 @@
 <?php
-/**
- * Elementor integration.
- * @package PDFPro
- */
+/** Elementor integration. */
 
 namespace PDFPro\Integrations;
 
@@ -15,11 +12,9 @@ if ( ! class_exists( 'PDFPro\Integrations\PDFP_Elementor' ) ) {
 
         const CATEGORY = 'pdf-poster';
 
-        /** Widget-only CSS; Elementor enqueues it only on pages that use the widget. */
         const STYLE_HANDLE = 'pdfp-elementor';
 
         public function register() {
-            // After PDFP_EnqueueAssets::init() (priority 10) has registered pdfp-public.
             add_action( 'init', [ $this, 'register_styles' ], 20 );
             add_action( 'elementor/elements/categories_registered', [ $this, 'register_category' ] );
             add_action( 'elementor/widgets/register', [ $this, 'register_widgets' ] );
@@ -29,16 +24,7 @@ if ( ! class_exists( 'PDFPro\Integrations\PDFP_Elementor' ) ) {
             add_action( 'elementor/preview/enqueue_styles', [ $this, 'preview_assets' ] );
         }
 
-        /**
-         * Undo the parts of Elementor's global reset that change how the viewer looks.
-         *
-         * Elementor ships `.elementor iframe { border: none; ... }` at the same specificity
-         * as public.css's `.pdfp_wrapper iframe`, and loads later, so inside Elementor the
-         * PDF.js viewer lost the 10px dark bar under it that every other embed has. The
-         * widget class adds the weight needed to win back exactly that rule.
-         *
-         * A source-less handle: nothing is fetched, the inline CSS is printed with it.
-         */
+        /** Undo the parts of Elementor's global reset that change how the viewer looks. */
         public function register_styles() {
             if ( ! did_action( 'elementor/loaded' ) ) {
                 return;
@@ -55,15 +41,7 @@ if ( ! class_exists( 'PDFPro\Integrations\PDFP_Elementor' ) ) {
             );
         }
 
-        /**
-         * The block's own stylesheet (block.json "style" => build/blocks/pdf-poster/view.css).
-         *
-         * It holds most of the viewer's layout -- including `.pdfp_fullscreen_close
-         * { display: none }` -- and WordPress only attaches it when a block renders during
-         * the page request. The Elementor editor renders widgets over admin-ajax after the
-         * preview has loaded, so without asking for it explicitly the preview had none of
-         * it: the fullscreen close "×" showed above every viewer, among other things.
-         */
+        /** The block's own stylesheet (block.json "style" => build/blocks/pdf-poster/view.css). */
         public static function block_style_handle() {
             return function_exists( 'generate_block_asset_handle' )
                 ? generate_block_asset_handle( 'pdfp/pdfposter', 'style' )
@@ -82,10 +60,7 @@ if ( ! class_exists( 'PDFPro\Integrations\PDFP_Elementor' ) ) {
             $widgets_manager->register( new Elementor\PDFP_Elementor_Widget() );
         }
 
-        /**
-         * Elementor widget icons are icon-font classes. This one paints the plugin's own
-         * icon instead, sized in em so it scales in the panel and the navigator alike.
-         */
+        /** Elementor widget icons are icon-font classes. */
         public function editor_styles() {
             wp_add_inline_style( 'elementor-editor', sprintf(
                 '.pdfp-elementor-icon{display:inline-block;width:1em;height:1em;background:url(%s) center/contain no-repeat;vertical-align:middle}'
@@ -94,14 +69,7 @@ if ( ! class_exists( 'PDFPro\Integrations\PDFP_Elementor' ) ) {
             ) . $this->pro_css() );
         }
 
-        /**
-         * The "PDF Poster Pro" card at the foot of the widget's General section. Colours
-         * come from Elementor's own --e-a-* tokens where it has them, so the card looks
-         * right in the panel's light and dark UI themes.
-         *
-         * Nothing in the free widget is locked: Pro settings are simply not registered
-         * here, and this card is the one place that describes them.
-         */
+        /** The "PDF Poster Pro" card at the foot of the widget's General section. */
         private function pro_css() {
             $blue = '#146ef5';
             return '
@@ -121,10 +89,7 @@ a.pdfp-el-procard__btn:hover{background:#0d5cd6;color:#fff}
 .pdfp-el-procard__foot{margin-top:6px;text-align:center;font-size:11px;opacity:.8}';
         }
 
-        /**
-         * The widget's "Edit PDF Poster" button fires `pdfp:edit:poster` on the editor
-         * channel; open the poster picked in the widget's `poster_id` setting.
-         */
+        /** Open the selected poster from the widget's Edit button. */
         public function editor_scripts() {
             wp_add_inline_script( 'elementor-editor', sprintf(
                 '(function () {
@@ -147,12 +112,7 @@ a.pdfp-el-procard__btn:hover{background:#0d5cd6;color:#fff}
             ) );
         }
 
-        /**
-         * The editor draws each widget over admin-ajax and splices the HTML into the
-         * preview iframe, so an enqueue made during that render never arrives. Everything
-         * a poster might need is loaded into the preview up front instead -- including
-         * dFlip, which on a live page is only enqueued by posters that use a flipbook.
-         */
+        /** Enqueue viewer assets inside the Elementor preview iframe. */
         public function preview_assets() {
             PDFP_EnqueueAssets::enqueue_viewer_assets();
             wp_enqueue_style( self::block_style_handle() );

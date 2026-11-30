@@ -41,11 +41,9 @@ if ( ! class_exists( 'PDFPro\Model\PDFP_AjaxCall' ) ) {
         check_ajax_referer('wp_ajax', 'nonce');
 
         if ( isset( $_GET['nonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-            // GET request — sanitize each field individually
             $this->params      = array_map( 'sanitize_text_field', wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             $this->requestType = 'GET';
         } else {
-            // POST request — sanitize each field individually
             $this->params      = array_map( 'sanitize_text_field', wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             $this->requestType = 'POST';
         }
@@ -67,9 +65,6 @@ if ( ! class_exists( 'PDFPro\Model\PDFP_AjaxCall' ) ) {
         $this->model = $this->namespace . $this->requestModel;
         $model = new $this->model();
 
-        // Security: Allowlist specific methods for dynamic execution to prevent arbitrary
-        // method calls. The Analytics reads are all read-only and the model itself
-        // re-checks `edit_posts`.
         $allowed_methods = ['get', 'getBlock', 'totals', 'today', 'documents', 'summary', 'export'];
 
         if (wp_verify_nonce($nonce, 'wp_ajax') && in_array($this->requestMethod, $allowed_methods) && method_exists($model, $this->requestMethod) && current_user_can('edit_others_pages')) {

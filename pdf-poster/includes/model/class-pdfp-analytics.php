@@ -12,9 +12,7 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
 
     class PDFP_Analytics
     {
-        /**
-         * All-time totals for one document.
-         */
+        /** All-time totals for one document. */
         public function totals($data = array())
         {
             global $wpdb;
@@ -38,7 +36,6 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
                 );
             }
 
-            // SECURITY FIX: Verify permission for saved documents.
             $post_id = Utils::pdfp_doc_post_id($doc);
 
             if ($post_id && !current_user_can('edit_post', $post_id)) {
@@ -115,9 +112,7 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             );
         }
 
-        /**
-         * Get available documents.
-         */
+        /** Get available documents. */
         public function documents($data = array())
         {
             global $wpdb;
@@ -142,7 +137,6 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
 
             foreach ($posts as $post) {
 
-                // Existing permission check.
                 if (!current_user_can('edit_post', $post->ID)) {
                     continue;
                 }
@@ -186,7 +180,6 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
                     $key
                 );
 
-                // SECURITY FIX: Do not expose embeds with inaccessible origins.
                 if (empty($origin)) {
                     continue;
                 }
@@ -218,9 +211,7 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             ), 200);
         }
 
-        /**
-         * Today's analytics.
-         */
+        /** Today's analytics. */
         public function today($data = array())
         {
             global $wpdb;
@@ -256,12 +247,10 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
 
                 $post_id = (int) $row['post_id'];
 
-                // SECURITY FIX: Check permission before counting analytics.
                 if ($post_id && !current_user_can('edit_post', $post_id)) {
                     continue;
                 }
 
-                // SECURITY FIX: Check embedded document origin.
                 if (!$post_id) {
                     $origin_post_id = (int) $row['origin_post_id'];
 
@@ -273,7 +262,6 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
                     }
                 }
 
-                // Count only authorized documents.
                 $views += (int) $row['views'];
                 $downloads += (int) $row['downloads'];
 
@@ -332,12 +320,7 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             return new \WP_REST_Response($payload, 200);
         }
 
-        /**
-         * Analytics summary.
-         *
-         * Site-wide data access is protected by the REST endpoint's
-         * Administrator-only permission callback.
-         */
+        /** Analytics summary. */
         public function summary($data = array())
         {
             if (!Utils::pdfp_analytics_available()) {
@@ -442,9 +425,7 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             ), 200);
         }
 
-        /**
-         * Export analytics as CSV.
-         */
+        /** Export analytics as CSV. */
         public function export($data = array())
         {
             if (!Utils::pdfp_analytics_available()) {
@@ -568,9 +549,7 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             return Utils::pdfp_is_doc_key($doc) ? $doc : '';
         }
 
-        /**
-         * Get embedded document origin.
-         */
+        /** Get embedded document origin. */
         protected function origin_of($origin_post_id, $doc = '')
         {
             $origin_post_id = (int) $origin_post_id;
@@ -592,7 +571,6 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
                 return array();
             }
 
-            // SECURITY FIX: Verify permission before exposing origin details.
             if (!current_user_can('edit_post', $post->ID)) {
                 return array();
             }
@@ -713,7 +691,6 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
 
                 $post_id = (int) $row['post_id'];
 
-                // SECURITY FIX: Do not return unauthorized saved documents.
                 if ($post_id && !current_user_can('edit_post', $post_id)) {
                     continue;
                 }
@@ -731,7 +708,6 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
                         $row['doc_id']
                     );
 
-                    // SECURITY FIX: Do not expose inaccessible embedded documents.
                     if (empty($origin)) {
                         continue;
                     }

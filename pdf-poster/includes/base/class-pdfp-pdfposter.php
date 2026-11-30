@@ -12,9 +12,7 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
         protected static $_instance = null;
         protected $post_type = 'pdfposter';
 
-        /**
-         * construct function
-         */
+        /** construct function */
         public function __construct()
         {
             add_action('init', [$this, 'init']);
@@ -37,28 +35,13 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
 
                 add_action('edit_form_after_title', [$this, 'shortcode_area']);
 
-                // Sits in the side column directly under Save. post_submitbox_misc_actions
-                // would have been the obvious hook, but pdfp_hide_publishing_actions()
-                // sets #misc-publishing-actions to display:none for this post type --
-                // anything rendered there is invisible.
                 add_action('add_meta_boxes', [$this, 'analytics_links_box']);
 
-                // A box named in the user's stored meta-box order is drawn from the
-                // 'sorted' bucket, which WordPress renders ahead of 'core' -- so one
-                // saved drag would pin this panel wherever it was dropped and the
-                // registered priority would stop meaning anything. Dropping just our id
-                // out of the stored string returns it to its priority while leaving every
-                // other box the user arranged untouched. Mirrors what PDFP_SidebarCards
-                // does for its own two cards.
                 add_filter('get_user_option_meta-box-order_' . $this->post_type, [$this, 'release_analytics_box']);
-
-                // add_action('add_meta_boxes', [$this, 'myplugin_add_meta_box']);
             }
         }
 
-        /**
-         * Create instance function
-         */
+        /** Create instance function */
         public static function instance()
         {
             if (self::$_instance === null) {
@@ -67,9 +50,7 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             return self::$_instance;
         }
 
-        /**
-         * init
-         */
+        /** init */
         public function init()
         {
 
@@ -80,7 +61,7 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
                         'name' => __('PDF Poster', 'pdf-poster'),
                         'singular_name' => __('PDF Poster', 'pdf-poster'),
                         'add_new' => __('Add New PDF', 'pdf-poster'),
-                        'add_new_item' => __('Add New', 'pdf-poster'),
+                        'add_new_item' => __('Add New PDF', 'pdf-poster'),
                         'edit_item' => __('Edit', 'pdf-poster'),
                         'new_item' => __('New PDF', 'pdf-poster'),
                         'view_item' => __('View PDF', 'pdf-poster'),
@@ -90,8 +71,6 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
                     ),
                     'public' => false,
                     'show_ui' => true,
-                    // 'publicly_queryable' => true,
-                    // 'exclude_from_search' => true,
                     'show_in_rest' => true,
                     'menu_position' => 14,
                     'menu_icon' => 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBMaWNlbnNlOiBNSVQuIE1hZGUgYnkgR2FydWRhIFRlY2hub2xvZ3k6IGh0dHBzOi8vZ2l0aHViLmNvbS9nYXJ1ZGF0ZWNobm9sb2d5ZGV2ZWxvcGVycy9za2V0Y2gtaWNvbnMgLS0+Cjxzdmcgd2lkdGg9IjgwMHB4IiBoZWlnaHQ9IjgwMHB4IiB2aWV3Qm94PSItNCAwIDQwIDQwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMjUuNjY4NiAyNi4wOTYyQzI1LjE4MTIgMjYuMjQwMSAyNC40NjU2IDI2LjI1NjMgMjMuNjk4NCAyNi4xNDVDMjIuODc1IDI2LjAyNTYgMjIuMDM1MSAyNS43NzM5IDIxLjIwOTYgMjUuNDAzQzIyLjY4MTcgMjUuMTg4OCAyMy44MjM3IDI1LjI1NDggMjQuODAwNSAyNS42MDA5QzI1LjAzMTkgMjUuNjgyOSAyNS40MTIgMjUuOTAyMSAyNS42Njg2IDI2LjA5NjJaTTE3LjQ1NTIgMjQuNzQ1OUMxNy4zOTUzIDI0Ljc2MjIgMTcuMzM2MyAyNC43Nzc2IDE3LjI3NzYgMjQuNzkzOUMxNi44ODE1IDI0Ljc2MjIgMTYuNDk2MSAyNS4wMDY5IDE2LjEyNDcgMjUuMTAwNUwxNS42MjM5IDI1LjIyNzVDMTQuNjE2NSAyNS40ODI0IDEzLjU4NjUgMjUuNzQyOCAxMi41NjkyIDI2LjA1MjlDMTIuOTU1OCAyNS4xMjA2IDEzLjMxNSAyNC4xNzggMTMuNjY2NyAyMy4yNTY0QzEzLjkyNzEgMjIuNTc0MiAxNC4xOTMgMjEuODc3MyAxNC40NjggMjEuMTg5NEMxNC42MDc1IDIxLjQxOTggMTQuNzUzMSAyMS42NTAzIDE0LjkwNDYgMjEuODgxNEMxNS41OTQ4IDIyLjk3MzYgMTYuNDk2MiAyMy45MDQ1IDE3LjQ1NTIgMjQuNzQ1OVpNMTQuODkyNyAxNC4yMzI2Wk05LjYzMzQ3IDI4LjgwNTRDOS4zODE0OCAyOS4yNTYyIDkuMTI0MjYgMjkuNjc4MiA4Ljg2MDYzIDMwLjA3NjdDOC4yMjQ0MiAzMS4wMzU1IDcuMTgzOTMgMzIuMDYyMSA2LjY0OTQxIDMyLjA2MjFDNi41OTY4MSAzMi4wNjIxIDYuNTMzMTYgMzIuMDUzNiA2LjQ0MDE1IDMxLjk1NTRDNi4zODAyOCAzMS44OTI2IDYuMzcwNjkgMzEuODQ3NiA2LjM3MzU5IDMxLjc4NjJDNi4zOTE2MSAzMS40MzM3IDYuODU4NjcgMzAuODA1OSA3LjUzNTI3IDMwLjIyMzhDOC4xNDkzOSAyOS42OTU3IDguODQzNTIgMjkuMjI2MiA5LjYzMzQ3IDI4LjgwNTRaTTI3LjM3MDYgMjYuMTQ2MUMyNy4yODg5IDI0Ljk3MTkgMjUuMzEyMyAyNC4yMTg2IDI1LjI5MjggMjQuMjExNkMyNC41Mjg3IDIzLjk0MDcgMjMuNjk4NiAyMy44MDkxIDIyLjc1NTIgMjMuODA5MUMyMS43NDUzIDIzLjgwOTEgMjAuNjU2NSAyMy45NTUyIDE5LjI1ODIgMjQuMjgxOUMxOC4wMTQgMjMuMzk5OSAxNi45MzkyIDIyLjI5NTcgMTYuMTM2MiAyMS4wNzMzQzE1Ljc4MTYgMjAuNTMzMiAxNS40NjI4IDE5Ljk5NDEgMTUuMTg0OSAxOS40Njc1QzE1Ljg2MzMgMTcuODQ1NCAxNi40NzQyIDE2LjEwMTMgMTYuMzYzMiAxNC4xNDc5QzE2LjI3MzcgMTIuNTgxNiAxNS41NjcyIDExLjUyOTUgMTQuNjA2OSAxMS41Mjk1QzEzLjk0OCAxMS41Mjk1IDEzLjM4MDcgMTIuMDE3NSAxMi45MTk0IDEyLjk4MTNDMTIuMDk2NSAxNC42OTg3IDEyLjMxMjggMTYuODk2MiAxMy41NjIgMTkuNTE4NEMxMy4xMTIxIDIwLjU3NTEgMTIuNjk0MSAyMS42NzA2IDEyLjI4OTUgMjIuNzMxMUMxMS43ODYxIDI0LjA0OTggMTEuMjY3NCAyNS40MTAzIDEwLjY4MjggMjYuNzA0NUM5LjA0MzM0IDI3LjM1MzIgNy42OTY0OCAyOC4xMzk5IDYuNTc0MDIgMjkuMTA1N0M1LjgzODcgMjkuNzM3MyA0Ljk1MjIzIDMwLjcwMjggNC45MDE2MyAzMS43MTA3QzQuODc2OTMgMzIuMTg1NCA1LjAzOTY5IDMyLjYyMDcgNS4zNzA0NCAzMi45Njk1QzUuNzIxODMgMzMuMzM5OCA2LjE2MzI5IDMzLjUzNDggNi42NDg3IDMzLjUzNTRDOC4yNTE4OSAzMy41MzU0IDkuNzk0ODkgMzEuMzMyNyAxMC4wODc2IDMwLjg5MDlDMTAuNjc2NyAzMC4wMDI5IDExLjIyODEgMjkuMDEyNCAxMS43Njg0IDI3Ljg2OTlDMTMuMTI5MiAyNy4zNzgxIDE0LjU3OTQgMjcuMDExIDE1Ljk4NSAyNi42NTYyTDE2LjQ4ODQgMjYuNTI4M0MxNi44NjY4IDI2LjQzMjEgMTcuMjYwMSAyNi4zMjU3IDE3LjY2MzUgMjYuMjE1M0MxOC4wOTA0IDI2LjA5OTkgMTguNTI5NiAyNS45ODAyIDE4Ljk3NiAyNS44NjY1QzIwLjQxOTMgMjYuNzg0NCAyMS45NzE0IDI3LjM4MzEgMjMuNDg1MSAyNy42MDI4QzI0Ljc2MDEgMjcuNzg4MyAyNS44OTI0IDI3LjY4MDcgMjYuNjU4OSAyNy4yODExQzI3LjM0ODYgMjYuOTIxOSAyNy4zODY2IDI2LjM2NzYgMjcuMzcwNiAyNi4xNDYxWk0zMC40NzU1IDM2LjI0MjhDMzAuNDc1NSAzOC4zOTMyIDI4LjU4MDIgMzguNTI1OCAyOC4xOTc4IDM4LjUzMDFIMC43NDQ4NkMxLjYwMjI0IDM4LjUzMDEgMS40NzMyMiAzNi42MjE4IDEuNDY5MTMgMzYuMjQyOEwxLjQ2ODg0IDMuNzU2NDJDMS40Njg4NCAxLjYwMzkgMy4zNjc2MyAxLjQ3MzQgMy4zNjc2MyAxLjQ2OTA4SDIwLjI2M0wyMC4yNzE4IDEuNDc3OFY3LjkyMzk2QzIwLjI3MTggOS4yMTc2MyAyMS4wNTM5IDExLjY2NjkgMjQuMDE1OCAxMS42NjY5SDMwLjQyMDNMMzAuNDc1MyAxMS43MjE4TDMwLjQ3NTUgMzYuMjQyOFpNMjguOTU3MiAxMC4xOTc2SDI0LjAxNjlDMjEuODc0OSAxMC4xOTc2IDIxLjc0NTMgOC4yOTk2OSAyMS43NDI0IDcuOTI0MTdWMi45NTMwN0wyOC45NTcyIDEwLjE5NzZpTTMxLjk0NDcgMzYuMjQyOFYxMS4xMTU3TDIxLjc0MjQgMC44NzEwMjJWLjgyMzM1N0gyMS42OTM2TDIwLjg3NDIgMEgzLjc0NDkxQzIuNDQ5NTQgMCAwIDAuNzg1MzM2IDAgMy43NTcxMVYzNi4yNDM1QzAgMzcuNTQyNyAwLjc4Mjk1NiA0MCAzLjc0NDkxIDQwSDI4LjIwMDFDMjkuNDk1MiAzOS45OTk3IDMxLjk0NDcgMzkuMjE0MyAzMS45NDQ3IDM2LjI0MjhWIiBmaWxsPSIjRUI1NzU3Ii8+Cjwvc3ZnPg==',
@@ -108,9 +87,7 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             );
         }
 
-        /**
-         * Remove Row
-         */
+        /** Remove Row */
         function pdfp_remove_row_actions($idtions)
         {
             global $post;
@@ -124,18 +101,12 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             return $idtions;
         }
 
-        // CREATE TWO FUNCTIONS TO HANDLE THE COLUMN
+        /** CREATE TWO FUNCTIONS TO HANDLE THE COLUMN */
         function pdfp_columns_head_only_podcast($defaults)
         {
             unset($defaults['date']);
             $defaults['shortcode'] = __('ShortCode', 'pdf-poster');
             $defaults['raw_shortCode'] = esc_html__('ShortCode For Raw PDF View', 'pdf-poster');
-            // Document Insights. Placed before Date so the two numbers sit together at
-            // the end of the row, which is where a reader's eye lands when comparing.
-            //
-            // The heading states the period rather than badging the column: the figures
-            // are real, but they reset at midnight, and a bare "Views" over a number that
-            // does that would be the one genuinely misleading thing here.
             $defaults['pdfp_views'] = esc_html__('Views today', 'pdf-poster');
             $defaults['pdfp_downloads'] = esc_html__('Downloads today', 'pdf-poster');
             $defaults['date'] = __('Date', 'pdf-poster');
@@ -155,16 +126,7 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             }
         }
 
-        /**
-         * One Document Insights cell: today's figure, from one batched query for the
-         * whole screen (pdfp_today_rows_by_post() caches per request).
-         *
-         * A document that has never been counted shows an em dash rather than a zero --
-         * "not measured yet" and "measured, nobody looked" are different facts, and a
-         * hard 0 on a poster published an hour ago reads as a bug report waiting to
-         * happen. The `_pdfp_views` / `_pdfp_downloads` meta mirror is what tells the two
-         * apart: it is written the first time a document is ever counted.
-         */
+        /** Render one Document Insights cell with today's figure. */
         protected function render_count_cell($post_ID, $column_name)
         {
             if (!\PDFPro\Helper\PDFP_Functions::pdfp_tracking_enabled()) {
@@ -181,8 +143,6 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
                 return;
             }
 
-            // Nothing today. A document that HAS been counted before genuinely scored
-            // zero today and should say so; one that never has is not measured yet.
             $meta_key = $column_name === 'pdfp_views' ? '_pdfp_views' : '_pdfp_downloads';
             $raw = get_post_meta($post_ID, $meta_key, true);
 
@@ -195,28 +155,11 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
                 . '<span class="screen-reader-text">' . esc_html__('Not counted yet', 'pdf-poster') . '</span>';
         }
 
-        /**
-         * "Analytics" box under Save, in the classic editor.
-         *
-         * Shows today's real views and downloads for this document. What Pro adds is
-         * reading the history back, and the panel itself says so.
-         */
+        /** "Analytics" box under Save, in the classic editor. */
         public function analytics_links_box()
         {
             add_meta_box(
                 'pdfp_analytics_links',
-                // Metabox titles are printed unescaped, so the existing .pdfp-new-badge
-                // span works here as it does in a CSF section title (admin.css is
-                // enqueued on every admin screen, so the chip is styled, not bare text).
-                //
-                // Wrapped in one span on purpose: WordPress drops the title straight into
-                // <h2 class="hndle">, which is display:flex; justify-content:space-between.
-                // Left unwrapped, the text and the badge become two flex items and get
-                // shoved to opposite ends of the header. Styled inline rather than with a
-                // class, to add nothing new to admin.scss.
-                //
-                // NEW, never PRO: the box shows today's real figures, so badging it PRO
-                // would label live data as something the reader cannot have.
                 '<span style="display:inline-flex;align-items:center;gap:2px;">'
                     . esc_html__('Analytics', 'pdf-poster')
                     . \PDFPro\Helper\PDFP_Functions::pdfp_new_badge()
@@ -224,21 +167,11 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
                 [$this, 'render_analytics_links'],
                 $this->post_type,
                 'side',
-                // 'core', not 'low'. do_meta_boxes() renders high, sorted, core, default,
-                // low -- WordPress registers submitdiv at 'core' before the
-                // add_meta_boxes hook fires, so a later 'core' box follows Save, and the
-                // compatibility card at 'default' follows this one. That is the intended
-                // default column: Save, Analytics, Page Builder Support.
                 'core'
             );
         }
 
-        /**
-         * Hand the Analytics panel back to its registered priority.
-         *
-         * @param array|mixed $order
-         * @return array|mixed
-         */
+        /** Hand the Analytics panel back to its registered priority. */
         public function release_analytics_box($order)
         {
             if (!is_array($order) || empty($order['side'])) {
@@ -251,14 +184,7 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             return $order;
         }
 
-        /**
-         * Today's readout, then the one action that follows from it.
-         *
-         * A link rather than a button: this build has no upgrade modal, so the only useful
-         * click is the pricing screen, and it says how many days are waiting behind it --
-         * a fact about this site, checkable against the panel above, rather than a
-         * sentence about a price list.
-         */
+        /** Today's readout, then the one action that follows from it. */
         public function render_analytics_links($post)
         {
             \PDFPro\Helper\PDFP_Functions::pdfp_render_insights_panel($post->ID);
@@ -284,10 +210,6 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
                 </a>
 
                 <?php
-                // Only when there is something to act on. While counting is on the panel
-                // above already says since when, and "counted automatically" repeated
-                // under it was a sentence spending three lines of a 260px column to say
-                // nothing the reader could use.
                 if (!$tracking) {
                     $pdfp_settings_link = '<a href="'
                         . esc_url(admin_url('edit.php?post_type=pdfposter&page=fpdf-settings')) . '">'
@@ -309,27 +231,9 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             <?php
         }
 
-        /**
-         * A shortcode in the list table: the value itself, click to copy.
-         *
-         * It used to be a full-width filled button reading "Copy Shortcode", which spent
-         * the widest column in the table on a label while hiding the one thing the column
-         * exists to show -- and told you nothing about which id you were about to copy.
-         * A monospaced chip shows the value, sizes to its content, and still copies on
-         * click.
-         *
-         * Kept as an <input> rather than a <button>: the copy path selects the field and
-         * falls back to execCommand where the async clipboard API is unavailable, and a
-         * button has nothing to select.
-         *
-         * @param string $shortcode
-         * @return void
-         */
+        /** A shortcode in the list table: the value itself, click to copy. */
         protected function render_shortcode_chip($shortcode)
         {
-            // The icon carries pointer-events:none so a click on it still lands on the
-            // input -- which is what the copy handler is bound to, and what the
-            // execCommand fallback needs to be able to select.
             $icon = '<svg class="pdfp_front_shortcode_icon" viewBox="0 0 24 24" fill="none"'
                 . ' stroke="currentColor" stroke-width="2" stroke-linecap="round"'
                 . ' stroke-linejoin="round" aria-hidden="true" focusable="false">'
@@ -450,9 +354,7 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             return $translation;
         }
 
-        /**
-         * register metabox
-         */
+        /** register metabox */
         function myplugin_add_meta_box()
         {
             add_meta_box(
@@ -503,11 +405,7 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
         }
 
 
-        /**
-         * Add the ↳ arrow to the sidebar "Add New" submenu item only, not the page-title button.
-         *
-         * @return void
-         */
+        /** Add the ↳ arrow to the sidebar "Add New" submenu item only, not the page-title button. */
         public function arrowAddNewSubmenu()
         {
             global $submenu;

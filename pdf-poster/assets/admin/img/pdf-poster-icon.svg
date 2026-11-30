@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="PDF Poster">
+  <defs>
+    <linearGradient id="pdfpIconTile" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(45 .5 .5)">
+      <stop offset="0" stop-color="#f7a547"/>
+      <stop offset="1" stop-color="#ef5c30"/>
+    </linearGradient>
+    <radialGradient id="pdfpIconGlow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="pdfpIconClip"><rect width="256" height="256" rx="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#pdfpIconClip)">
+    <rect width="256" height="256" fill="url(#pdfpIconTile)"/>
+    <circle cx="70" cy="60" r="90" fill="#ffffff" opacity="0.09"/>
+    <ellipse cx="128" cy="118" rx="96" ry="96" fill="url(#pdfpIconGlow)"/>
+    <rect x="70" y="44" width="116" height="134" rx="11" fill="#ffffff"/>
+    <rect x="82" y="58" width="34" height="15" rx="3.5" fill="#ef5c30"/>
+    <text x="99" y="69.5" font-family="Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">PDF</text>
+    <rect x="82" y="86" width="92" height="6" rx="3" fill="#e9e3dc"/>
+    <rect x="82" y="99" width="92" height="6" rx="3" fill="#efe9e2"/>
+    <rect x="82" y="112" width="72" height="6" rx="3" fill="#efe9e2"/>
+    <rect x="82" y="130" width="92" height="6" rx="3" fill="#efe9e2"/>
+    <rect x="82" y="143" width="60" height="6" rx="3" fill="#efe9e2"/>
+    <rect x="40" y="192" width="176" height="34" rx="17" fill="#2b241f" opacity="0.92"/>
+    <path d="M57 203 l-6 6 l6 6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M84 203 h-6 v6"/><path d="M96 203 h6 v6"/><path d="M84 215 h-6 v-6"/><path d="M96 215 h6 v-6"/>
+      <path d="M128 202 v10"/><path d="M123 208 l5 5 l5 -5"/><path d="M121 217 h14"/>
+    </g>
+    <g stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M161 205 v-4 h12 v4"/><path d="M158 205 h18 v8 h-3"/><rect x="161" y="211" width="12" height="7"/>
+    </g>
+    <path d="M199 203 l6 6 l-6 6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

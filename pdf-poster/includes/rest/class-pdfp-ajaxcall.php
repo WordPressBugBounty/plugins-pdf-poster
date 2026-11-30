@@ -9,9 +9,7 @@ if ( ! class_exists( 'PDFPro\Rest\PDFP_AjaxCall' ) ) {
 
         public function __construct() {}
 
-        /**
-         * Create Instance
-         */
+        /** Create Instance */
         public static function instance() {
             if (self::$_instance === null) {
                 self::$_instance = new self();

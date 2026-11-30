@@ -14,14 +14,8 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
         const QUERY_VAR    = 'pdfp_preview';
         const NONCE_ACTION = 'pdfp_preview_';
 
-        /**
-         * `_fpdf` keys (top level or nested, e.g. media['url']) that hold URLs.
-         */
         const URL_KEYS = ['source', 'url', 'thumbnail'];
 
-        /**
-         * Free-form fields that must keep newlines; render.php strips tags on output.
-         */
         const RAW_KEYS = ['custom_css'];
 
         public function register() {
@@ -30,14 +24,7 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
             add_action('template_redirect', [$this, 'maybe_render_preview']);
         }
 
-        /* ---------------------------------------------------------------------------
-         * Admin side
-         * ------------------------------------------------------------------------ */
-
-        /**
-         * Classic editor for a PDF Poster only. A poster edited in the block editor
-         * already previews itself in the canvas.
-         */
+        /** Classic editor for a PDF Poster only. */
         private function is_classic_poster_screen() {
             if (!function_exists('get_current_screen')) {
                 return false;
@@ -55,7 +42,6 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
                 return;
             }
 
-            // filemtime, not PDFPRO_VER: a CSS/JS tweak between releases must not be served stale.
             $css = 'assets/admin/css/live-preview.css';
             $js  = 'assets/admin/js/live-preview.js';
             wp_enqueue_style('pdfp-live-preview', PDFPRO_PLUGIN_DIR . $css, [], PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $css));
@@ -69,14 +55,7 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
             ]);
         }
 
-        /**
-         * The modal, the trigger button and the carrier form.
-         *
-         * All printed at body level: metabox markup lives INSIDE form#post, and a nested
-         * <form> is invalid HTML that browsers drop -- taking the post form with it. The
-         * button is moved next to Save by the script (WordPress has no hook inside
-         * #publishing-action), which is also why it is hidden until then.
-         */
+        /** The modal, the trigger button and the carrier form. */
         public function print_modal() {
             if (!$this->is_classic_poster_screen()) {
                 return;
@@ -143,7 +122,6 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
 
                     <div class="pdfp-preview-stage" data-device="desktop">
                         <div class="pdfp-preview-viewport">
-                            <?php // No src: an initial about:blank navigation would race the first POST. ?>
                             <iframe id="pdfp-preview-frame" name="pdfp-preview-frame"
                                     title="<?php esc_attr_e('PDF Poster live preview', 'pdf-poster'); ?>"></iframe>
                             <div class="pdfp-preview-loading" aria-hidden="true"><span class="pdfp-preview-spinner"></span></div>
@@ -188,9 +166,7 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
             );
         }
 
-        /* ---------------------------------------------------------------------------
-         * Preview render (front end, inside the iframe)
-         * ------------------------------------------------------------------------ */
+        /** Preview render (front end, inside the iframe) */
 
         public function maybe_render_preview() {
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified immediately below.
@@ -210,29 +186,21 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
                 self::render_notice(__('You are not allowed to preview this PDF.', 'pdf-poster'));
             }
 
-            // Unsaved values merged over the saved ones, so a field that is not on screen
-            // keeps its stored value.
             // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified above; sanitized by sanitize_draft().
             $draft  = self::sanitize_draft(isset($_POST['_fpdf']) ? wp_unslash($_POST['_fpdf']) : []);
             $saved  = get_post_meta($post_id, '_fpdf', true);
             $merged = array_merge(is_array($saved) ? $saved : [], $draft);
 
-            // A field the form rendered but submitted nothing for was genuinely emptied
-            // (an unticked checkbox group, say) -- the saved value must not survive.
             foreach (self::rendered_keys() as $key) {
                 if (!array_key_exists($key, $draft)) {
                     unset($merged[$key]);
                 }
             }
 
-            // Preview as a VISITOR. The author is logged in (usually as an admin), so a
-            // "Guests only" or "Everyone except admins" watermark would otherwise vanish
-            // from the preview and look broken.
             if (!empty($merged['watermark_audience'])) {
                 $merged['watermark_audience'] = 'everyone';
             }
 
-            // Every `_fpdf` read for this post, for this request only, sees the draft.
             $shim = function ($value, $object_id, $meta_key) use ($post_id, $merged) {
                 if ((int) $object_id === $post_id && $meta_key === '_fpdf') {
                     return [$merged];
@@ -241,12 +209,9 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
             };
             add_filter('get_post_metadata', $shim, 10, 3);
 
-            // get_the_ID() feeds watermark static tokens ({post_title} etc.).
             $GLOBALS['post'] = get_post($post_id); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
             setup_postdata($GLOBALS['post']);
 
-            // Render BEFORE wp_head(): the renderer enqueues the viewer scripts and (for
-            // flipbook engines) dFlip, and they must be queued before the head prints.
             $html = self::render_document($post_id);
 
             remove_filter('get_post_metadata', $shim, 10);
@@ -283,10 +248,7 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
             exit;
         }
 
-        /**
-         * The same metabox -> block mapping the [pdf] shortcode uses, without its
-         * post-status gate (a never-saved poster is an auto-draft).
-         */
+        /** Map metabox values to block attributes for the preview. */
         private static function render_document($post_id) {
             $block = Utils::generate_pdf_poster_block($post_id);
 
@@ -297,13 +259,11 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
                     . '</div>';
             }
 
-            // The title field is part of the same unsaved form.
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in the caller.
             if (isset($_POST['post_title'])) {
                 $block['attrs']['title'] = sanitize_text_field(wp_unslash($_POST['post_title']));
             }
 
-            // An author checking their settings is not an audience.
             $block['attrs']['trackingEnabled'] = false;
 
             Assets::enqueue_viewer_assets();
@@ -311,9 +271,7 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
             return render_block($block);
         }
 
-        /**
-         * The preview is a front-end request: keep the admin bar out of the iframe.
-         */
+        /** The preview is a front-end request: keep the admin bar out of the iframe. */
         private static function suppress_admin_bar() {
             show_admin_bar(false);
             remove_action('wp_footer', 'wp_admin_bar_render', 1000);
@@ -324,10 +282,7 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
             }, 100);
         }
 
-        /**
-         * Top-level `_fpdf` keys the metabox rendered, as reported by the script.
-         * Only used to detect emptied fields, so anything odd is discarded.
-         */
+        /** Top-level `_fpdf` keys the metabox rendered, as reported by the script. */
         private static function rendered_keys() {
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in the caller.
             $raw = isset($_POST['pdfp_rendered_keys']) ? sanitize_text_field(wp_unslash($_POST['pdfp_rendered_keys'])) : '';
@@ -350,7 +305,6 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
                 if (is_string($key) && !preg_match('/^[A-Za-z0-9_-]+$/', $key)) {
                     continue;
                 }
-                // Locked free-build fields all post under the id 'readonly'; it is noise.
                 if ($key === 'readonly') {
                     continue;
                 }

@@ -16,8 +16,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
 
         public function register()
         {
-            // After PDFP_Settings / PDFP_MetaBox (same hook and priority, registered
-            // earlier), so these become new sections of the existing screens.
             add_action('init', array($this, 'settings_section'), 0);
             add_action('init', array($this, 'metabox_section'), 0);
             add_action('init', array($this, 'thumbnail_support'), 20);
@@ -41,9 +39,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
             add_action('save_post_' . self::POST_TYPE, array($this, 'sync_featured_image'), 20);
         }
 
-        /* ---------------------------------------------------------------------------
-         * Settings + metabox
-         * ------------------------------------------------------------------------ */
+        /** Settings + metabox */
 
         public function settings_section()
         {
@@ -80,9 +76,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
                         'desc' => __('Show the cover with an Open button and load the viewer only when it is clicked.', 'pdf-poster'),
                     ),
                     array(
-                        // A callback, not a static notice: the poster count is a query, and
-                        // sections are built on every request -- this runs only when the
-                        // Settings screen is actually drawn.
                         'type' => 'callback',
                         'function' => array($this, 'render_cover_first_notice'),
                     ),
@@ -90,8 +83,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
                         'type' => 'callback',
                         'function' => array($this, 'bulk_box'),
                     ),
-                    // Pro settings are named here, not rendered as inert fields -- the same
-                    // ledger every other Pro group in this build uses.
                     Utils::pro_feature_list(array(
                         __('Default Cover Design: background, box height, image fit, width, corners and shadow', 'pdf-poster'),
                         __('Open button design: position, colors, hover colors, font size, radius and padding', 'pdf-poster'),
@@ -126,7 +117,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
                 . '<p>' . esc_html__('"Site default" is the setting every existing PDF has after this update. Popups and PDFs with Protect Content are not affected. To keep one PDF as it is, set its Cover first to Off — in the block\'s Cover panel, or the poster\'s Cover tab.', 'pdf-poster') . '</p>';
         }
 
-        /** Settings > Auto Thumbnail > Existing PDFs. Runs in the browser (auto-thumbnail.js). */
+        /** Settings > Auto Thumbnail > Existing PDFs. */
         public function bulk_box()
         {
             $counts = Cover::counts();
@@ -182,15 +173,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
             $this->place_cover_tab_before_popup();
         }
 
-        /**
-         * Cover first and Popup are the two ways to show something in place of the open
-         * viewer, so the Cover tab sits right before Popup instead of after Ads.
-         *
-         * CSF has no section priority: tabs follow registration order, and this one is
-         * registered last (after PDFP_MetaBox, without editing it). CSF reads its section
-         * list on init priority 10, so moving it here, on init 0, is in time. If Popup is
-         * ever renamed or removed, the tab simply stays at the end.
-         */
+        /** Place the Cover tab right before the Popup tab. */
         private function place_cover_tab_before_popup()
         {
             if (!isset(\CSF::$args['sections']['_fpdf']) || !is_array(\CSF::$args['sections']['_fpdf'])) {
@@ -227,9 +210,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
             add_post_type_support(self::POST_TYPE, 'thumbnail');
         }
 
-        /* ---------------------------------------------------------------------------
-         * Assets
-         * ------------------------------------------------------------------------ */
+        /** Assets */
 
         private function config(array $extra = array())
         {
@@ -283,15 +264,12 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
             if (!current_user_can('upload_files')) {
                 return;
             }
-            wp_enqueue_style('pdfp-auto-thumbnail', PDFPRO_PLUGIN_DIR . 'assets/admin/css/auto-thumbnail.css', array(), PDFPRO_VER);
+            wp_enqueue_style('pdfp-auto-thumbnail', PDFPRO_PLUGIN_DIR . 'assets/admin/css/auto-thumbnail.css', array(), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . 'assets/admin/css/auto-thumbnail.css'));
             wp_enqueue_script('pdfp-auto-thumbnail', PDFPRO_PLUGIN_DIR . 'assets/admin/js/auto-thumbnail.js', array(), PDFPRO_VER, true);
             wp_localize_script('pdfp-auto-thumbnail', 'pdfpCoverConfig', $this->config($extra));
         }
 
-        /**
-         * Only where PDFs are uploaded or covers are managed: any screen with the media
-         * modal, the Media Library, the posters list and the plugin's Settings.
-         */
+        /** Check whether the current screen uploads PDFs or manages covers. */
         public function enqueue($hook)
         {
             $screen = function_exists('get_current_screen') ? get_current_screen() : null;
@@ -316,10 +294,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
         {
             $this->enqueue_assets();
         }
-
-        /* ---------------------------------------------------------------------------
-         * Media Library
-         * ------------------------------------------------------------------------ */
 
         /** The grid draws data.image for a document: give PDFs their cover. */
         public function media_thumbnail($response, $attachment)
@@ -354,10 +328,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
             );
             return $fields;
         }
-
-        /* ---------------------------------------------------------------------------
-         * All PDF Posters
-         * ------------------------------------------------------------------------ */
 
         /** The PDF a poster shows, from its saved URL (cached lookup). */
         private function poster_pdf_id($poster_id)
@@ -395,7 +365,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
                 echo '<span class="pdfp-cover-field__thumb" title="' . esc_attr__('No cover: the PDF is not in the Media Library.', 'pdf-poster') . '"><span class="pdfp-cover-field__doc">PDF</span></span>';
                 return;
             }
-            // Passive: a list page shows covers, it does not start making them.
             printf('<div class="pdfp-cover-field" data-pdfp-cover-field data-passive data-compact data-id="%d"></div>', (int) $pdf_id);
         }
 
@@ -417,7 +386,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
             foreach ((array) $post_ids as $poster_id) {
                 $pdf_id = $this->poster_pdf_id((int) $poster_id);
                 if ($pdf_id && current_user_can('edit_post', $pdf_id)) {
-                    // A bulk request is an explicit ask: clear an old failure so it is retried.
                     delete_post_meta($pdf_id, Cover::META_ERROR);
                     $pdfs[$pdf_id] = $pdf_id;
                 }
@@ -425,14 +393,10 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
             return add_query_arg('pdfp_covers', implode(',', array_slice(array_values($pdfs), 0, 200)), remove_query_arg('pdfp_covers', $redirect));
         }
 
-        /* ---------------------------------------------------------------------------
-         * Poster edit screen
-         * ------------------------------------------------------------------------ */
+        /** Poster edit screen */
 
         public function cover_box()
         {
-            // The Cover box shows the same image with its controls; core's Featured image
-            // box beside it would be a second, conflicting way to set it.
             remove_meta_box('postimagediv', self::POST_TYPE, 'side');
             add_meta_box('pdfp_cover_box', __('Cover', 'pdf-poster'), array($this, 'render_cover_box'), self::POST_TYPE, 'side', 'default');
         }

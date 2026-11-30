@@ -1,10 +1,3 @@
-/* PDF Poster - Live Preview (classic edit screen). See includes/admin/class-pdfp-livepreview.php */
-
-/* ---------- Trigger, beside Save / Update ----------
- * The side column is too narrow for Trash + Preview + Update on one line, so instead of
- * letting it wrap at random: Preview and Update share the row as two equal buttons, and
- * the Trash link sits quietly underneath. Scoped to .pdfp-has-preview (added by the
- * script) so nothing changes if the script never runs. */
 #major-publishing-actions.pdfp-has-preview {
   flex-wrap: wrap;
   gap: 8px;
@@ -92,7 +85,6 @@
   height: 15px;
 }
 
-/* ---------- Modal ---------- */
 body.pdfp-preview-open {
   overflow: hidden;
 }
@@ -100,7 +92,7 @@ body.pdfp-preview-open {
 .pdfp-preview-modal {
   position: fixed;
   inset: 0;
-  z-index: 160000; /* above the admin bar (99999) and media modals (160000 ties, later wins) */
+  z-index: 160000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -238,7 +230,6 @@ body.pdfp-preview-open {
   gap: 4px;
 }
 
-/* ---------- Stage ---------- */
 .pdfp-preview-stage {
   flex: 1 1 auto;
   min-height: 0;
@@ -260,7 +251,6 @@ body.pdfp-preview-open {
   transition: width 0.2s ease;
 }
 
-/* Tablet sits inside the block's max-width:1024px query without tripping the 640px mobile one. */
 .pdfp-preview-stage[data-device="tablet"] .pdfp-preview-viewport {
   width: 820px;
   max-width: 100%;

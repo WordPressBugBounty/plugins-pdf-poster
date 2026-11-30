@@ -22,7 +22,7 @@ if (!function_exists('pdfp_get_option')) {
     }
 }
 
-// pdfp_get_post_meta
+/** pdfp_get_post_meta */
 if (!function_exists('pdfp__get_post_meta')) {
     function pdfp__get_post_meta($post_id, $key, $single = true)
     {

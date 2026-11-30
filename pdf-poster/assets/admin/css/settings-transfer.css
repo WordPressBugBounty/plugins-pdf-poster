@@ -1,0 +1,326 @@
+.pdfp-transfer__lead {
+  margin-top: 0;
+}
+
+.pdfp-transfer .button {
+  width: 100%;
+  text-align: center;
+}
+
+.pdfp-transfer__pdf {
+  display: block;
+  margin: 10px 0 0;
+}
+
+.pdfp-transfer__status {
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+
+.pdfp-transfer__status:empty {
+  display: none;
+}
+
+.pdfp-transfer__status.is-error {
+  color: #b32d2e;
+}
+
+.pdfp-transfer__status.is-ok {
+  color: #007017;
+}
+
+.pdfp-transfer__section + .pdfp-transfer__section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #dcdcde;
+}
+
+.pdfp-transfer__heading {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+body.pdfp-welcome-open {
+  overflow: hidden;
+}
+
+.pdfp-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 160000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.pdfp-welcome[hidden] {
+  display: none;
+}
+
+.pdfp-welcome__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 24, 40, .55);
+  opacity: 0;
+  transition: opacity .15s ease;
+}
+
+.pdfp-welcome__dialog {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 30px 32px 22px;
+  border: 1px solid var(--pg-border, #dcdcde);
+  background: var(--pg-surface, #fff);
+  color: var(--pg-ink, #1d2327);
+  box-shadow: 0 24px 64px rgba(16, 24, 40, .28);
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .15s ease, transform .15s ease;
+}
+
+.pdfp-welcome.is-open .pdfp-welcome__backdrop,
+.pdfp-welcome.is-open .pdfp-welcome__dialog {
+  opacity: 1;
+  transform: none;
+}
+
+.pdfp-welcome__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pg-ink-3, #50575e);
+  cursor: pointer;
+}
+
+.pdfp-welcome__close:hover {
+  background: var(--pg-tint, #f0f0f1);
+  color: var(--pg-ink, #1d2327);
+}
+
+.pdfp-welcome__eyebrow {
+  display: inline-block;
+  padding: 3px 8px;
+  background: var(--pg-pop-soft, #e8f0fb);
+  color: var(--pg-pop-ink, #135e96);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.pdfp-welcome__title {
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  color: var(--pg-ink, #1d2327);
+}
+
+.pdfp-welcome__lead {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--pg-ink-3, #50575e);
+}
+
+.pdfp-welcome__steps {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--pg-rule, #e5e5e5);
+}
+
+.pdfp-welcome__step {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 14px 16px;
+}
+
+.pdfp-welcome__step + .pdfp-welcome__step {
+  border-top: 1px solid var(--pg-rule, #e5e5e5);
+}
+
+.pdfp-welcome__num {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--pg-btn, #2271b1);
+  color: var(--pg-on-btn, #fff);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pdfp-welcome__step strong {
+  display: block;
+  font-size: 14px;
+  color: var(--pg-ink, #1d2327);
+}
+
+.pdfp-welcome__step > div > span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--pg-ink-3, #50575e);
+}
+
+.pdfp-welcome__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pg-pop, #2271b1);
+  text-decoration: none;
+}
+
+.pdfp-welcome__link:hover,
+.pdfp-welcome__link:focus {
+  color: var(--pg-pop-hover, #135e96);
+  text-decoration: underline;
+}
+
+.pdfp-welcome input[hidden],
+.pdfp-transfer input[hidden] {
+  display: none !important;
+}
+
+.pdfp-welcome .pdfp-transfer__status {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+
+.pdfp-welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.pdfp-welcome__btn {
+  display: inline-flex;
+  flex: 1 1 180px;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--pg-control, #8c8f94);
+  background: var(--pg-surface, #fff);
+  color: var(--pg-ink, #1d2327);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pdfp-welcome__btn:hover {
+  border-color: var(--pg-pop, #2271b1);
+  background: var(--pg-pop-wash, #f6f7f7);
+}
+
+.pdfp-welcome__btn--primary {
+  border-color: var(--pg-btn, #2271b1);
+  background: var(--pg-btn, #2271b1);
+  color: var(--pg-on-btn, #fff);
+  font-weight: 700;
+}
+
+.pdfp-welcome__btn--primary:hover {
+  border-color: var(--pg-btn-hover, #135e96);
+  background: var(--pg-btn-hover, #135e96);
+  color: var(--pg-on-btn, #fff);
+}
+
+.pdfp-welcome__btn--primary:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.pdfp-welcome__btn:focus-visible,
+.pdfp-welcome__close:focus-visible,
+.pdfp-welcome__link:focus-visible {
+  outline: 2px solid var(--pg-pop, #2271b1);
+  outline-offset: 2px;
+}
+
+.pdfp-welcome__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--pg-rule, #e5e5e5);
+  font-size: 12px;
+  color: var(--pg-ink-3, #50575e);
+}
+
+.pdfp-welcome__hide {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pg-ink-2, #3c434a);
+}
+
+.pdfp-welcome__hide input {
+  margin: 0;
+}
+
+@media screen and (max-width: 600px) {
+  .pdfp-welcome {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .pdfp-welcome__dialog {
+    width: 100%;
+    max-height: 100vh;
+    padding: 24px 20px 18px;
+  }
+
+  .pdfp-welcome__title {
+    font-size: 21px;
+    padding-right: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdfp-welcome__backdrop,
+  .pdfp-welcome__dialog {
+    transition: none;
+  }
+}
+
+.pdfp-welcome__btn--wide {
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.pdfp-welcome__btn--wide svg {
+  color: var(--pg-pop, #2271b1);
+}

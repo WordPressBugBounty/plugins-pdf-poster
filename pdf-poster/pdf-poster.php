@@ -3,7 +3,7 @@
  * Plugin Name:         PDF Poster – Display PDF Files with Custom Viewer 
  * Plugin URI:          https://bplugins.com/products/pdf-poster/
  * Description:         You can easily embed and display PDF files in your WordPress website using this plugin.
- * Version:             2.6.6
+ * Version:             2.7.0
  * Author:              bPlugins
  * Author URI:          https://profiles.wordpress.org/abuhayat
  * License:             GPLv2 or later
@@ -20,13 +20,11 @@ if (function_exists('pdfp_fs')) {
   pdfp_fs()->set_basename(true, __FILE__);
 }
 else {
-  /*Some Set-up*/
   define('PDFPRO_PLUGIN_DIR', plugin_dir_url(__FILE__));
   define('PDFPRO_PATH', plugin_dir_path(__FILE__));
-  define('PDFPRO_VER',  '2.6.6');
+  define('PDFPRO_VER',  '2.7.0');
   define('PDFPRO_IMPORT_VER', '1.0.0');
 
-  // Load Autoloader
   if (file_exists(PDFPRO_PATH . 'includes/class-pdfp-autoloader.php')) {
     require_once PDFPRO_PATH . 'includes/class-pdfp-autoloader.php';
   }
@@ -70,9 +68,7 @@ else {
       return $pdfp_fs;
     }
 
-    // Init Freemius.
     pdfp_fs();
-    // Signal that SDK was initiated.
     do_action('pdfp_fs_loaded');
   }
 
@@ -100,7 +96,6 @@ else {
 
   add_action('admin_init', 'pdfp_admin_init');
   function pdfp_admin_init() {
-    // Import logic removed (premium only)
   }
 
   add_action('wp_head', function () {

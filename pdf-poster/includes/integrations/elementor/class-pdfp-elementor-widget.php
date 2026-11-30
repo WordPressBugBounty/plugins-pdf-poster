@@ -1,8 +1,5 @@
 <?php
-/**
- * "PDF Poster" Elementor widget.
- * @package PDFPro
- */
+/** "PDF Poster" Elementor widget. */
 
 namespace PDFPro\Integrations\Elementor;
 
@@ -24,7 +21,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
 
         const SHORTCODES = [ 'pdf', 'pdf_embed', 'raw_pdf' ];
 
-        /** Same cap as the WPBakery element: the list is a real query. */
         const MAX_LISTED_POSTERS = 300;
 
         const WRAPPER = '{{WRAPPER}} .pdfp-elementor-widget';
@@ -32,7 +28,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
         const FRAME = '.pdfp_wrapper:not(.pdfp_fullscreen_opened) .iframe_wrapper:not(:fullscreen)';
 
         public function get_name() {
-            // Stored in _elementor_data. Never rename after release.
             return 'pdfp-pdf-poster';
         }
 
@@ -41,7 +36,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
         }
 
         public function get_icon() {
-            // Painted by PDFP_Elementor::editor_styles().
             return 'pdfp-elementor-icon';
         }
 
@@ -61,10 +55,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             return [ 'pdfp-public', PDFP_Elementor::block_style_handle(), PDFP_Elementor::STYLE_HANDLE ];
         }
 
-        /**
-         * Output can differ per visitor (watermark placeholders such as {user_email}),
-         * so Elementor's element cache must never store it.
-         */
+        /** Disable Elementor's element cache; output can differ per visitor. */
         protected function is_dynamic_content(): bool {
             return true;
         }
@@ -85,9 +76,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             $this->register_frame_style_controls();
         }
 
-        /* ------------------------------------------------------------------------------ *
-         * Content
-         * ------------------------------------------------------------------------------ */
+        /** ------------------------------------------------------------------------------ * Content */
 
         private function register_source_controls() {
             $this->start_controls_section( 'section_source', [
@@ -107,7 +96,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 ],
             ] );
 
-            // Saved poster ---------------------------------------------------------------
             $this->add_control( 'poster_id', [
                 'label'       => __( 'PDF Poster', 'pdf-poster' ),
                 'type'        => Controls_Manager::SELECT2,
@@ -140,7 +128,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'condition'       => [ 'source' => 'poster' ],
             ] );
 
-            // PDF file / URL -------------------------------------------------------------
             $this->add_control( 'file_media', [
                 'label'       => __( 'PDF File', 'pdf-poster' ),
                 'type'        => Controls_Manager::MEDIA,
@@ -160,7 +147,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'condition'   => [ 'source' => 'file' ],
             ] );
 
-            // Shortcode ------------------------------------------------------------------
             $this->add_control( 'shortcode', [
                 'label'       => __( 'Shortcode', 'pdf-poster' ),
                 'type'        => Controls_Manager::TEXT,
@@ -179,23 +165,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             $this->end_controls_section();
         }
 
-        /**
-         * Inline options for the PDF File source -- the metabox's tabs, section for section
-         * (General, Controls, Actions, Popup, Watermark, Social Share, Advanced,
-         * Performance). The metabox's Styles tab is the Style tab here.
-         *
-         * Field keys are the metabox's own `_fpdf` keys wherever the widget did not
-         * already ship a key of its own; file_meta() translates the older ones.
-         *
-         * Only what this build can do is registered. Pro settings are not shown locked or
-         * greyed out anywhere in the panel (WordPress.org guideline 5: no locked features
-         * in a hosted plugin); the card at the foot of General is the one place that
-         * describes them.
-         *
-         * Defaults are the metabox's hard-coded fallbacks, never Settings > Preset:
-         * Elementor does not store a setting left at its default, so a default that moved
-         * with the preset would silently change widgets already on pages.
-         */
+        /** Register the inline options for the PDF File source. */
         private function register_viewer_controls() {
             $file = [ 'source' => 'file' ];
 
@@ -313,9 +283,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'condition' => $file,
             ] );
 
-            // An image-gallery flipbook has no file to print or download. Both halves are
-            // needed: a gallery choice left behind after switching back to the Default
-            // viewer must not hide these.
             $has_file = [
                 'relation' => 'or',
                 'terms'    => [
@@ -340,10 +307,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
         }
 
         /** The metabox's "Popup" tab. */
-        /**
-         * The metabox's "Cover" tab (Auto Thumbnail). Cover design is Pro: it is named in
-         * a note here and in the PDF Poster Pro card, never registered as a control.
-         */
         private function register_cover_controls( array $file ) {
             $this->start_controls_section( 'section_cover', [
                 'label'     => __( 'Cover', 'pdf-poster' ) . ' <span class="pdfp-el-new">NEW</span>',
@@ -414,8 +377,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'condition' => [ 'popup' => 'yes' ],
             ] );
 
-            // Shown for both types: PopupTrigger.js uses it as the image's alt text and as
-            // the clickable label when no image is chosen.
             $this->add_control( 'popup_text', [
                 'label'       => __( 'Trigger Text', 'pdf-poster' ),
                 'type'        => Controls_Manager::TEXT,
@@ -434,9 +395,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'condition'   => [ 'popup' => 'yes', 'popup_trigger_type' => 'image' ],
             ] );
 
-            // Sized through Elementor selectors (not only the block attrs) so they can be
-            // responsive. Empty keeps the block's 300 x 200px. The text fallback shares the
-            // box, exactly as Style.js sizes it.
             $image = self::WRAPPER . ' .popup-trigger img, ' . self::WRAPPER . ' .popup-trigger-text';
 
             $this->add_responsive_control( 'popup_image_width', [
@@ -462,10 +420,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             $this->end_controls_section();
         }
 
-        /**
-         * The metabox's "Watermark & Branding" tab: the text mark and the free themes.
-         * pdfp_watermark_resolve() clamps this build to them whatever is saved.
-         */
+        /** Register the Watermark & Branding controls. */
         private function register_watermark_controls( array $file ) {
             $this->start_controls_section( 'section_watermark', [
                 'label'     => __( 'Watermark', 'pdf-poster' ),
@@ -557,11 +512,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             $this->end_controls_section();
         }
 
-        /**
-         * The metabox's "Advanced" tab. Elementor's own Advanced tab classes the widget
-         * wrapper; these reach the viewer itself, exactly as on a classic poster, and the
-         * CSS needs no Elementor Pro.
-         */
+        /** The metabox's "Advanced" tab. */
         private function register_advanced_controls( array $file ) {
             $this->start_controls_section( 'section_custom', [
                 'label'     => __( 'Custom Class & CSS', 'pdf-poster' ),
@@ -611,7 +562,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 $args['description'] = $description;
             }
             if ( isset( $condition['terms'] ) ) {
-                $args['conditions'] = $condition; // Elementor's and/or form
+                $args['conditions'] = $condition;
             } elseif ( $condition ) {
                 $args['condition'] = $condition;
             }
@@ -621,12 +572,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             $this->add_control( $key, $args );
         }
 
-        /**
-         * What PDF Poster Pro adds to this widget, described in one place. Information
-         * only: none of these settings exist in this panel, so nothing here is locked,
-         * disabled or nagging -- it sits quietly at the foot of General and links to the
-         * plugin's own pricing screen.
-         */
+        /** What PDF Poster Pro adds to this widget, described in one place. */
         private function pro_features_card() {
             $features = [
                 [
@@ -745,18 +691,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 ],
             ] );
 
-            // The block's own `alignment` attribute only sets justify-content on a wrapper
-            // that is always 100% wide, so on its own it never moves a narrower viewer.
-            // The widget aligns the parts directly: the frame by its margins, the buttons
-            // by flex alignment. One value per device is written as custom properties on
-            // the wrapper, and fixed rules read them, so a single responsive control can
-            // drive several properties on two elements.
-            //
-            // The title is deliberately NOT included. The viewer centres it whatever the
-            // alignment (public.css `.pdfp_wrapper p`), so including it made "Left" -- the
-            // block's default -- pull the title left in the widget while the same poster
-            // via shortcode kept it centred. Title alignment is its own control under
-            // Style > Title.
             $this->add_responsive_control( 'alignment', [
                 'label'                => __( 'Alignment', 'pdf-poster' ),
                 'type'                 => Controls_Manager::CHOOSE,
@@ -773,7 +707,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'selectors'            => [
                     self::WRAPPER                       => '{{VALUE}}',
                     self::WRAPPER . ' ' . self::FRAME   => 'margin-left: var(--pdfp-el-ml); margin-right: var(--pdfp-el-mr);',
-                    // align-items too: below 576px public.css turns the row into a column.
                     self::WRAPPER . ' .cta_wrapper'     => 'justify-content: var(--pdfp-el-flex); align-items: var(--pdfp-el-flex);',
                 ],
             ] );
@@ -781,9 +714,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             $this->end_controls_section();
         }
 
-        /* ------------------------------------------------------------------------------ *
-         * Style
-         * ------------------------------------------------------------------------------ */
+        /** ------------------------------------------------------------------------------ * Style */
 
         private function register_container_style_controls() {
             $this->start_controls_section( 'style_container', [
@@ -831,10 +762,8 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'tab'   => Controls_Manager::TAB_STYLE,
             ] );
 
-            // Header.js gives the title an inline font-size and margin, hence !important.
             $title = self::WRAPPER . ' .pdfp_header p';
 
-            // Empty = the viewer's own centred title, same as the block and shortcode.
             $this->add_responsive_control( 'title_align', [
                 'label'     => __( 'Alignment', 'pdf-poster' ),
                 'type'      => Controls_Manager::CHOOSE,
@@ -946,8 +875,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'selector' => $img,
             ] );
 
-            // Elementor's own `.elementor img { border-radius: 0; box-shadow: none }` is
-            // weaker than {{WRAPPER}} selectors, so these win without !important.
             $this->add_responsive_control( 'popup_img_radius', [
                 'label'      => __( 'Border Radius', 'pdf-poster' ),
                 'type'       => Controls_Manager::DIMENSIONS,
@@ -991,9 +918,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             $this->end_controls_section();
         }
 
-        /**
-         * Normal/Hover colour tabs plus typography, padding and radius for a button.
-         */
+        /** Normal/Hover colour tabs plus typography, padding and radius for a button. */
         private function add_button_controls( $prefix, $normal, $hover ) {
             $this->start_controls_tabs( $prefix . '_tabs' );
 
@@ -1016,7 +941,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                     'selectors' => [ $selector => 'background: {{VALUE}};' ],
                 ] );
 
-                // Normal state's border colour lives in the Border group below.
                 if ( $state === 'hover' ) {
                     $this->add_control( $prefix . '_border_color_hover', [
                         'label'     => __( 'Border Color', 'pdf-poster' ),
@@ -1057,11 +981,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             ] );
         }
 
-        /**
-         * id => label options for the poster picker. Only built where the panel shows them
-         * (the editor is an admin request); on the live page the saved id is all that's
-         * needed, so the query is skipped.
-         */
+        /** id => label options for the poster picker. */
         private function poster_options() {
             static $cache = null;
 
@@ -1099,9 +1019,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             return $cache = $options;
         }
 
-        /* ------------------------------------------------------------------------------ *
-         * Render
-         * ------------------------------------------------------------------------------ */
+        /** ------------------------------------------------------------------------------ * Render */
 
         protected function render() {
             $settings = $this->get_settings_for_display();
@@ -1117,7 +1035,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
 
                 $block['attrs'] = $this->apply_overrides( $block['attrs'], $settings );
 
-                // Once, the same way every other entry point asks for them.
                 PDFP_EnqueueAssets::enqueue_viewer_assets();
 
                 $output = render_block( $block );
@@ -1132,13 +1049,10 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 return;
             }
 
-            // The poster block's own renderer escapes its output.
             echo '<div class="pdfp-elementor-widget">' . $output . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         }
 
-        /**
-         * The block a saved poster renders, resolved exactly as [pdf id=".."] does.
-         */
+        /** The block a saved poster renders, resolved exactly as [pdf id=".."] does. */
         private function poster_block( array $settings ) {
             $id = absint( isset( $settings['poster_id'] ) ? $settings['poster_id'] : 0 );
             if ( ! $id ) {
@@ -1156,14 +1070,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             return $shortcodes->resolve_block( $id, $post );
         }
 
-        /**
-         * A block built from the widget's own PDF File settings.
-         *
-         * The settings are laid out as the metabox's `_fpdf` fields and run through
-         * Utils::pdfp_block_from_meta() -- the converter every classic-editor poster goes
-         * through -- so the widget gets the same attributes and defaults a saved poster
-         * would, with no second mapping to keep in step.
-         */
+        /** A block built from the widget's own PDF File settings. */
         private function file_block( array $settings ) {
             $url     = isset( $settings['file_url']['url'] ) ? trim( (string) $settings['file_url']['url'] ) : '';
             $file_id = 0;
@@ -1179,11 +1086,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 return null;
             }
 
-            // get_settings_for_display() returns null for every control whose panel
-            // condition is not met (Flip Sound outside FlipBook, the share toggles while
-            // sharing is off, ...). The metabox keeps such values, and so must this, or
-            // the same poster settings would map differently in the two editors. Fill the
-            // gaps from the stored settings; display values (dynamic tags resolved) win.
             foreach ( $this->get_settings() as $key => $value ) {
                 if ( ! isset( $settings[ $key ] ) ) {
                     $settings[ $key ] = $value;
@@ -1192,7 +1094,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
 
             $meta = $this->file_meta( $settings, $url, $file_id );
 
-            // Same reader semantics as pdfp__get_post_meta(): a switcher is on when it is '1'.
             $read = function ( $key, $default = null, $is_boolean = false ) use ( $meta ) {
                 if ( isset( $meta[ $key ] ) ) {
                     return $is_boolean ? $meta[ $key ] === '1' : $meta[ $key ];
@@ -1212,13 +1113,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 && ! empty( $settings['flipbook_images'] );
         }
 
-        /**
-         * Widget settings -> the metabox's `_fpdf` field set, in the shapes CSF stores:
-         * switchers '1'/'', dimensions as arrays, uploads as ['url' => ...].
-         *
-         * Only the fields this build's metabox has. Keys left out fall back to the
-         * converter's defaults, exactly as on a classic poster that never stored them.
-         */
+        /** Convert widget settings to the metabox's _fpdf field set. */
         private function file_meta( array $s, $url, $file_id ) {
             $flag = function ( $key ) use ( $s ) {
                 return isset( $s[ $key ] ) && $s[ $key ] === 'yes' ? '1' : '';
@@ -1231,7 +1126,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             };
 
             $meta = [
-                // General
                 'viewer'               => $pick( 'viewer', [ 'default', 'flipbook', 'slider' ], 'default' ),
                 'source'               => $url,
                 'source_id'            => $file_id,
@@ -1239,16 +1133,12 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'flipbook_images'      => implode( ',', array_filter( array_map( function ( $image ) {
                     return isset( $image['id'] ) ? (int) $image['id'] : 0;
                 }, isset( $s['flipbook_images'] ) ? (array) $s['flipbook_images'] : [] ) ) ),
-                // The block's own default size, so a widget with nothing set in Size keeps
-                // the look it has always had (the metabox's 1122px is taller). The Size
-                // controls are applied afterwards by apply_overrides().
                 'height'               => [ 'height' => 840, 'unit' => 'px' ],
                 'height_tablet'        => [ 'height' => 700, 'unit' => 'px' ],
                 'height_mobile'        => [ 'height' => 500, 'unit' => 'px' ],
                 'width'                => [ 'width' => 100, 'unit' => '%' ],
                 'width_tablet'         => [ 'width' => 100, 'unit' => '%' ],
                 'width_mobile'         => [ 'width' => 100, 'unit' => '%' ],
-                // Controls
                 'show_filename'         => $flag( 'show_name' ),
                 'keyboard_nav'          => $flag( 'keyboard_nav' ),
                 'rtl_mode'              => $pick( 'rtl_mode', [ 'off', 'on', 'auto' ], 'off' ),
@@ -1256,25 +1146,21 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'flipbook_sound'        => $flag( 'flipbook_sound' ),
                 'annotation_mode'       => $flag( 'annotation_mode' ),
                 'open_links_in_new_tab' => $flag( 'open_links_in_new_tab' ),
-                // Actions
                 'print'               => $flag( 'print' ),
                 'show_download_btn'   => $flag( 'download_button' ),
                 'view_fullscreen_btn' => $flag( 'fullscreen_button' ),
                 'fullscreen_btn_text' => $text( 'fullscreen_text', 'View Fullscreen' ),
-                // Popup
                 'popup'                   => $flag( 'popup' ),
                 'popup_btn_text'          => $text( 'popup_text', 'Open PDF' ),
                 'popup_trigger_type'      => $pick( 'popup_trigger_type', [ 'button', 'image' ], 'button' ),
                 'popup_image'             => [ 'url' => esc_url_raw( isset( $s['popup_image']['url'] ) ? (string) $s['popup_image']['url'] : '' ) ],
                 'popup_image_pdf_icon'    => $flag( 'popup_image_pdf_icon' ),
                 'popup_trigger_alignment' => [ 'flex-start' => 'left', 'center' => 'center', 'flex-end' => 'right' ][ $pick( 'popup_align', [ 'flex-start', 'center', 'flex-end' ], 'center' ) ],
-                // Watermark
                 'watermark_enable' => $flag( 'watermark_enable' ),
                 'watermark_theme'  => $pick( 'watermark_theme', Utils::pdfp_watermark_free_themes(), 'confidential' ),
                 'watermark_text'   => $text( 'watermark_text', 'CONFIDENTIAL' ),
                 'watermark_apply'  => array_values( array_intersect( isset( $s['watermark_apply'] ) ? (array) $s['watermark_apply'] : [ 'screen' ], [ 'screen', 'print', 'download' ] ) ),
                 'watermark_pages'  => $pick( 'watermark_pages', [ 'all', 'first', 'except-first' ], 'all' ),
-                // Social Share
                 'social_share'           => $flag( 'social_share' ),
                 'social_share_position'  => $pick( 'social_share_position', [ 'top', 'bottom' ], 'top' ),
                 'social_share_facebook'  => $flag( 'social_share_facebook' ),
@@ -1282,20 +1168,15 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'social_share_linkedin'  => $flag( 'social_share_linkedin' ),
                 'social_share_pinterest' => $flag( 'social_share_pinterest' ),
                 'social_share_mailto'    => $flag( 'social_share_mailto' ),
-                // Advanced
                 'custom_class' => implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', isset( $s['custom_class'] ) ? (string) $s['custom_class'] : '' ) ) ) ),
-                'custom_css'   => isset( $s['custom_css'] ) ? (string) $s['custom_css'] : '', // render.php strips tags before printing
-                // Performance & Reliability
+                'custom_css'   => isset( $s['custom_css'] ) ? (string) $s['custom_css'] : '',
                 'progressive_loading' => $flag( 'progressive_loading' ),
                 'default_browser'     => $flag( 'default_browser' ),
             ];
 
-            // Cover (Auto Thumbnail). render.php resolves 'default' against the site setting.
             $meta['cover_first']    = $pick( 'cover_first', [ 'default', 'on', 'off' ], 'default' );
             $meta['cover_btn_text'] = $text( 'cover_btn_text' );
 
-            // Popup image size: desktop into the block so the markup is right before
-            // Elementor's stylesheet applies; tablet/mobile come from the selectors.
             foreach ( [ 'popup_image_width' => 'width', 'popup_image_height' => 'height' ] as $key => $dim ) {
                 $v = isset( $s[ $key ] ) ? $s[ $key ] : null;
                 if ( $this->size_value( $v ) !== '' ) {
@@ -1306,9 +1187,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             return $meta;
         }
 
-        /**
-         * Size, alignment and editor-only tweaks, applied on top of either source.
-         */
+        /** Size, alignment and editor-only tweaks, applied on top of either source. */
         private function apply_overrides( array $attrs, array $settings ) {
             foreach ( [ 'width', 'height' ] as $key ) {
                 $value = $this->responsive_size(
@@ -1326,8 +1205,6 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 $attrs['alignment'] = $settings['alignment'];
             }
 
-            // An editor re-rendering the widget is not a reader. pdfp_should_count() skips
-            // editors only while that setting is on; this covers it being off.
             if ( $this->is_editor_preview() ) {
                 $attrs['trackingEnabled'] = false;
             }
@@ -1335,13 +1212,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             return $attrs;
         }
 
-        /**
-         * The block's {desktop, tablet, mobile} size with the widget's responsive values
-         * laid over it, or null when the widget sets nothing (the poster's size stands).
-         *
-         * A device left empty in the widget inherits the next larger device's widget
-         * value, as Elementor's own responsive controls do.
-         */
+        /** Merge the widget's responsive size into the block's size. */
         private function responsive_size( $current, $default, array $settings, $key ) {
             $desktop = $this->size_value( isset( $settings[ $key ] ) ? $settings[ $key ] : null );
             $tablet  = $this->size_value( isset( $settings[ $key . '_tablet' ] ) ? $settings[ $key . '_tablet' ] : null );
@@ -1367,9 +1238,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             return $out;
         }
 
-        /**
-         * '600px' from an Elementor slider value, or '' when unset.
-         */
+        /** '600px' from an Elementor slider value, or '' when unset. */
         private function size_value( $value ) {
             if ( ! is_array( $value ) || ! isset( $value['size'] ) || $value['size'] === '' || $value['size'] === null ) {
                 return '';
@@ -1380,11 +1249,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             return ( 0 + $value['size'] ) . $unit;
         }
 
-        /**
-         * Runs the first PDF Poster shortcode in the field, and nothing else.
-         *
-         * @return string|null Output, or null after printing an editor notice.
-         */
+        /** Runs the first PDF Poster shortcode in the field, and nothing else. */
         private function render_shortcode( array $settings ) {
             $text = trim( (string) ( isset( $settings['shortcode'] ) ? $settings['shortcode'] : '' ) );
             if ( $text === '' ) {
