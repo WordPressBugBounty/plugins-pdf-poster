@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PDF Poster – Display PDF Files with Custom Viewer 2.7.0\n"
+"Project-Id-Version: PDF Poster – Display PDF Files with Custom Viewer 2.7.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pdf-poster\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T05:30:28+00:00\n"
+"POT-Creation-Date: 2026-12-02T03:52:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pdf-poster\n"
@@ -1504,50 +1504,59 @@ msgstr ""
 msgid "Ads"
 msgstr ""
 
-#: includes/admin/class-pdfp-promo-banner.php:388
+#: includes/admin/class-pdfp-promo-banner.php:385
 msgid "PDF Poster's Biggest Black Friday Sale is Live"
 msgstr ""
 
+#. translators: %d: Lifetime discount percentage.
 #: includes/admin/class-pdfp-promo-banner.php:389
-msgid "Flat 45% OFF"
+#, php-format
+msgid "Up to %d%% OFF"
 msgstr ""
 
-#: includes/admin/class-pdfp-promo-banner.php:392
-msgid "2 more viewers"
-msgstr ""
-
-#: includes/admin/class-pdfp-promo-banner.php:393
-msgid "Advanced Reading Controls"
-msgstr ""
-
-#: includes/admin/class-pdfp-promo-banner.php:394
-msgid "Advanced Analytics"
+#. translators: %d: Discount percentage.
+#: includes/admin/class-pdfp-promo-banner.php:391
+#, php-format
+msgid "Flat %d%% OFF"
 msgstr ""
 
 #: includes/admin/class-pdfp-promo-banner.php:395
-msgid "PDF Cover Customization"
+msgid "2 more viewers"
 msgstr ""
 
 #: includes/admin/class-pdfp-promo-banner.php:396
+#: build/dashboard.js
+msgid "Advanced Reading Controls"
+msgstr ""
+
+#: includes/admin/class-pdfp-promo-banner.php:397
+msgid "Advanced Analytics"
+msgstr ""
+
+#: includes/admin/class-pdfp-promo-banner.php:398
+msgid "PDF Cover Customization"
+msgstr ""
+
+#: includes/admin/class-pdfp-promo-banner.php:399
 msgid "Logo Watermark & Anti-leak"
 msgstr ""
 
-#: includes/admin/class-pdfp-promo-banner.php:401
-msgid "Save 45% Now →"
+#. translators: %s: The discount, e.g. "45%" or "up to 60%".
+#: includes/admin/class-pdfp-promo-banner.php:406
+#, php-format
+msgid "Save %s Now →"
 msgstr ""
 
-#: includes/admin/class-pdfp-promo-banner.php:407
+#: includes/admin/class-pdfp-promo-banner.php:413
 msgid "Dismiss"
 msgstr ""
 
-#: includes/admin/class-pdfp-promo-banner.php:408
+#: includes/admin/class-pdfp-promo-banner.php:414
 msgid "Dismiss banner"
 msgstr ""
 
-#: includes/admin/class-pdfp-promo-banner.php:425
-msgid ""
-"Save 45% - Biggest Black Friday Sale!\n"
-""
+#: includes/admin/class-pdfp-promo-banner.php:431
+msgid "Save 45% - Biggest Black Friday Sale!"
 msgstr ""
 
 #: includes/admin/class-pdfp-quick-embedder.php:66
@@ -2460,6 +2469,38 @@ msgstr ""
 msgid "This preview is not available. Reload the page and try again."
 msgstr ""
 
+#. translators: %d: Lifetime discount percentage.
+#: includes/admin/Deal.php:64
+#, php-format
+msgid "up to %d%%"
+msgstr ""
+
+#. translators: %d: Discount percentage.
+#: includes/admin/Deal.php:66
+#, php-format
+msgid "%d%%"
+msgstr ""
+
+#. translators: %d: Lifetime discount percentage.
+#: includes/admin/Deal.php:84
+#, php-format
+msgid "UP TO %d%%"
+msgstr ""
+
+#. translators: %d: Discount percentage.
+#: includes/admin/Deal.php:86
+#, php-format
+msgid "%d%% OFF"
+msgstr ""
+
+#: includes/admin/Deal.php:90
+msgid "Black Friday Deal"
+msgstr ""
+
+#: includes/admin/Deal.php:91
+msgid "Black Friday"
+msgstr ""
+
 #: includes/base/class-pdfp-enqueueassets.php:56
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
@@ -3250,7 +3291,7 @@ msgstr ""
 msgid "%s – cover"
 msgstr ""
 
-#: pdf-poster.php:94
+#: pdf-poster.php:98
 msgid "Add PDF"
 msgstr ""
 
@@ -3793,6 +3834,68 @@ msgstr ""
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "New"
+msgstr ""
+
+#: build/dashboard.js
+msgid "Black Friday · Cyber Monday"
+msgstr ""
+
+#: build/dashboard.js
+msgid "You are on the free version. Upgrade at our lowest price of the year and unlock logo watermarking, content protection, your full analytics history, two more viewers and all 212 templates."
+msgstr ""
+
+#: build/dashboard.js
+msgid "Logo Watermark & Anti-Leak"
+msgstr ""
+
+#: build/dashboard.js
+msgid "Stamp your logo on every page and trace who leaked a screenshot"
+msgstr ""
+
+#: build/dashboard.js
+msgid "PDF Content Protection"
+msgstr ""
+
+#: build/dashboard.js
+msgid "Block right-click, copying and text selection on your documents"
+msgstr ""
+
+#: build/dashboard.js
+msgid "Full PDF Analytics"
+msgstr ""
+
+#: build/dashboard.js
+msgid "All-time views and downloads, 7, 30 and 90 day charts, and CSV export"
+msgstr ""
+
+#: build/dashboard.js
+msgid "Adobe & Continuous Scroll Viewers"
+msgstr ""
+
+#: build/dashboard.js
+msgid "Two more viewers, including Adobe's own PDF Embed API"
+msgstr ""
+
+#: build/dashboard.js
+msgid "All 212 Templates"
+msgstr ""
+
+#: build/dashboard.js
+msgid "Import the 99 Pro designs, ready to drop into any page"
+msgstr ""
+
+#: build/dashboard.js
+msgid "Reader Mode, a thumbnail sidebar, and a set start page and zoom"
+msgstr ""
+
+#: build/dashboard.js
+msgid "View Demos"
+msgstr ""
+
+#. translators: %s: Last day of the sale.
+#: build/dashboard.js
+#, js-format
+msgid "Sale ends %s. Prices are in USD."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js

@@ -8,8 +8,6 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
 
     class PDFP_PromoBanner {
         const DISMISSED_KEY   = 'pdfp_promo_banner_dismissed_v5';
-        const EXPIRATION_DATE = '2026-12-05 23:59:59';
-        const COUPON_URL      = 'https://bplugins.com/products/pdf-poster/pricing/?utm_source=admin&utm_medium=dashboard&utm_campaign=bfcm2026';
         private static $rendered = false;
 
         public function __construct() {
@@ -28,6 +26,11 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
 
         private function is_target_screen(): bool {
             global $pagenow;
+
+            // The sale page itself needs no banner pointing at it.
+            if ( isset( $_GET['page'] ) && Deal::SLUG === sanitize_key( $_GET['page'] ) ) {
+                return false;
+            }
 
             if ( isset( $_GET['pdfp_show_banner'] ) ) {
                 return true;
@@ -77,13 +80,6 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
             return false;
         }
 
-        /** Check if current date is past December 5, 2026 */
-        private function is_expired(): bool {
-            $expiry_timestamp = strtotime( self::EXPIRATION_DATE );
-            $current_time     = time();
-            return ( $current_time > $expiry_timestamp );
-        }
-
         /** Check if current user has permanently dismissed the banner */
         private function is_dismissed(): bool {
             if ( isset( $_GET['pdfp_show_banner'] ) ) {
@@ -98,7 +94,8 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
                 return true;
             }
             
-            if ( $this->is_expired() ) {
+            // Sale ended, or the site is on Pro
+            if ( ! Deal::isActive() ) {
                 return true;
             }
             if ( $this->is_dismissed() ) {
@@ -372,7 +369,7 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
 
             self::$rendered = true;
 
-            $coupon_url = esc_url( self::COUPON_URL );
+            $deal_url   = esc_url( Deal::url() );
             $icon_url   = esc_url( PDFPRO_PLUGIN_DIR . 'assets/icon.svg' );
             ?>
             <div id="pdfp-promo-banner" class="pdfp-promo-banner-wrap">
@@ -386,7 +383,13 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
                     <div class="pdfp-text-stack">
                         <div class="pdfp-headline">
                             <span><?php esc_html_e("PDF Poster's Biggest Black Friday Sale is Live", 'pdf-poster'); ?></span>
-                            <span class="pdfp-discount-chip"><?php esc_html_e('Flat 45% OFF', 'pdf-poster'); ?></span>
+                            <span class="pdfp-discount-chip"><?php
+                                echo esc_html( Deal::isUpTo()
+                                    /* translators: %d: Lifetime discount percentage. */
+                                    ? sprintf( __( 'Up to %d%% OFF', 'pdf-poster' ), Deal::UP_TO )
+                                    /* translators: %d: Discount percentage. */
+                                    : sprintf( __( 'Flat %d%% OFF', 'pdf-poster' ), Deal::DISCOUNT ) );
+                            ?></span>
                         </div>
                         <div class="pdfp-feature-chips">
                                   <span><strong class="check-icon">✓</strong> <?php esc_html_e('2 more viewers', 'pdf-poster'); ?></span>
@@ -397,8 +400,11 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
                         </div>
                     </div>
 
-                    <a href="<?php echo $coupon_url; ?>" target="_blank" rel="noopener noreferrer" class="pdfp-btn-cta">
-                        <?php esc_html_e( 'Save 45% Now →', 'pdf-poster' ); ?>
+                    <a href="<?php echo $deal_url; ?>" class="pdfp-btn-cta">
+                        <?php
+                        /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
+                        echo esc_html( sprintf( __( 'Save %s Now →', 'pdf-poster' ), Deal::offText() ) );
+                        ?>
                     </a>
                 </div>
 
@@ -415,18 +421,15 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
 
         /** Plugin Action Links on plugins.php */
         public function add_plugin_action_link( array $actions ): array {
-            if ( $this->is_expired() ) {
+            if ( ! Deal::isActive() ) {
                 return $actions;
             }
 
-            $offer_link = sprintf(
+            $actions['special_offer'] = sprintf(
                 '<a href="%s" target="_blank" rel="noopener noreferrer" style="color: #ff7a00; font-weight: 700;">%s</a>',
-                esc_url( self::COUPON_URL ),
-                esc_html__( 'Save 45% - Biggest Black Friday Sale!
-', 'pdf-poster' )
+                esc_url( 'https://bplugins.com/products/pdf-poster/pricing/?utm_source=admin&utm_medium=dashboard&utm_campaign=bfcm2026' ),
+                esc_html__( 'Save 45% - Biggest Black Friday Sale!', 'pdf-poster' )
             );
-
-            $actions['special_offer'] = $offer_link;
 
             return $actions;
         }
