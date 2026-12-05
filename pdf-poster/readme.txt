@@ -4,7 +4,7 @@ Tags: embed pdf, pdf, pdf embedder, pdf plugin, pdf viewer
 Donate link: https://www.buymeacoffee.com/abuhayat/
 Requires at least: 5.0.3
 Tested up to: 7.1
-Stable tag: 2.7.1
+Stable tag: 2.7.2
 Requires PHP: 7.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -307,6 +307,9 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 12. Guided dashboard, demos and support — a quick-start screen, live demos and one-click help, right inside your admin.
 
 == Changelog ==
+
+= 2.7.2 - 5 Dec 2026 =
+* Fix: The popup (lightbox) viewer opens again.
 
 = 2.7.1 - 2 Dec 2026 =
 * New: Black Friday Special Submenu: 45% off every PDF Poster Pro plan until 7 December.

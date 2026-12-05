@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PDF Poster – Display PDF Files with Custom Viewer 2.7.1\n"
+"Project-Id-Version: PDF Poster – Display PDF Files with Custom Viewer 2.7.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pdf-poster\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T03:52:23+00:00\n"
+"POT-Creation-Date: 2026-12-05T03:39:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pdf-poster\n"
@@ -155,7 +155,7 @@ msgstr ""
 #: includes/admin/class-pdfp-adminskin.php:458
 #: includes/base/class-pdfp-pdfposter.php:61
 #: includes/base/class-pdfp-pdfposter.php:62
-#: includes/integrations/class-pdfp-elementor.php:53
+#: includes/integrations/class-pdfp-elementor.php:56
 #: includes/integrations/class-pdfp-wpbakery.php:44
 #: includes/integrations/class-pdfp-wpbakery.php:52
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:35

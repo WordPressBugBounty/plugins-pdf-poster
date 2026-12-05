@@ -21,7 +21,10 @@
     "file:./index.css",
     "file:./style-index.css"
   ],
-  "style": "file:./view.css",
+  "style": [
+    "file:./view.css",
+    "file:./style-view.css"
+  ],
   "render": "file:./render.php",
   "viewScript": [
     "file:./view.js",

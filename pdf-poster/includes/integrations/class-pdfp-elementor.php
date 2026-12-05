@@ -31,8 +31,10 @@ if ( ! class_exists( 'PDFPro\Integrations\PDFP_Elementor' ) ) {
             }
 
             $deps = [ 'pdfp-public' ];
-            if ( wp_style_is( self::block_style_handle(), 'registered' ) ) {
-                $deps[] = self::block_style_handle();
+            foreach ( [ self::block_style_handle(), self::block_style_handle( 1 ) ] as $handle ) {
+                if ( wp_style_is( $handle, 'registered' ) ) {
+                    $deps[] = $handle;
+                }
             }
             wp_register_style( self::STYLE_HANDLE, false, $deps, PDFPRO_VER );
             wp_add_inline_style(
@@ -41,11 +43,12 @@ if ( ! class_exists( 'PDFPro\Integrations\PDFP_Elementor' ) ) {
             );
         }
 
-        /** The block's own stylesheet (block.json "style" => build/blocks/pdf-poster/view.css). */
-        public static function block_style_handle() {
-            return function_exists( 'generate_block_asset_handle' )
-                ? generate_block_asset_handle( 'pdfp/pdfposter', 'style' )
-                : 'pdfp-pdfposter-style';
+        /** The block's own stylesheets (block.json "style" => view.css, style-view.css). */
+        public static function block_style_handle( $index = 0 ) {
+            if ( function_exists( 'generate_block_asset_handle' ) ) {
+                return generate_block_asset_handle( 'pdfp/pdfposter', 'style', $index );
+            }
+            return $index ? 'pdfp-pdfposter-style-' . ( $index + 1 ) : 'pdfp-pdfposter-style';
         }
 
         public function register_category( $elements_manager ) {
