@@ -1,19 +1,19 @@
 <?php return array(
     'root' => array(
         'name' => 'bplugins/pdf-poster',
-        'pretty_version' => 'dev-main',
-        'version' => 'dev-main',
-        'reference' => '68a77f37d84aa0e166ffa8efb23688816c59f73d',
+        'pretty_version' => 'dev-develop',
+        'version' => 'dev-develop',
+        'reference' => '122b11e3aa999ec86cc88fd3c00e2b1b984bc8b9',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'dev' => true,
+        'dev' => false,
     ),
     'versions' => array(
         'bplugins/pdf-poster' => array(
-            'pretty_version' => 'dev-main',
-            'version' => 'dev-main',
-            'reference' => '68a77f37d84aa0e166ffa8efb23688816c59f73d',
+            'pretty_version' => 'dev-develop',
+            'version' => 'dev-develop',
+            'reference' => '122b11e3aa999ec86cc88fd3c00e2b1b984bc8b9',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

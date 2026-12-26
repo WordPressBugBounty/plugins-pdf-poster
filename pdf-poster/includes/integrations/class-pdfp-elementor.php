@@ -22,6 +22,79 @@ if ( ! class_exists( 'PDFPro\Integrations\PDFP_Elementor' ) ) {
             add_action( 'elementor/editor/after_enqueue_scripts', [ $this, 'editor_scripts' ] );
             add_action( 'elementor/preview/enqueue_scripts', [ $this, 'preview_assets' ] );
             add_action( 'elementor/preview/enqueue_styles', [ $this, 'preview_assets' ] );
+            add_filter( 'elementor/document/save/data', [ $this, 'filter_custom_css' ], 10, 2 );
+        }
+
+        /**
+         * The widget's Custom CSS follows the same rule as the block and the metabox
+         * (PDFP_CustomCss): only users with unfiltered_html may add or change it.
+         * Elementor saves to _elementor_data and skips wp_insert_post_data, so it is checked
+         * here, when the document is saved. CSS that is already saved on the page stays.
+         *
+         * @param array  $data     Document data about to be saved.
+         * @param object $document Elementor document.
+         * @return array
+         */
+        public function filter_custom_css( $data, $document ) {
+            if ( current_user_can( 'unfiltered_html' ) || ! is_array( $data ) || empty( $data['elements'] ) || ! is_array( $data['elements'] ) ) {
+                return $data;
+            }
+
+            $allowed = [];
+            if ( is_object( $document ) && method_exists( $document, 'get_elements_data' ) ) {
+                $allowed = self::collect_css( (array) $document->get_elements_data(), $allowed );
+            }
+            if ( is_object( $document ) && method_exists( $document, 'get_main_id' ) ) {
+                $saved = json_decode( (string) get_post_meta( (int) $document->get_main_id(), '_elementor_data', true ), true );
+                if ( is_array( $saved ) ) {
+                    $allowed = self::collect_css( $saved, $allowed );
+                }
+            }
+
+            $data['elements'] = self::strip_css( $data['elements'], $allowed );
+            return $data;
+        }
+
+        /** Every Custom CSS value saved on a PDF Poster widget in these elements. */
+        private static function collect_css( array $elements, array $found ) {
+            foreach ( $elements as $element ) {
+                if ( ! is_array( $element ) ) {
+                    continue;
+                }
+                $css = self::widget_css( $element );
+                if ( '' !== $css ) {
+                    $found[] = $css;
+                }
+                if ( ! empty( $element['elements'] ) && is_array( $element['elements'] ) ) {
+                    $found = self::collect_css( $element['elements'], $found );
+                }
+            }
+            return $found;
+        }
+
+        /** Empty a PDF Poster widget's Custom CSS unless it is one that was already saved. */
+        private static function strip_css( array $elements, array $allowed ) {
+            foreach ( $elements as $i => $element ) {
+                if ( ! is_array( $element ) ) {
+                    continue;
+                }
+                $css = self::widget_css( $element );
+                if ( '' !== $css && ! in_array( $css, $allowed, true ) ) {
+                    $elements[ $i ]['settings']['custom_css'] = '';
+                }
+                if ( ! empty( $element['elements'] ) && is_array( $element['elements'] ) ) {
+                    $elements[ $i ]['elements'] = self::strip_css( $element['elements'], $allowed );
+                }
+            }
+            return $elements;
+        }
+
+        private static function widget_css( array $element ) {
+            if ( 'widget' !== ( $element['elType'] ?? '' ) || 'pdfp-pdf-poster' !== ( $element['widgetType'] ?? '' ) ) {
+                return '';
+            }
+            $settings = $element['settings'] ?? [];
+            return is_array( $settings ) && isset( $settings['custom_css'] ) && is_string( $settings['custom_css'] ) ? $settings['custom_css'] : '';
         }
 
         /** Undo the parts of Elementor's global reset that change how the viewer looks. */
@@ -43,7 +116,7 @@ if ( ! class_exists( 'PDFPro\Integrations\PDFP_Elementor' ) ) {
             );
         }
 
-        /** The block's own stylesheets (block.json "style" => view.css, style-view.css). */
+        /** The block's own stylesheet (block.json "style" => view.css). Index 1 is no longer registered. */
         public static function block_style_handle( $index = 0 ) {
             if ( function_exists( 'generate_block_asset_handle' ) ) {
                 return generate_block_asset_handle( 'pdfp/pdfposter', 'style', $index );
@@ -121,9 +194,9 @@ a.pdfp-el-procard__btn:hover{background:#0d5cd6;color:#fff}
             wp_enqueue_style( self::block_style_handle() );
             wp_enqueue_style( self::STYLE_HANDLE );
 
-            if ( wp_script_is( 'dflip-script', 'registered' ) ) {
-                wp_enqueue_script( 'dflip-script' );
-                wp_enqueue_style( 'dflip-style' );
+            if ( wp_script_is( 'pdfp-dflip', 'registered' ) ) {
+                wp_enqueue_script( 'pdfp-dflip' );
+                wp_enqueue_style( 'pdfp-dflip-style' );
             }
         }
     }

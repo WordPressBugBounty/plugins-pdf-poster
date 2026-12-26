@@ -7,8 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
-    class PDFP_PDFPoster
-    {
+    class PDFP_PDFPoster {
         protected static $_instance = null;
         protected $post_type = 'pdfposter';
 
@@ -25,8 +24,7 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
                 add_action('manage_pdfposter_posts_custom_column', [$this, 'pdfp_columns_content_only_podcast'], 10, 2);
                 add_filter('post_updated_messages', [$this, 'pdfp_updated_messages']);
 
-                add_action('admin_head-post.php', [$this, 'pdfp_hide_publishing_actions']);
-                add_action('admin_head-post-new.php', [$this, 'pdfp_hide_publishing_actions']);
+                add_action('admin_enqueue_scripts', [$this, 'pdfp_hide_publishing_actions']);
                 add_filter('gettext', [$this, 'pdfp_change_publish_button'], 10, 2);
 
                 add_filter('filter_block_editor_meta_boxes', [$this, 'remove_metabox']);
@@ -189,24 +187,12 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
         {
             \PDFPro\Helper\PDFP_Functions::pdfp_render_insights_panel($post->ID);
 
-            $doc = \PDFPro\Helper\PDFP_Functions::pdfp_doc_key('', $post->ID);
-            $days = (int) \PDFPro\Helper\PDFP_Functions::pdfp_recorded_history($doc)['days'];
             $tracking = \PDFPro\Helper\PDFP_Functions::pdfp_tracking_enabled();
             ?>
             <div class="pdfp-analytics-links">
-                <a class="button button-primary button-large"
+                <a class="button button-large"
                     href="<?php echo esc_url(\PDFPro\Helper\PDFP_Functions::pricing_url()); ?>">
-                    <?php
-                    echo esc_html(
-                        $days > 0
-                            ? sprintf(
-                                /* translators: %s: number of days of history already recorded */
-                                _n('Unlock my %s day', 'Unlock my %s days', $days, 'pdf-poster'),
-                                number_format_i18n($days)
-                            )
-                            : __('See the full report with Pro', 'pdf-poster')
-                    );
-                    ?>
+                    <?php esc_html_e('See what PDF Poster Pro adds', 'pdf-poster'); ?>
                 </a>
 
                 <?php
@@ -275,22 +261,19 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             return $messages;
         }
 
-        public function pdfp_hide_publishing_actions()
+        /** Poster add/edit screens: hide the Publish box's status and visibility rows. */
+        public function pdfp_hide_publishing_actions($hook = '')
         {
-            global $post;
-            if (!$post) {
+            if ('post.php' !== $hook && 'post-new.php' !== $hook) {
                 return;
             }
-            if ($post->post_type == $this->post_type) {
-                echo '
-                <style type="text/css">
-                    #misc-publishing-actions,
-                    #minor-publishing-actions{
-                        display:none;
-                    }
-                </style>
-            ';
+            $screen = get_current_screen();
+            if (!$screen || $this->post_type !== $screen->post_type) {
+                return;
             }
+            wp_register_style('pdfp-hide-publishing', false, array(), PDFPRO_VER);
+            wp_enqueue_style('pdfp-hide-publishing');
+            wp_add_inline_style('pdfp-hide-publishing', '#misc-publishing-actions,#minor-publishing-actions{display:none}');
         }
 
         function remove_metabox($metaboxs)
@@ -315,6 +298,8 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             } else {
                 $gutenberg = (bool) get_option('pdfp_gutenberg_enable', false);
             }
+            // 'isGutenberg' is a legacy, unprefixed meta key kept for existing posters: it records which
+            // editor each one was built in, and renaming it would switch old posters to the wrong editor.
             $isGutenberg = (bool) get_post_meta($post->ID, 'isGutenberg', true);
             $pluginUpdated = 1630223686;
             $publishDate = get_the_date('U', $post);
@@ -354,19 +339,6 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             return $translation;
         }
 
-        /** register metabox */
-        function myplugin_add_meta_box()
-        {
-            add_meta_box(
-                'Shortcode',
-                __('New Feature ! Quick Embed', 'pdf-poster'),
-                [$this, 'pdfp_pro_shortcode_wid'],
-                'pdfposter',
-                'side',
-                'default'
-            );
-        }
-
         function shortcode_area()
         {
 
@@ -395,15 +367,6 @@ if (!class_exists('PDFPro\Base\PDFP_PDFPoster')) {
             </div>
             <?php
         }
-
-        function pdfp_pro_shortcode_wid()
-        {
-            $shortcode = "[pdf_embed url='your_file_url']";
-            echo esc_html__('Now you can embed pdf without listing ! just use the Embed shortCode below, and start saving your time.', 'pdf-poster');
-            echo '<br/><br/><input type="text" style="font-size: 12px; border: none; box-shadow: none; padding: 4px 8px; width:100%; background:#1e8cbe; color:white;"  onfocus="this.select();" readonly="readonly"  value="' . esc_attr($shortcode) . '" /><br/><br/>';
-            echo '<p><a class="button button-primary button-large" href="admin.php?page=fpdf-settings" target="_blank">' . esc_html__('ShortCode Global Settings', 'pdf-poster') . '</a></p>';
-        }
-
 
         /** Add the ↳ arrow to the sidebar "Add New" submenu item only, not the page-title button. */
         public function arrowAddNewSubmenu()

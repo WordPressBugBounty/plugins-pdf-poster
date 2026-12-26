@@ -2,312 +2,22 @@
 
 namespace PDFPro\Admin;
 
-use PDFPro\Helper\PDFP_Functions as Utils;
-
 if (!defined('ABSPATH'))
 	exit;
 
 if (!class_exists('PDFPro\Admin\PDFP_SettingsTransfer')) {
+	/**
+	 * Applies a design (settings + PDF) to a PDF Poster after validating every value.
+	 * Used by template import (PDFP_Templates::ajax_import); there is no file import/export UI.
+	 */
 	class PDFP_SettingsTransfer
 	{
+		/** The design-file format apply() accepts. Template import (PDFP_Templates) builds its data in this format. */
 		const FORMAT = 'pdf-poster-settings';
-		const NONCE = 'pdfp_settings_transfer';
-		const NONCE_NEW = 'pdfp_settings_transfer_new';
-		const BOX_ID = 'pdfp-settings-transfer';
-		const MAX_BYTES = 512000;
-		const HIDE_WELCOME_META = 'pdfp_hide_import_welcome';
 
-		/** The public demo gallery, where every demo has a "Export This Design" button. */
-		public static function demos_url()
-		{
-			return (string) apply_filters('pdfp_demos_url', 'http://demo-bplguins.local/demos/');
-		}
-
-		/** How many demos the gallery holds, as shown in the welcome popup. */
-		public static function demos_count()
-		{
-			return (int) apply_filters('pdfp_demos_count', 212);
-		}
-
-		public function register()
-		{
+		public function register() {
+			// Shown after a template import redirects to the new poster.
 			add_action('admin_notices', array($this, 'notice'));
-
-			if (!self::ui_enabled()) {
-				return;
-			}
-
-			add_action('add_meta_boxes_pdfposter', array($this, 'add_box'));
-			add_action('pdfp_edit_bar_tools', array($this, 'render_menu'));
-			add_action('admin_enqueue_scripts', array($this, 'enqueue'));
-			add_action('wp_ajax_pdfp_import_settings', array($this, 'ajax_import'));
-			add_action('admin_post_pdfp_export_settings', array($this, 'export'));
-
-			add_action('admin_footer-post-new.php', array($this, 'render_welcome'));
-			add_action('wp_ajax_pdfp_hide_import_welcome', array($this, 'ajax_hide_welcome'));
-		}
-
-		/** Whether the Import / Export Design feature is shown. */
-		public static function ui_enabled()
-		{
-			return (bool) apply_filters('pdfp_settings_transfer_ui', false);
-		}
-
-		/** Show the welcome popup on a new classic-editor PDF, unless this user turned it off. */
-		private function welcome_wanted()
-		{
-			$screen = function_exists('get_current_screen') ? get_current_screen() : null;
-			if (!$screen || 'pdfposter' !== $screen->post_type || 'add' !== $screen->action) {
-				return false;
-			}
-			if (method_exists($screen, 'is_block_editor') && $screen->is_block_editor()) {
-				return false;
-			}
-			if (get_user_meta(get_current_user_id(), self::HIDE_WELCOME_META, true)) {
-				return false;
-			}
-			return (bool) apply_filters('pdfp_show_import_welcome', true);
-		}
-
-		public function render_welcome()
-		{
-			global $post;
-			if (!$post || !$this->welcome_wanted() || !current_user_can('edit_post', $post->ID)) {
-				return;
-			}
-			$count = number_format_i18n(self::demos_count());
-			$skin = (bool) apply_filters('pdfp_admin_skin', true, 'edit');
-			?>
-			<div class="pdfp-welcome" id="pdfp-welcome" hidden>
-				<div class="pdfp-welcome__backdrop" data-pdfp-welcome-close></div>
-				<div class="pdfp-welcome__dialog pdfp-transfer" role="dialog" aria-modal="true" aria-labelledby="pdfp-welcome-title"
-					aria-describedby="pdfp-welcome-lead" data-post="<?php echo esc_attr($post->ID); ?>"
-					data-nonce="<?php echo esc_attr(wp_create_nonce(self::NONCE . $post->ID)); ?>">
-
-					<button type="button" class="pdfp-welcome__close" data-pdfp-welcome-close
-						aria-label="<?php esc_attr_e('Close', 'pdf-poster'); ?>">
-						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-							stroke-linecap="round" aria-hidden="true" focusable="false">
-							<path d="M6 6l12 12M18 6L6 18" />
-						</svg>
-					</button>
-
-					<div class="pdfp-welcome__head">
-						<span class="pdfp-welcome__eyebrow"><?php esc_html_e('New PDF', 'pdf-poster'); ?></span>
-						<h2 class="pdfp-welcome__title" id="pdfp-welcome-title">
-							<?php esc_html_e('Start with a ready-made design?', 'pdf-poster'); ?></h2>
-						<p class="pdfp-welcome__lead" id="pdfp-welcome-lead">
-							<?php
-							/* translators: %s: number of demos, e.g. 212 */
-							printf(esc_html__('No need to set everything up yourself. Pick one of our %s live demos and copy its look in three easy steps.', 'pdf-poster'), esc_html($count));
-							?>
-						</p>
-					</div>
-
-					<ol class="pdfp-welcome__steps">
-						<li class="pdfp-welcome__step">
-							<span class="pdfp-welcome__num" aria-hidden="true">1</span>
-							<div>
-								<strong><?php esc_html_e('Find a demo you like', 'pdf-poster'); ?></strong>
-								<span>
-									<?php
-									/* translators: %s: number of demos */
-									printf(esc_html__('Browse %s examples — menus, catalogues, reports, flipbooks and more.', 'pdf-poster'), esc_html($count));
-									?>
-								</span>
-								<a class="pdfp-welcome__link" href="<?php echo esc_url(self::demos_url()); ?>" target="_blank"
-									rel="noopener noreferrer">
-									<?php
-									/* translators: %s: number of demos */
-									printf(esc_html__('Browse all %s demos', 'pdf-poster'), esc_html($count));
-									?>
-									<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-										stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-										<path d="M7 17L17 7" />
-										<path d="M8 7h9v9" />
-									</svg>
-									<span class="screen-reader-text"><?php esc_html_e('(opens in a new tab)', 'pdf-poster'); ?></span>
-								</a>
-							</div>
-						</li>
-						<li class="pdfp-welcome__step">
-							<span class="pdfp-welcome__num" aria-hidden="true">2</span>
-							<div>
-								<strong><?php esc_html_e('Click “Export This Design”', 'pdf-poster'); ?></strong>
-								<span><?php esc_html_e('Every demo has this button. It saves one small file to your computer.', 'pdf-poster'); ?></span>
-							</div>
-						</li>
-						<li class="pdfp-welcome__step">
-							<span class="pdfp-welcome__num" aria-hidden="true">3</span>
-							<div>
-								<strong><?php esc_html_e('Bring that file here', 'pdf-poster'); ?></strong>
-								<span><?php esc_html_e('Click “Import Design File” below and choose it. Your new PDF gets the same look, with the demo’s sample PDF so you see it straight away. Swap in your own PDF and change anything you like afterwards.', 'pdf-poster'); ?></span>
-							</div>
-						</li>
-					</ol>
-
-					<input type="file" accept=".json,application/json" class="pdfp-transfer__file" hidden>
-					<input type="checkbox" class="pdfp-transfer__usepdf" checked hidden>
-					<p class="pdfp-transfer__status" role="status" aria-live="polite"></p>
-
-					<div class="pdfp-welcome__actions">
-						<?php
-						if (class_exists('PDFPro\Admin\PDFP_Templates') && PDFP_Templates::enabled()) {
-							/* translators: %s: number of templates */
-							echo PDFP_Templates::button('pdfp-welcome__btn pdfp-welcome__btn--wide', sprintf(__('Browse %s templates', 'pdf-poster'), $count)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in button()
-						}
-						?>
-						<button type="button"
-							class="pdfp-welcome__btn pdfp-welcome__btn--primary pdfp-transfer__import"><?php esc_html_e('Import Design File', 'pdf-poster'); ?></button>
-						<button type="button" class="pdfp-welcome__btn"
-							data-pdfp-welcome-close><?php esc_html_e('Start from scratch', 'pdf-poster'); ?></button>
-					</div>
-
-					<div class="pdfp-welcome__foot">
-						<label class="pdfp-welcome__hide">
-							<input type="checkbox" class="pdfp-welcome__dismiss">
-							<?php esc_html_e('Don’t show this again', 'pdf-poster'); ?>
-						</label>
-						<span class="pdfp-welcome__later">
-							<?php
-							echo $skin
-								? esc_html__('You can import later from “Import / Export Design” at the top of the page.', 'pdf-poster')
-								: esc_html__('You can import later from the “Import / Export Design” box.', 'pdf-poster');
-							?>
-						</span>
-					</div>
-				</div>
-			</div>
-			<?php
-		}
-
-		public function ajax_hide_welcome()
-		{
-			check_ajax_referer('pdfp_hide_import_welcome', 'nonce');
-			if (!current_user_can('edit_posts')) {
-				wp_send_json_error(null, 403);
-			}
-			update_user_meta(get_current_user_id(), self::HIDE_WELCOME_META, 1);
-			wp_send_json_success();
-		}
-
-		public function add_box()
-		{
-			add_meta_box(self::BOX_ID, __('Import / Export Design', 'pdf-poster'), array($this, 'render_box'), 'pdfposter', 'side', 'high');
-		}
-
-		public function enqueue($hook)
-		{
-			if (!in_array($hook, array('post.php', 'post-new.php', 'edit.php'), true)) {
-				return;
-			}
-			$screen = function_exists('get_current_screen') ? get_current_screen() : null;
-			if (!$screen || 'pdfposter' !== $screen->post_type) {
-				return;
-			}
-
-			$css = 'assets/admin/css/settings-transfer.css';
-			$js = 'assets/admin/js/settings-transfer.js';
-			wp_enqueue_style('pdfp-settings-transfer', PDFPRO_PLUGIN_DIR . $css, array(), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $css));
-			wp_enqueue_script('pdfp-settings-transfer', PDFPRO_PLUGIN_DIR . $js, array(), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $js), true);
-			wp_localize_script('pdfp-settings-transfer', 'pdfpSettingsTransfer', array(
-				'ajaxUrl' => admin_url('admin-ajax.php'),
-				'format' => self::FORMAT,
-				'maxBytes' => self::MAX_BYTES,
-				'hideWelcomeNonce' => wp_create_nonce('pdfp_hide_import_welcome'),
-				'i18n' => array(
-					'tooLarge' => __('That file is too large to be a design file.', 'pdf-poster'),
-					'invalid' => __('This is not a valid design file.', 'pdf-poster'),
-					'notOurs' => __('This is not a PDF Poster design file.', 'pdf-poster'),
-					'confirm' => __('Replace this PDF\'s design with the one in the file? Unsaved changes on this screen will be lost.', 'pdf-poster'),
-					'importing' => __('Importing…', 'pdf-poster'),
-					'creating' => __('Creating your PDF…', 'pdf-poster'),
-					'failed' => __('Import failed.', 'pdf-poster'),
-					'retry' => __('Import failed. Please try again.', 'pdf-poster'),
-					'done' => __('Imported — reloading…', 'pdf-poster'),
-				),
-			));
-		}
-
-		/** The side meta box (default placement). */
-		public function render_box($post)
-		{
-			$this->render_panel($post);
-		}
-
-		/** The top-bar menu (admin skin placement). */
-		public function render_menu($post)
-		{
-			if (!$post || 'pdfposter' !== $post->post_type) {
-				return;
-			}
-			?>
-			<div class="pdfp-transfer-menu">
-				<button type="button" class="pdfp-transfer-menu__toggle" aria-expanded="false"
-					aria-controls="pdfp-transfer-menu-panel">
-					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-						<path d="M7 10l5 5 5-5" />
-						<path d="M12 15V3" />
-						<path d="M5 21h14" />
-					</svg>
-					<span><?php esc_html_e('Import / Export Design', 'pdf-poster'); ?></span>
-					<svg class="pdfp-transfer-menu__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
-						stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-						focusable="false">
-						<path d="M6 9l6 6 6-6" />
-					</svg>
-				</button>
-				<div class="pdfp-transfer-menu__panel" id="pdfp-transfer-menu-panel" hidden>
-					<?php $this->render_panel($post, true); ?>
-				</div>
-			</div>
-			<?php
-		}
-
-		/** One panel for both placements. */
-		private function render_panel($post, $sectioned = false)
-		{
-			$meta = get_post_meta($post->ID, '_fpdf', true);
-			$has_meta = is_array($meta) && $meta;
-			$has_pdf = $has_meta && !empty($meta['source']);
-			$export_url = wp_nonce_url(admin_url('admin-post.php?action=pdfp_export_settings&post=' . $post->ID), self::NONCE . $post->ID);
-			?>
-			<div class="pdfp-transfer" data-post="<?php echo esc_attr($post->ID); ?>"
-				data-nonce="<?php echo esc_attr(wp_create_nonce(self::NONCE . $post->ID)); ?>">
-				<div class="pdfp-transfer__section">
-					<?php if ($sectioned) { ?>
-						<span class="pdfp-transfer__heading"><?php esc_html_e('Import', 'pdf-poster'); ?></span>
-					<?php } ?>
-					<p class="pdfp-transfer__lead">
-						<?php esc_html_e('Downloaded a design from a PDF Poster demo or another site? Import it to get the same look.', 'pdf-poster'); ?>
-					</p>
-					<input type="file" accept=".json,application/json" class="pdfp-transfer__file" hidden>
-					<button type="button"
-						class="button button-primary pdfp-transfer__import"><?php esc_html_e('Import Design File', 'pdf-poster'); ?></button>
-					<label class="pdfp-transfer__pdf">
-						<input type="checkbox" class="pdfp-transfer__usepdf" <?php checked(!$has_pdf); ?>>
-						<?php esc_html_e('Also use the PDF from the file', 'pdf-poster'); ?>
-					</label>
-					<p class="pdfp-transfer__status" role="status" aria-live="polite"></p>
-				</div>
-				<div class="pdfp-transfer__section">
-					<?php if ($sectioned) { ?>
-						<span class="pdfp-transfer__heading"><?php esc_html_e('Export', 'pdf-poster'); ?></span>
-					<?php } ?>
-					<?php if ($has_meta) { ?>
-						<a class="button pdfp-transfer__export"
-							href="<?php echo esc_url($export_url); ?>"><?php esc_html_e('Export this design', 'pdf-poster'); ?></a>
-						<p class="description pdfp-transfer__note">
-							<?php esc_html_e('Exports the design as last saved. Press Update first to include recent changes.', 'pdf-poster'); ?>
-						</p>
-					<?php } else { ?>
-						<p class="description pdfp-transfer__note">
-							<?php esc_html_e('Save this PDF first, then you can export its design.', 'pdf-poster'); ?></p>
-					<?php } ?>
-				</div>
-			</div>
-			<?php
 		}
 
 		/** Field id => field definition, for every field the metabox registers. */
@@ -415,6 +125,7 @@ if (!class_exists('PDFPro\Admin\PDFP_SettingsTransfer')) {
 					return '' === $url ? array() : array('url' => $url, 'id' => '', 'width' => '', 'height' => '', 'thumbnail' => $url, 'alt' => '', 'title' => '', 'description' => '');
 
 				case 'code_editor':
+				case 'pdfp_code_editor':
 					return current_user_can('unfiltered_html') ? wp_strip_all_tags((string) $value) : null;
 
 				case 'text':
@@ -429,42 +140,6 @@ if (!class_exists('PDFPro\Admin\PDFP_SettingsTransfer')) {
 		{
 			$type = get_post_type_object('pdfposter');
 			return $type && current_user_can($type->cap->create_posts);
-		}
-
-		/** Markup attributes for a panel that imports into a new poster. */
-		public static function new_import_attrs()
-		{
-			if (!self::ui_enabled() || !self::can_create()) {
-				return '';
-			}
-			return sprintf(' data-post="0" data-nonce="%s"', esc_attr(wp_create_nonce(self::NONCE_NEW)));
-		}
-
-		public function ajax_import()
-		{
-			$post_id = isset($_POST['post']) ? absint($_POST['post']) : 0;
-			$create = (0 === $post_id);
-			$allowed = $create
-				? (check_ajax_referer(self::NONCE_NEW, 'nonce', false) && self::can_create())
-				: (check_ajax_referer(self::NONCE . $post_id, 'nonce', false) && current_user_can('edit_post', $post_id) && 'pdfposter' === get_post_type($post_id));
-			if (!$allowed) {
-				wp_send_json_error(array('message' => __('You are not allowed to change this poster.', 'pdf-poster')), 403);
-			}
-			$raw = isset($_POST['data']) ? wp_unslash($_POST['data']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON, every value is validated below.
-			if (strlen((string) $raw) > self::MAX_BYTES) {
-				wp_send_json_error(array('message' => __('That file is too large to be a design file.', 'pdf-poster')));
-			}
-			$data = json_decode((string) $raw, true);
-			if (!is_array($data) || self::FORMAT !== ($data['format'] ?? '') || !is_array($data['settings'] ?? null)) {
-				wp_send_json_error(array('message' => __('This is not a PDF Poster design file.', 'pdf-poster')));
-			}
-
-			$result = $this->apply($data, $post_id, !empty($_POST['use_pdf']) && '1' === $_POST['use_pdf']);
-			if (is_wp_error($result)) {
-				wp_send_json_error(array('message' => $result->get_error_message()));
-			}
-
-			wp_send_json_success($result);
 		}
 
 		/** Apply a validated design file to a poster (0 creates a new one). */
@@ -546,45 +221,18 @@ if (!class_exists('PDFPro\Admin\PDFP_SettingsTransfer')) {
 
 		public function notice()
 		{
-			if (!isset($_GET['pdfp_imported']) || 'pdfposter' !== get_post_type(absint($_GET['post'] ?? 0)))
-				return; // phpcs:ignore WordPress.Security.NonceVerification
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag from our own redirect; no data is changed.
+			$flag = sanitize_key(wp_unslash($_GET['pdfp_imported'] ?? ''));
+			if ('' === $flag || 'pdfposter' !== get_post_type()) {
+				return;
+			}
+			if ('no-pdf' === $flag) {
+				$text = __('The design was imported, but its sample PDF could not be downloaded. Add your own PDF, then press Save to publish.', 'pdf-poster');
+				echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html($text) . '</p></div>';
+				return;
+			}
 			$text = __('Imported successfully. Review it and press Save to publish.', 'pdf-poster');
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($text) . '</p></div>';
-		}
-
-		public function export()
-		{
-			$post_id = isset($_GET['post']) ? absint($_GET['post']) : 0;
-			if (!$post_id || !current_user_can('edit_post', $post_id) || 'pdfposter' !== get_post_type($post_id)) {
-				wp_die(esc_html__('You are not allowed to export this poster.', 'pdf-poster'), 403);
-			}
-			check_admin_referer(self::NONCE . $post_id);
-
-			$meta = get_post_meta($post_id, '_fpdf', true);
-			$meta = is_array($meta) ? $meta : array();
-			$source = (string) ($meta['source'] ?? '');
-			unset($meta['source_id'], $meta['device_preview']);
-
-			$block = Utils::generate_pdf_poster_block($post_id);
-			$attrs = $block['attrs'] ?? array();
-			unset($attrs['uniqueId'], $attrs['posterId'], $attrs['coverPdfId']);
-
-			$title = get_the_title($post_id);
-			$payload = array(
-				'format' => self::FORMAT,
-				'version' => 1,
-				'title' => $title,
-				'source' => $source,
-				'exported' => gmdate('c'),
-				'settings' => $meta,
-				'block' => $attrs,
-			);
-
-			nocache_headers();
-			header('Content-Type: application/json; charset=utf-8');
-			header('Content-Disposition: attachment; filename="pdf-poster-' . (sanitize_title($title) ?: $post_id) . '.json"');
-			echo wp_json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-			exit;
 		}
 	}
 }

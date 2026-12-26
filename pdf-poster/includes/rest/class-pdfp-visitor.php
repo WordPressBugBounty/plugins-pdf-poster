@@ -10,6 +10,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Visitor')) {
     class PDFP_Visitor
     {
         const ACTION = 'pdfp_watermark_visitor';
+        const NONCE = 'pdfp_watermark_visitor';
 
         public function register()
         {
@@ -20,6 +21,12 @@ if (!class_exists('PDFPro\Rest\PDFP_Visitor')) {
         public function respond()
         {
             nocache_headers();
+
+            // Only pages this site printed (they carry the nonce) get an answer. A stale nonce on a long-cached
+            // page gets blanks: the watermark then simply leaves those placeholders out.
+            if (!check_ajax_referer(self::NONCE, 'nonce', false)) {
+                wp_send_json(array('userName' => '', 'userEmail' => '', 'userIp' => ''));
+            }
 
             $user = wp_get_current_user();
 

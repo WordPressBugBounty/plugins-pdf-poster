@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PDF Poster – Display PDF Files with Custom Viewer 2.7.2\n"
+"Project-Id-Version: PDF Poster – Display PDF Files with Custom Viewer 2.7.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pdf-poster\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T03:39:22+00:00\n"
+"POT-Creation-Date: 2026-12-26T10:32:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pdf-poster\n"
@@ -40,122 +40,118 @@ msgid "https://profiles.wordpress.org/abuhayat"
 msgstr ""
 
 #: includes/admin/class-pdfp-admin.php:22
-#: includes/admin/class-pdfp-settings.php:22
-#: build/blocks/pdf-poster/index.js
+#: includes/admin/class-pdfp-settings.php:26
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/class-pdfp-admin.php:49
-#: includes/admin/class-pdfp-admin.php:50
-#: includes/admin/class-pdfp-settings.php:75
-#: includes/base/class-pdfp-pdfposter.php:164
+#: includes/admin/class-pdfp-admin.php:51
+#: includes/admin/class-pdfp-admin.php:52
+#: includes/admin/class-pdfp-settings.php:89
+#: includes/base/class-pdfp-pdfposter.php:162
 #: build/blocks/pdf-poster/index.js
 msgid "Analytics"
 msgstr ""
 
-#: includes/admin/class-pdfp-admin.php:59
-#: includes/admin/class-pdfp-admin.php:60
+#: includes/admin/class-pdfp-admin.php:61
+#: includes/admin/class-pdfp-admin.php:62
 msgid "Demo and Help"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:172
-#: includes/admin/class-pdfp-quick-embedder.php:220
+#: includes/admin/class-pdfp-adminskin.php:175
+#: includes/admin/class-pdfp-quick-embedder.php:204
 msgid "Choose a PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:173
+#: includes/admin/class-pdfp-adminskin.php:176
 msgid "Upload or pick one from your Media Library."
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:174
+#: includes/admin/class-pdfp-adminskin.php:177
 msgid "Choose PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:175
+#: includes/admin/class-pdfp-adminskin.php:178
 msgid "Or paste a link to a PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:176
+#: includes/admin/class-pdfp-adminskin.php:179
 msgid "Link to a PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:177
+#: includes/admin/class-pdfp-adminskin.php:180
 msgid "Use link"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:178
+#: includes/admin/class-pdfp-adminskin.php:181
 msgid "Paste a full link that starts with http:// or https://"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:179
+#: includes/admin/class-pdfp-adminskin.php:182
 msgid "That link is not a PDF. Paste a link that ends in .pdf, or a Google Drive or Dropbox link."
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:180
+#: includes/admin/class-pdfp-adminskin.php:183
 msgid "That file is not a PDF. Choose a PDF file."
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:181
+#: includes/admin/class-pdfp-adminskin.php:184
 msgid "Also from"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:182
+#: includes/admin/class-pdfp-adminskin.php:185
 msgid "Not connected yet: opens Settings → Cloud API"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:183
+#: includes/admin/class-pdfp-adminskin.php:186
 msgid "Your PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:184
+#: includes/admin/class-pdfp-adminskin.php:187
 msgid "From your Media Library"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:185
+#: includes/admin/class-pdfp-adminskin.php:188
 msgid "From Google Drive"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:186
+#: includes/admin/class-pdfp-adminskin.php:189
 msgid "From Dropbox"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:187
+#: includes/admin/class-pdfp-adminskin.php:190
 msgid "From a link"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:188
+#: includes/admin/class-pdfp-adminskin.php:191
 msgid "Google Drive file"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:189
+#: includes/admin/class-pdfp-adminskin.php:192
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:383
 msgid "Open PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:190
-#: includes/admin/class-pdfp-adminskin.php:340
-#: includes/admin/class-pdfp-adminskin.php:390
-#: includes/admin/class-pdfp-settingstransfer.php:129
-#: includes/admin/class-pdfp-templates.php:103
+#: includes/admin/class-pdfp-adminskin.php:193
+#: includes/admin/class-pdfp-templates.php:113
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:191
+#: includes/admin/class-pdfp-adminskin.php:194
 #: build/blocks/pdf-poster/index.js
 msgid "Replace"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:192
+#: includes/admin/class-pdfp-adminskin.php:195
 #: includes/admin/class-pdfp-autothumbnail.php:247
 #: build/blocks/pdf-poster/index.js
 msgid "Remove"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:242
-#: includes/admin/class-pdfp-adminskin.php:458
-#: includes/base/class-pdfp-pdfposter.php:61
-#: includes/base/class-pdfp-pdfposter.php:62
-#: includes/integrations/class-pdfp-elementor.php:56
+#: includes/admin/class-pdfp-adminskin.php:245
+#: includes/admin/class-pdfp-adminskin.php:371
+#: includes/base/class-pdfp-pdfposter.php:59
+#: includes/base/class-pdfp-pdfposter.php:60
+#: includes/integrations/class-pdfp-elementor.php:129
 #: includes/integrations/class-pdfp-wpbakery.php:44
 #: includes/integrations/class-pdfp-wpbakery.php:52
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:35
@@ -164,152 +160,91 @@ msgstr ""
 msgid "PDF Poster"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:243
+#: includes/admin/class-pdfp-adminskin.php:246
 msgid "All PDFs"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:248
 #: includes/admin/class-pdfp-adminskin.php:251
+#: includes/admin/class-pdfp-adminskin.php:254
 msgid "Search PDFs"
 msgstr ""
 
 #. translators: %s: the "Add New PDF" button's name, in bold
-#: includes/admin/class-pdfp-adminskin.php:262
-#: includes/admin/class-pdfp-adminskin.php:324
-#: includes/admin/class-pdfp-adminskin.php:460
-#: includes/admin/class-pdfp-templates.php:169
-#: includes/base/class-pdfp-pdfposter.php:63
-#: includes/base/class-pdfp-pdfposter.php:64
+#: includes/admin/class-pdfp-adminskin.php:265
+#: includes/admin/class-pdfp-adminskin.php:314
+#: includes/admin/class-pdfp-adminskin.php:373
+#: includes/admin/class-pdfp-templates.php:183
+#: includes/base/class-pdfp-pdfposter.php:61
+#: includes/base/class-pdfp-pdfposter.php:62
 msgid "Add New PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:290
+#: includes/admin/class-pdfp-adminskin.php:289
 #: build/blocks/pdf-poster/index.js
 msgid "Default viewer"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:291
-#: includes/admin/class-pdfp-metabox.php:49
+#: includes/admin/class-pdfp-adminskin.php:290
+#: includes/admin/class-pdfp-metabox.php:53
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:636
 msgid "FlipBook"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:292
+#: includes/admin/class-pdfp-adminskin.php:291
 msgid "Scroll"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:293
-#: includes/admin/class-pdfp-metabox.php:50
+#: includes/admin/class-pdfp-adminskin.php:292
+#: includes/admin/class-pdfp-metabox.php:54
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:637
 #: build/blocks/pdf-poster/index.js
 msgid "Slider"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:294
-#: includes/admin/class-pdfp-metabox.php:327
+#: includes/admin/class-pdfp-adminskin.php:293
+#: includes/admin/class-pdfp-metabox.php:331
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:356
 #: build/blocks/pdf-poster/index.js
 msgid "Popup"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:306
+#: includes/admin/class-pdfp-adminskin.php:299
 msgid "Add your first PDF"
 msgstr ""
 
-#. translators: %s: number of demos, e.g. 212
-#: includes/admin/class-pdfp-adminskin.php:311
-#, php-format
-msgid "Add a new PDF and set it up your way, or import a ready-made look from any of our %s demos: download a demo’s design file and import it here."
-msgstr ""
-
 #. translators: %s: number of templates, e.g. 212
-#: includes/admin/class-pdfp-adminskin.php:314
+#: includes/admin/class-pdfp-adminskin.php:304
 #, php-format
 msgid "Add a new PDF and set it up your way, or start from one of our %s ready-made templates."
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:316
+#: includes/admin/class-pdfp-adminskin.php:306
 msgid "Show any PDF on your site as a clean viewer, a flipbook or a popup. It takes about a minute."
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:329
-#: includes/admin/class-pdfp-adminskin.php:410
-#: includes/admin/class-pdfp-settingstransfer.php:161
-#: includes/admin/class-pdfp-settingstransfer.php:287
-msgid "Import Design File"
-msgstr ""
-
-#. translators: %s: number of demos
-#: includes/admin/class-pdfp-adminskin.php:337
-#: includes/admin/class-pdfp-adminskin.php:387
-#, php-format
-msgid "Browse %s demos"
-msgstr ""
-
 #. translators: %s: number of templates
-#: includes/admin/class-pdfp-adminskin.php:349
-#: includes/admin/class-pdfp-settingstransfer.php:157
+#: includes/admin/class-pdfp-adminskin.php:319
 #, php-format
 msgid "Browse %s templates"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:358
+#: includes/admin/class-pdfp-adminskin.php:325
 msgid "Ways to show it:"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:368
-msgid "Copy the look of a demo in 3 steps"
-msgstr ""
-
-#: includes/admin/class-pdfp-adminskin.php:370
-msgid "No settings to learn: find a look you like, download it, and bring it here."
-msgstr ""
-
-#: includes/admin/class-pdfp-adminskin.php:376
-#: includes/admin/class-pdfp-settingstransfer.php:111
-msgid "Find a demo you like"
-msgstr ""
-
-#. translators: %s: number of demos
-#: includes/admin/class-pdfp-adminskin.php:380
-#, php-format
-msgid "Browse %s live demos: menus, catalogues, reports, flipbooks and more."
-msgstr ""
-
-#: includes/admin/class-pdfp-adminskin.php:395
-#: includes/admin/class-pdfp-settingstransfer.php:136
-msgid "Click “Export This Design”"
-msgstr ""
-
-#: includes/admin/class-pdfp-adminskin.php:397
-msgid "You’ll find this button on every demo. It saves one small file to your computer, usually in your Downloads folder."
-msgstr ""
-
-#: includes/admin/class-pdfp-adminskin.php:400
-msgid "Export This Design"
-msgstr ""
-
-#: includes/admin/class-pdfp-adminskin.php:405
-msgid "Import it here"
-msgstr ""
-
-#: includes/admin/class-pdfp-adminskin.php:407
-msgid "Click below and choose that file. A new PDF opens with the same look and the demo’s sample PDF. Swap in your own PDF and change anything you like."
-msgstr ""
-
 #. translators: %s: number of PDFs in the Trash
-#: includes/admin/class-pdfp-adminskin.php:421
+#: includes/admin/class-pdfp-adminskin.php:336
 #, php-format
 msgid "You have %s PDF in the Trash."
 msgid_plural "You have %s PDFs in the Trash."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-pdfp-adminskin.php:423
+#: includes/admin/class-pdfp-adminskin.php:338
 msgid "Open the Trash"
 msgstr ""
 
-#: includes/admin/class-pdfp-adminskin.php:460
+#: includes/admin/class-pdfp-adminskin.php:373
 msgid "Edit PDF"
 msgstr ""
 
@@ -408,7 +343,7 @@ msgstr ""
 #: includes/admin/class-pdfp-autothumbnail.php:353
 #: includes/admin/class-pdfp-autothumbnail.php:401
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:312
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:866
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:859
 #: build/blocks/pdf-poster/index.js
 msgid "Cover"
 msgstr ""
@@ -424,8 +359,8 @@ msgid "Site default"
 msgstr ""
 
 #: includes/admin/class-pdfp-autothumbnail.php:154
-#: includes/admin/class-pdfp-metabox.php:220
-#: includes/admin/class-pdfp-quick-embedder.php:233
+#: includes/admin/class-pdfp-metabox.php:224
+#: includes/admin/class-pdfp-quick-embedder.php:214
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:253
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:323
 #: build/blocks/pdf-poster/index.js
@@ -433,8 +368,8 @@ msgid "On"
 msgstr ""
 
 #: includes/admin/class-pdfp-autothumbnail.php:155
-#: includes/admin/class-pdfp-metabox.php:219
-#: includes/admin/class-pdfp-quick-embedder.php:234
+#: includes/admin/class-pdfp-metabox.php:223
+#: includes/admin/class-pdfp-quick-embedder.php:215
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:252
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:324
 #: build/blocks/pdf-poster/index.js
@@ -590,6 +525,531 @@ msgstr ""
 msgid "Also used as this poster's featured image, and as the popup image when the popup has none."
 msgstr ""
 
+#: includes/admin/class-pdfp-chatbot.php:67
+msgid "Hi! 👋 I'm your <strong>PDF Poster</strong> assistant.<br>Ask me anything about the plugin."
+msgstr ""
+
+#. translators: 1: documentation URL, 2: WordPress.org support forum URL.
+#: includes/admin/class-pdfp-chatbot.php:70
+#, php-format
+msgid "Sorry, I couldn't find a clear answer for that. Please check the <a href=\"%1$s\" target=\"_blank\">full documentation</a> or visit the <a href=\"%2$s\" target=\"_blank\">support forum</a>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:74
+msgid "💎 This is a <strong>Pro</strong> feature."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:75
+msgid "Upgrade to PDF Poster Pro →"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:76
+msgid "Was this helpful?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:77
+#: includes/integrations/class-pdfp-wpbakery.php:96
+#: includes/integrations/class-pdfp-wpbakery.php:102
+#: build/blocks/pdf-poster/index.js
+msgid "Yes"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:78
+msgid "No"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:79
+msgid "Thanks! 😊"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:80
+msgid "Thanks. We'll improve this answer."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:95
+msgid "PDF Poster Assistant"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:96
+msgid "Ask me anything about the plugin"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:99
+#: includes/admin/class-pdfp-quick-embedder.php:329
+#: includes/admin/class-pdfp-templates.php:162
+msgid "Close"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:107
+msgid "Type your question…"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:110
+msgid "Send"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:115
+msgid "PDF Poster Help"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:124
+#: includes/admin/class-pdfp-chatbot.php:144
+msgid "What is PDF Poster?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:125
+msgid "How do I embed a PDF?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:126
+msgid "What shortcode do I use?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:127
+#: includes/admin/class-pdfp-chatbot.php:371
+msgid "What are the Pro features?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:128
+msgid "Does it work on mobile?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:129
+msgid "What is FlipBook mode?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:146
+msgid "<strong>PDF Poster</strong> is a WordPress plugin by bPlugins for embedding and displaying PDF files on your site in a clean, responsive viewer. You can embed PDFs in posts, pages, widgets or templates with a Gutenberg block or a shortcode. It suits brochures, eBooks, portfolios, reports, manuals, menus and business documents."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:149
+msgid "What can I use PDF Poster for?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:151
+msgid "Common uses: sharing <strong>brochures, eBooks, business reports, portfolios, restaurant menus, manuals, catalogues and forms</strong>. The responsive viewer works on desktop, tablet and mobile, with download, print, full-screen and filename display options built in."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:154
+msgid "What features does the free version include?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:156
+msgid "The <strong>free</strong> version includes three viewers (<strong>Default PDF.js, FlipBook and Slider</strong>), FlipBook from images, the popup (lightbox) viewer, two Gutenberg blocks, the <code>[pdf_embed]</code> and <code>[pdf id]</code> shortcodes, separate width and height for desktop, tablet and mobile, print, download and full-screen buttons, social sharing, light/dark themes, RTL, annotation mode, opening PDF links in a new tab, text watermarks, automatic cover thumbnails, today's views and downloads, custom CSS, presets, 113 templates, the Google Doc Viewer fallback and this help assistant. Unlimited PDFs, no watermark on your pages."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:160
+msgid "How do I install PDF Poster?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:162
+msgid "Go to <strong>WordPress Dashboard → Plugins → Add New</strong> → search for <em>PDF Poster</em> → click <strong>Install Now</strong> → then <strong>Activate</strong>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:165
+msgid "How do I activate the plugin?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:167
+msgid "After installing, go to <strong>Plugins → Installed Plugins</strong> → find PDF Poster → click <strong>Activate</strong>. A new <strong>PDF Poster</strong> menu appears in the left admin sidebar."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:170
+msgid "How do I update PDF Poster?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:172
+msgid "Go to <strong>Dashboard → Updates</strong>, or <strong>Plugins → Installed Plugins</strong>. If a new version is available it will show an update notice — click <strong>Update Now</strong>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:176
+msgid "How do I add or upload a PDF?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:178
+msgid "Go to <strong>PDF Poster → Add New PDF</strong>, then in the <strong>PDF Poster Configuration → General</strong> tab use the <strong>PDF Source</strong> field to upload a PDF or pick one from your Media Library. Give it a title and click <strong>Publish</strong>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:181
+msgid "How do I embed a PDF? (overview)"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:183
+msgid "Three ways: (1) <strong>Gutenberg block</strong> — add the <em>PDF Poster</em> block to any page; (2) <strong>Shortcode</strong> — create a PDF Poster post and paste its <code>[pdf id=\"123\"]</code> shortcode; (3) <strong>Quick Embedder</strong> — under <strong>PDF Poster → Settings → Quick Embedder</strong> use <code>[pdf_embed url=\"your_file_url\"]</code> for a direct URL."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:186
+msgid "How do I add a PDF from an external URL?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:188
+msgid "Use the Quick Embedder shortcode: <code>[pdf_embed url=\"https://example.com/file.pdf\"]</code>. The hosting server must allow cross-origin access (CORS), otherwise the PDF will fail to load."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:191
+msgid "What file types does PDF Poster support?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:193
+msgid "PDF Poster supports <strong>PDF files only</strong> (.pdf). It does not display Word documents, images or other file types directly."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:197
+msgid "What shortcode do I use to embed a PDF?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:199
+msgid "For a PDF Poster post, use <code>[pdf id=\"123\"]</code> — replace <code>123</code> with the post ID. For a direct file URL (Quick Embedder), use <code>[pdf_embed url=\"your_file_url\"]</code>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:202
+msgid "The shortcode is not working"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:204
+msgid "Check: (1) the format is <code>[pdf id=\"POST_ID\"]</code> with the real post ID, (2) the PDF Poster post exists and is published, (3) the plugin is activated, (4) the PDF source is valid and accessible. An \"Invalid PDF Poster ID\" message means the ID is wrong."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:207
+msgid "How do I find the post ID for the shortcode?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:209
+msgid "Go to <strong>PDF Poster → All PDF Posters</strong> and hover over a post title — the ID appears in the URL (e.g. <code>post=123</code>). The shortcode is also shown directly in the post editor."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:212
+msgid "What is the Quick Embedder?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:214
+msgid "Quick Embedder is under <strong>PDF Poster → Settings → Quick Embedder</strong>. It lets you embed a PDF by URL without creating a full post, using <code>[pdf_embed url=\"your_file_url\"]</code>. You can set the default viewer height, width, filename display and download button there."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:218
+msgid "How do I embed a PDF using the Gutenberg block?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:220
+msgid "In the block editor click the <strong>+</strong> button (or type <code>/pdf</code>) → find <strong>PDF Poster</strong> under the <em>Layout Elements</em> category → insert it → choose your PDF from the Media Library and configure options in the block inspector on the right."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:223
+msgid "The PDF Poster block is not showing in Gutenberg"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:225
+msgid "Make sure the plugin is active and that <strong>Gutenberg Integration</strong> is enabled under <strong>PDF Poster → Settings → Shortcode</strong>. Try searching \"PDF\" or typing <code>/pdf</code> in the inserter. If it is still missing, deactivate and reactivate the plugin to refresh block registration."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:229
+msgid "How do I change the PDF width or height?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:231
+msgid "Open the PDF Poster post → <strong>General</strong> tab. Set <strong>Width</strong> and <strong>Height</strong> in px or %. There are separate fields for <strong>Desktop, Tablet and Mobile</strong>, so the viewer is fully responsive."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:234
+msgid "Does PDF Poster work on mobile / is it responsive?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:236
+msgid "Yes. The viewer is responsive and you can set separate Width/Height for <strong>Desktop, Tablet and Mobile</strong>. A <strong>Preview Device</strong> switcher in the General tab lets you check each layout before publishing."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:239
+msgid "How do I display or hide the filename?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:241
+msgid "In the post editor open the <strong>Controls</strong> tab and toggle <strong>Display Filename</strong> to show or hide the PDF file name at the top of the viewer."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:245
+msgid "How do I show or hide the download button?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:247
+msgid "In the post editor open the <strong>Actions</strong> tab and toggle <strong>Download Button</strong> on or off."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:250
+msgid "How do I allow or disable printing?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:252
+msgid "In the <strong>Actions</strong> tab, toggle <strong>Allow Printing</strong> to let visitors print the PDF, or turn it off to disable printing."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:255
+msgid "How do I change the full-screen button label?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:257
+msgid "In the <strong>Actions</strong> tab, edit the <strong>Fullscreen Label</strong> field (default is \"View Fullscreen\")."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:260
+msgid "Can I customize the download button label?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:262
+msgid "Yes, for PDFs embedded with <code>[pdf_embed]</code>: set <strong>Download Label</strong> in <strong>PDF Poster → Quick Embedder</strong>. The full-screen label is free on every document. A download label for each saved document, opening full screen in a new tab and moving the action bar are <strong>Pro</strong> features."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:266
+msgid "How do I enable social sharing?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:268
+msgid "Open the <strong>Social Share</strong> tab in the post editor, toggle <strong>Enable Sharing</strong>, choose the position, and turn on the networks you want: <strong>Facebook, X/Twitter, LinkedIn and Pinterest</strong>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:272
+msgid "What is FlipBook mode / viewer?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:274
+msgid "The <strong>FlipBook viewer</strong> shows your PDF as a realistic page-turning book, with a page-flip sound you can switch off. You can also build the book from an ordered image gallery instead of a PDF. It is <strong>free</strong>: choose FlipBook in the block's Viewers panel or the document's settings."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:277
+msgid "What is Slider mode / viewer?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:279
+msgid "The <strong>Slider viewer</strong> shows one page at a time, swiped or clicked through, which suits menus, price lists and catalogues. It is <strong>free</strong>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:282
+msgid "What is Scroll mode / viewer?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:285
+msgid "The <strong>Continuous Scroll viewer</strong> shows the document as one long scrolling reader. It is a <strong>Pro</strong> viewer. The free version has the Default, FlipBook and Slider viewers."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:288
+msgid "Is there an interactive PDF Chatbot assistant?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:290
+msgid "Yes, PDF Poster includes this help assistant right in your admin dashboard. It answers setup, usage and configuration questions, and it is part of the <strong>free</strong> version."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:293
+msgid "What is the Raw PDF viewer?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:295
+msgid "The <code>[raw_pdf id=\"123\"]</code> shortcode embeds a saved PDF Poster document as a clean PDF with no frame or toolbar. It is included in the <strong>free</strong> version."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:298
+msgid "What is the Adobe PDF viewer?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:301
+msgid "PDF Poster Pro includes the <strong>Adobe PDF Embed API</strong> viewer for a polished, industry-standard reading experience. This is a <strong>Pro</strong> feature."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:304
+msgid "What is Reader Mode / Show Only PDF?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:307
+msgid "A distraction-free <strong>Reader Mode</strong> hides the background and viewer menu so only the PDF shows. This is a <strong>Pro</strong> feature."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:311
+msgid "Can I show thumbnails or a sidebar navigation?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:314
+msgid "The <strong>thumbnail sidebar</strong> is a <strong>Pro</strong> feature."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:317
+msgid "How do I set the initial page or zoom level?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:320
+msgid "Setting a custom <strong>Initial Page</strong> (jump to page) and a default <strong>Zoom Level</strong> are <strong>Pro</strong> features."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:323
+msgid "Can I enable a horizontal scrollbar or load the latest version?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:326
+msgid "<strong>Horizontal scrolling</strong> and \"always load the latest document version\" are <strong>Pro</strong> features."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:329
+msgid "Can I configure Annotation Mode or open PDF links in a new tab?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:331
+msgid "Yes, both are <strong>free</strong>. <strong>Annotation mode</strong> shows the notes, highlights, comments and links already saved inside the PDF, and <strong>Open PDF links in a new tab</strong> keeps your page open when a reader clicks a link in the document."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:335
+msgid "Can I open a PDF in a popup / modal?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:337
+msgid "Yes, the <strong>popup (lightbox)</strong> viewer is <strong>free</strong>. It opens the PDF in a modal, triggered by a styled button or by an image, with your own alignment, image size and an optional PDF icon overlay."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:341
+msgid "Can I protect the PDF content (disable right-click / copy)?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:344
+msgid "<strong>Content protection</strong> (blocking right-click, copy and text selection) is a <strong>Pro</strong> feature. Turning print and download off is free."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:348
+msgid "Can I use a PDF from Google Drive or Dropbox?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:351
+msgid "Importing PDFs from <strong>Google Drive</strong> and <strong>Dropbox</strong> is a <strong>Pro</strong> feature. In the free version you can embed any PDF by URL with <code>[pdf_embed url=\"...\"]</code>, as long as its host allows it."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:354
+msgid "What is the Google Doc Viewer fallback?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:356
+msgid "The <strong>Google Doc Viewer</strong> fallback is an optional second way to show PDFs in browsers that mishandle inline PDFs (recommended for Edge). It is <strong>free</strong>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:360
+msgid "How do I add custom CSS to the viewer?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:362
+msgid "Custom CSS is <strong>free</strong>. Add site-wide CSS under <strong>Settings → Custom CSS</strong>, or CSS and a CSS class for a single document or block in its own settings. Only Administrators and Editors can add or change custom CSS."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:365
+msgid "What are Presets and how do I use them?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:367
+msgid "<strong>Presets</strong> under <strong>Settings → Presets</strong> set the defaults every new PDF Poster starts from, so you configure once instead of on every document. They are <strong>free</strong>. Changing a preset affects documents you create afterwards. Pro adds a block preset library."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:374
+msgid "PDF Poster <strong>Pro</strong> keeps every free feature and adds: the Adobe PDF Embed API and Continuous Scroll viewers; Reader Mode, a thumbnail sidebar, initial page and zoom, horizontal scrolling and a slimmer toolbar; a download label for each document, full screen in a new tab and a movable action bar; logo watermarks and anti-leak stamps; cover design; content protection; 7, 30 and 90 day analytics reports with CSV export; Google Drive and Dropbox import, a block preset library and 99 more templates; and priority support."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:377
+msgid "How do I upgrade to Pro / where is pricing?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:380
+msgid "You can upgrade from <strong>PDF Poster → Upgrade to PRO</strong> in the admin menu, or see all plans on the pricing page below."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:384
+msgid "What PHP and WordPress versions are required?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:386
+msgid "PDF Poster requires <strong>WordPress 6.3+</strong> and <strong>PHP 7.0+</strong>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:389
+msgid "Does it work with Elementor or other page builders?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:391
+msgid "Yes. Add a <strong>Shortcode</strong> widget in your page builder and paste <code>[pdf id=\"POST_ID\"]</code> (or <code>[pdf_embed url=\"...\"]</code>). This works in Elementor, Divi, Beaver Builder and similar builders."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:394
+msgid "Does it work with WooCommerce?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:396
+msgid "Yes. Paste the PDF Poster shortcode into a WooCommerce product description or any product page area."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:399
+msgid "Can I embed a PDF in a widget or sidebar?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:401
+msgid "Yes. Use a <strong>Shortcode</strong> or <strong>Text</strong> widget in your widget/sidebar area and paste the PDF Poster shortcode."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:404
+msgid "Can I display multiple PDFs on one page?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:406
+msgid "Yes. Add several blocks or paste multiple shortcodes (each with its own ID/URL) on the same page — each embed works independently."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:410
+msgid "My PDF is not showing / blank white screen"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:412
+msgid "Check: (1) the PDF source/URL is correct and publicly accessible, (2) for external files the server allows CORS, (3) try another browser, (4) clear your site/caching-plugin cache. Re-selecting the file in the post's <strong>PDF Source</strong> field often fixes it."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:415
+msgid "The PDF loads very slowly"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:417
+msgid "Large PDFs take longer to load. Turn on <strong>Fast loading</strong> (progressive rendering) so the first page appears while the rest downloads, compress the file before uploading, and make sure your hosting performs well."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:420
+msgid "CORS error with an external PDF"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:422
+msgid "CORS errors come from the server hosting the PDF, not from PDF Poster. Either host the PDF on your own site, or use a host/server that sends the proper CORS headers."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:425
+msgid "PDF not updating after I replaced the file (caching)"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:427
+msgid "Purge your caching plugin (WP Rocket, W3 Total Cache, LiteSpeed, etc.) and your browser cache after changing a PDF. You can also exclude the page from caching."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:431
+msgid "Where is the documentation?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:433
+msgid "Full documentation is at <a href=\"https://bplugins.com/docs/pdf-poster/\" target=\"_blank\">bplugins.com/docs/pdf-poster</a>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:436
+msgid "How do I contact support or report a bug?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:438
+msgid "Open a ticket at <a href=\"https://bplugins.com/support/\" target=\"_blank\">bplugins.com/support</a>. Free users can also use the <a href=\"https://wordpress.org/support/plugin/pdf-poster/\" target=\"_blank\">WordPress.org support forum</a>."
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:441
+msgid "Where can I see a demo?"
+msgstr ""
+
+#: includes/admin/class-pdfp-chatbot.php:443
+msgid "See live demos at <a href=\"https://pdfposter.com/demos/#ppd-gallery\" target=\"_blank\">pdfposter.com/demos</a>."
+msgstr ""
+
 #: includes/admin/class-pdfp-livepreview.php:51
 msgid "Updating…"
 msgstr ""
@@ -603,31 +1063,31 @@ msgid "Could not load the preview. Try Refresh."
 msgstr ""
 
 #: includes/admin/class-pdfp-livepreview.php:71
-#: includes/admin/class-pdfp-metabox.php:107
-#: includes/admin/class-pdfp-templates.php:124
+#: includes/admin/class-pdfp-metabox.php:111
+#: includes/admin/class-pdfp-templates.php:139
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Desktop"
 msgstr ""
 
 #: includes/admin/class-pdfp-livepreview.php:72
-#: includes/admin/class-pdfp-metabox.php:108
-#: includes/admin/class-pdfp-templates.php:125
+#: includes/admin/class-pdfp-metabox.php:112
+#: includes/admin/class-pdfp-templates.php:140
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Tablet"
 msgstr ""
 
 #: includes/admin/class-pdfp-livepreview.php:73
-#: includes/admin/class-pdfp-metabox.php:109
-#: includes/admin/class-pdfp-templates.php:126
+#: includes/admin/class-pdfp-metabox.php:113
+#: includes/admin/class-pdfp-templates.php:141
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Mobile"
 msgstr ""
 
 #: includes/admin/class-pdfp-livepreview.php:79
-#: includes/admin/class-pdfp-templates.php:102
+#: includes/admin/class-pdfp-templates.php:112
 #: build/blocks/pdf-poster/index.js
 msgid "Preview"
 msgstr ""
@@ -647,7 +1107,7 @@ msgstr ""
 
 #: includes/admin/class-pdfp-livepreview.php:116
 #: includes/admin/class-pdfp-livepreview.php:118
-#: includes/admin/class-pdfp-templates.php:127
+#: includes/admin/class-pdfp-templates.php:142
 msgid "Close preview"
 msgstr ""
 
@@ -667,52 +1127,52 @@ msgstr ""
 msgid "You are not allowed to preview this PDF."
 msgstr ""
 
-#: includes/admin/class-pdfp-livepreview.php:258
+#: includes/admin/class-pdfp-livepreview.php:260
 msgid "Add a PDF file in the configuration below to see the preview."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:23
+#: includes/admin/class-pdfp-metabox.php:27
 msgid "Configure Your PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:45
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:865
+#: includes/admin/class-pdfp-metabox.php:49
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:858
 #: build/blocks/pdf-poster/index.js
 msgid "Default"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:61
+#: includes/admin/class-pdfp-metabox.php:65
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:185
 msgid "General"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:66
+#: includes/admin/class-pdfp-metabox.php:70
 msgid "PDF Source"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:67
+#: includes/admin/class-pdfp-metabox.php:71
 msgid "Select or upload your PDF file."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:75
-#: includes/admin/class-pdfp-metabox.php:474
+#: includes/admin/class-pdfp-metabox.php:79
+#: includes/admin/class-pdfp-metabox.php:478
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:191
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:459
 #: build/blocks/pdf-poster/index.js
 msgid "Viewer"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:76
+#: includes/admin/class-pdfp-metabox.php:80
 #: build/blocks/pdf-poster/index.js
 msgid "Select the PDF viewer engine."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:82
+#: includes/admin/class-pdfp-metabox.php:86
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:199
 msgid "Viewer Source"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:86
+#: includes/admin/class-pdfp-metabox.php:90
 #: includes/integrations/class-pdfp-wpbakery.php:70
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:132
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:204
@@ -720,848 +1180,818 @@ msgstr ""
 msgid "PDF File"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:87
+#: includes/admin/class-pdfp-metabox.php:91
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:205
 #: build/blocks/pdf-poster/index.js
 msgid "Image Gallery"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:89
+#: includes/admin/class-pdfp-metabox.php:93
 msgid "Build the flipbook, slider or scroll view from a PDF file or from an ordered set of images."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:94
+#: includes/admin/class-pdfp-metabox.php:98
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:212
 msgid "Pages (Images)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:96
+#: includes/admin/class-pdfp-metabox.php:100
 msgid "Select images in the order they should appear as pages."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:105
+#: includes/admin/class-pdfp-metabox.php:109
 msgid "Preview Device"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:115
+#: includes/admin/class-pdfp-metabox.php:119
 msgid "Height (Desktop)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:118
+#: includes/admin/class-pdfp-metabox.php:122
 #: build/blocks/pdf-poster/index.js
 msgid "Set the height of the viewer for desktop."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:127
+#: includes/admin/class-pdfp-metabox.php:131
 msgid "Height (Tablet)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:130
+#: includes/admin/class-pdfp-metabox.php:134
 #: build/blocks/pdf-poster/index.js
 msgid "Set the height of the viewer for tablet."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:139
+#: includes/admin/class-pdfp-metabox.php:143
 msgid "Height (Mobile)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:142
+#: includes/admin/class-pdfp-metabox.php:146
 #: build/blocks/pdf-poster/index.js
 msgid "Set the height of the viewer for mobile."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:151
+#: includes/admin/class-pdfp-metabox.php:155
 msgid "Width (Desktop)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:154
+#: includes/admin/class-pdfp-metabox.php:158
 #: build/blocks/pdf-poster/index.js
 msgid "Set the width of the viewer for desktop."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:163
+#: includes/admin/class-pdfp-metabox.php:167
 msgid "Width (Tablet)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:166
+#: includes/admin/class-pdfp-metabox.php:170
 #: build/blocks/pdf-poster/index.js
 msgid "Set the width of the viewer for tablet."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:175
+#: includes/admin/class-pdfp-metabox.php:179
 msgid "Width (Mobile)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:178
+#: includes/admin/class-pdfp-metabox.php:182
 #: build/blocks/pdf-poster/index.js
 msgid "Set the width of the viewer for mobile."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:186
+#: includes/admin/class-pdfp-metabox.php:190
 msgid "Industry-Leading Adobe Viewer"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:187
+#: includes/admin/class-pdfp-metabox.php:191
 msgid "Continuous Scroll Viewer for Long Reports"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:188
+#: includes/admin/class-pdfp-metabox.php:192
 msgid "Effortless Cloud Sync (Dropbox & Google Drive)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:197
+#: includes/admin/class-pdfp-metabox.php:201
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:240
 #: build/blocks/pdf-poster/index.js
 msgid "Controls"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:201
-#: includes/admin/class-pdfp-quick-embedder.php:458
-#: includes/admin/class-pdfp-settings.php:174
+#: includes/admin/class-pdfp-metabox.php:205
+#: includes/admin/class-pdfp-quick-embedder.php:382
+#: includes/admin/class-pdfp-settings.php:189
 #: build/blocks/pdf-poster/index.js
 msgid "Display Filename"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:204
-#: includes/admin/class-pdfp-quick-embedder.php:460
-#: includes/admin/class-pdfp-settings.php:177
+#: includes/admin/class-pdfp-metabox.php:208
+#: includes/admin/class-pdfp-quick-embedder.php:384
+#: includes/admin/class-pdfp-settings.php:192
 #: build/blocks/pdf-poster/index.js
 msgid "Show the filename at the top of the viewer."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:208
-#: includes/admin/class-pdfp-settings.php:209
+#: includes/admin/class-pdfp-metabox.php:212
+#: includes/admin/class-pdfp-settings.php:224
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:245
 #: build/blocks/pdf-poster/index.js
 msgid "Keyboard Navigation"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:211
+#: includes/admin/class-pdfp-metabox.php:215
 #: build/blocks/pdf-poster/index.js
 msgid "Let visitors use the Left/Right arrow keys to change pages."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:215
+#: includes/admin/class-pdfp-metabox.php:219
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:248
 #: build/blocks/pdf-poster/index.js
 msgid "RTL Layout"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:221
-#: includes/admin/class-pdfp-metabox.php:233
-#: includes/admin/class-pdfp-quick-embedder.php:259
+#: includes/admin/class-pdfp-metabox.php:225
+#: includes/admin/class-pdfp-metabox.php:237
 msgid "Auto"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:223
+#: includes/admin/class-pdfp-metabox.php:227
 msgid "Flip the viewer layout for right-to-left languages (Arabic, Hebrew, etc.). \"Auto\" follows the site language."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:227
-#: includes/admin/class-pdfp-quick-embedder.php:258
+#: includes/admin/class-pdfp-metabox.php:231
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:259
 #: build/blocks/pdf-poster/index.js
 msgid "Viewer Theme"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:231
-#: includes/admin/class-pdfp-quick-embedder.php:259
+#: includes/admin/class-pdfp-metabox.php:235
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:263
 #: build/blocks/pdf-poster/index.js
 msgid "Light"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:232
-#: includes/admin/class-pdfp-quick-embedder.php:259
+#: includes/admin/class-pdfp-metabox.php:236
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:264
 #: build/blocks/pdf-poster/index.js
 msgid "Dark"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:235
+#: includes/admin/class-pdfp-metabox.php:239
 msgid "Controls the viewer toolbar/background theme. \"Auto\" follows the visitor's system. This never changes the PDF page content itself."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:239
-#: includes/admin/class-pdfp-settings.php:216
+#: includes/admin/class-pdfp-metabox.php:243
+#: includes/admin/class-pdfp-settings.php:231
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:270
 #: build/blocks/pdf-poster/index.js
 msgid "Page Flip Sound"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:242
+#: includes/admin/class-pdfp-metabox.php:246
 #: build/blocks/pdf-poster/index.js
 msgid "Play a page-turn sound effect in Flipbook and Slider modes."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:247
-#: includes/admin/class-pdfp-settings.php:202
+#: includes/admin/class-pdfp-metabox.php:251
+#: includes/admin/class-pdfp-settings.php:217
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:272
 #: build/blocks/pdf-poster/index.js
 msgid "Annotation Mode"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:250
-#: includes/admin/class-pdfp-settings.php:205
+#: includes/admin/class-pdfp-metabox.php:254
+#: includes/admin/class-pdfp-settings.php:220
 #: build/blocks/pdf-poster/index.js
 msgid "Show notes, highlights, comments, and clickable links that are saved inside the PDF."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:255
-#: includes/admin/class-pdfp-settings.php:195
+#: includes/admin/class-pdfp-metabox.php:259
+#: includes/admin/class-pdfp-settings.php:210
 #: build/blocks/pdf-poster/index.js
 msgid "Open PDF links in new tab"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:258
-#: includes/admin/class-pdfp-settings.php:198
+#: includes/admin/class-pdfp-metabox.php:262
+#: includes/admin/class-pdfp-settings.php:213
 #: build/blocks/pdf-poster/index.js
 msgid "Open links clicked inside the PDF in a new browser tab, keeping your current page open."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:265
+#: includes/admin/class-pdfp-metabox.php:269
 msgid "Distraction-Free 'Reader Mode'"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:266
+#: includes/admin/class-pdfp-metabox.php:270
 msgid "Toggle Thumbnails Navigation"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:267
+#: includes/admin/class-pdfp-metabox.php:271
 msgid "Auto-Open Sidebar by Default"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:268
+#: includes/admin/class-pdfp-metabox.php:272
 msgid "Horizontal Scrollbar Support"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:269
+#: includes/admin/class-pdfp-metabox.php:273
 msgid "Custom Initial Page & Zoom Level"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:270
+#: includes/admin/class-pdfp-metabox.php:274
 msgid "Hide the Right-Side Toolbar"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:271
+#: includes/admin/class-pdfp-metabox.php:275
 msgid "Adobe Embed Modes & View Modes"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:280
+#: includes/admin/class-pdfp-metabox.php:284
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:281
 #: build/blocks/pdf-poster/index.js
 msgid "Actions"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:284
+#: includes/admin/class-pdfp-metabox.php:288
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:294
 #: build/blocks/pdf-poster/index.js
 msgid "Allow Printing"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:287
-#: includes/admin/class-pdfp-settings.php:170
+#: includes/admin/class-pdfp-metabox.php:291
+#: includes/admin/class-pdfp-settings.php:185
 #: build/blocks/pdf-poster/index.js
 msgid "Allow visitors to print the PDF document."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:291
-#: includes/admin/class-pdfp-quick-embedder.php:274
-#: includes/admin/class-pdfp-quick-embedder.php:464
-#: includes/admin/class-pdfp-settings.php:181
+#: includes/admin/class-pdfp-metabox.php:295
+#: includes/admin/class-pdfp-quick-embedder.php:244
+#: includes/admin/class-pdfp-quick-embedder.php:388
+#: includes/admin/class-pdfp-settings.php:196
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:295
 #: build/blocks/pdf-poster/index.js
 msgid "Download Button"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:294
-#: includes/admin/class-pdfp-quick-embedder.php:466
-#: includes/admin/class-pdfp-settings.php:184
+#: includes/admin/class-pdfp-metabox.php:298
+#: includes/admin/class-pdfp-quick-embedder.php:390
+#: includes/admin/class-pdfp-settings.php:199
 #: build/blocks/pdf-poster/index.js
 msgid "Display a download button at the top of the viewer."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:299
-#: includes/admin/class-pdfp-quick-embedder.php:290
-#: includes/admin/class-pdfp-quick-embedder.php:478
-#: includes/admin/class-pdfp-settings.php:188
+#: includes/admin/class-pdfp-metabox.php:303
+#: includes/admin/class-pdfp-quick-embedder.php:402
+#: includes/admin/class-pdfp-settings.php:203
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:297
 #: build/blocks/pdf-poster/index.js
 msgid "Fullscreen Button"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:302
-#: includes/admin/class-pdfp-quick-embedder.php:481
-#: includes/admin/class-pdfp-settings.php:191
+#: includes/admin/class-pdfp-metabox.php:306
+#: includes/admin/class-pdfp-quick-embedder.php:405
+#: includes/admin/class-pdfp-settings.php:206
 #: build/blocks/pdf-poster/index.js
 msgid "Display a fullscreen toggle button at the top of the viewer."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:306
-#: includes/admin/class-pdfp-quick-embedder.php:298
+#: includes/admin/class-pdfp-metabox.php:310
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:300
 #: build/blocks/pdf-poster/index.js
 msgid "Fullscreen Label"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:308
+#: includes/admin/class-pdfp-metabox.php:312
 #: build/blocks/pdf-poster/index.js
 msgid "Customize the text for the fullscreen button."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:313
+#: includes/admin/class-pdfp-metabox.php:317
 msgid "Customize Download Button Label"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:314
+#: includes/admin/class-pdfp-metabox.php:318
 msgid "Print Button in Action Bar"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:315
-#: includes/admin/class-pdfp-quick-embedder.php:496
+#: includes/admin/class-pdfp-metabox.php:319
+#: includes/admin/class-pdfp-quick-embedder.php:419
 msgid "Open Fullscreen in New Tab"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:316
+#: includes/admin/class-pdfp-metabox.php:320
 msgid "Custom Actions Position (Top/Bottom)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:331
+#: includes/admin/class-pdfp-metabox.php:335
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:362
 #: build/blocks/pdf-poster/index.js
 msgid "Enable Popup"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:333
+#: includes/admin/class-pdfp-metabox.php:337
 #: build/blocks/pdf-poster/index.js
 msgid "Open the PDF document in a modal popup."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:338
+#: includes/admin/class-pdfp-metabox.php:342
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:369
 #: build/blocks/pdf-poster/index.js
 msgid "Trigger Type"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:341
+#: includes/admin/class-pdfp-metabox.php:345
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:374
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:832
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:825
 #: build/blocks/pdf-poster/index.js
 msgid "Button"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:342
-#: includes/admin/class-pdfp-metabox.php:363
+#: includes/admin/class-pdfp-metabox.php:346
+#: includes/admin/class-pdfp-metabox.php:367
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:375
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:390
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:856
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:849
 #: build/blocks/pdf-poster/index.js
 msgid "Image"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:345
+#: includes/admin/class-pdfp-metabox.php:349
 #: build/blocks/pdf-poster/index.js
 msgid "Select the trigger type for the popup."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:350
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:695
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:768
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:843
+#: includes/admin/class-pdfp-metabox.php:354
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:688
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:761
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:836
 #: build/blocks/pdf-poster/index.js
 msgid "Alignment"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:353
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:698
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:771
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:846
+#: includes/admin/class-pdfp-metabox.php:357
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:691
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:764
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:839
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Left"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:354
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:699
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:772
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:847
+#: includes/admin/class-pdfp-metabox.php:358
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:692
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:765
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:840
 #: build/blocks/pdf-poster/index.js
 msgid "Center"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:355
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:700
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:773
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:848
+#: includes/admin/class-pdfp-metabox.php:359
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:693
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:766
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:841
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Right"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:358
+#: includes/admin/class-pdfp-metabox.php:362
 #: build/blocks/pdf-poster/index.js
 msgid "Select the alignment for the popup trigger."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:366
+#: includes/admin/class-pdfp-metabox.php:370
 msgid "Select an image to use as the popup trigger. Leave it empty to show the PDF’s cover."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:371
+#: includes/admin/class-pdfp-metabox.php:375
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:330
 #: build/blocks/pdf-poster/index.js
 msgid "Button Text"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:373
+#: includes/admin/class-pdfp-metabox.php:377
 #: build/blocks/pdf-poster/index.js
 msgid "Customize the text for the popup trigger button."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:379
+#: includes/admin/class-pdfp-metabox.php:383
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:410
 #: build/blocks/pdf-poster/index.js
 msgid "Image Height"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:382
+#: includes/admin/class-pdfp-metabox.php:386
 #: build/blocks/pdf-poster/index.js
 msgid "Set the height for the trigger image."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:391
+#: includes/admin/class-pdfp-metabox.php:395
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:401
 #: build/blocks/pdf-poster/index.js
 msgid "Image Width"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:394
+#: includes/admin/class-pdfp-metabox.php:398
 #: build/blocks/pdf-poster/index.js
 msgid "Set the width for the trigger image."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:403
+#: includes/admin/class-pdfp-metabox.php:407
 #: build/blocks/pdf-poster/index.js
 msgid "Enable PDF Icon"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:405
+#: includes/admin/class-pdfp-metabox.php:409
 #: build/blocks/pdf-poster/index.js
 msgid "Show a PDF icon over the trigger image."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:416
+#: includes/admin/class-pdfp-metabox.php:420
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:579
 #: build/blocks/pdf-poster/index.js
 msgid "Protect Content"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:419
+#: includes/admin/class-pdfp-metabox.php:423
 msgid "Disable Right-Click Interactions"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:420
+#: includes/admin/class-pdfp-metabox.php:424
 msgid "Disable Text Selection"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:421
-#: includes/admin/class-pdfp-quick-embedder.php:498
+#: includes/admin/class-pdfp-metabox.php:425
+#: includes/admin/class-pdfp-quick-embedder.php:421
 msgid "Suppress Blocked Warning Alerts"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:422
+#: includes/admin/class-pdfp-metabox.php:426
 msgid "Secure Delivery: hide the file URL behind a one-time, encrypted link"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:431
+#: includes/admin/class-pdfp-metabox.php:435
 #: build/blocks/pdf-poster/index.js
 msgid "Watermark & Branding"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:435
+#: includes/admin/class-pdfp-metabox.php:439
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:433
 #: build/blocks/pdf-poster/index.js
 msgid "Enable Watermark"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:438
+#: includes/admin/class-pdfp-metabox.php:442
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:433
 msgid "Stamp a text mark over the document."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:442
+#: includes/admin/class-pdfp-metabox.php:446
 #: build/blocks/pdf-poster/index.js
 msgid "The mark"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:443
+#: includes/admin/class-pdfp-metabox.php:447
 #: build/blocks/pdf-poster/index.js
 msgid "Your wording, and the look it is stamped in."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:448
-#: includes/admin/class-pdfp-quick-embedder.php:256
+#: includes/admin/class-pdfp-metabox.php:452
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:436
 #: build/blocks/pdf-poster/index.js
 msgid "Theme"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:452
+#: includes/admin/class-pdfp-metabox.php:456
 msgid "Three ready-made looks. Each one sets the angle, repeat, weight and blend for you."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:457
+#: includes/admin/class-pdfp-metabox.php:461
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:445
 #: build/blocks/pdf-poster/index.js
 msgid "Text"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:460
+#: includes/admin/class-pdfp-metabox.php:464
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:448
 msgid "Supports placeholders such as {site_name}, {date} and {user_email}."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:464
+#: includes/admin/class-pdfp-metabox.php:468
 #: build/blocks/pdf-poster/index.js
 msgid "Where it shows"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:465
+#: includes/admin/class-pdfp-metabox.php:469
 #: build/blocks/pdf-poster/index.js
 msgid "Which outputs, and which pages."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:470
+#: includes/admin/class-pdfp-metabox.php:474
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:453
 msgid "Apply To"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:475
+#: includes/admin/class-pdfp-metabox.php:479
 #: build/blocks/pdf-poster/index.js
 msgid "Printing · next release"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:476
+#: includes/admin/class-pdfp-metabox.php:480
 #: build/blocks/pdf-poster/index.js
 msgid "Downloads · next release"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:479
+#: includes/admin/class-pdfp-metabox.php:483
 msgid "The viewer is marked today. Writing the mark into printouts and downloaded copies arrives in the next release."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:484
+#: includes/admin/class-pdfp-metabox.php:488
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:468
 #: build/blocks/pdf-poster/index.js
 msgid "Pages"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:487
+#: includes/admin/class-pdfp-metabox.php:491
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:472
 #: build/blocks/pdf-poster/index.js
 msgid "All pages"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:488
+#: includes/admin/class-pdfp-metabox.php:492
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:473
 #: build/blocks/pdf-poster/index.js
 msgid "First page only"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:489
+#: includes/admin/class-pdfp-metabox.php:493
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:474
 #: build/blocks/pdf-poster/index.js
 msgid "All except the cover"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:492
+#: includes/admin/class-pdfp-metabox.php:496
 msgid "Brand just the cover, or gate everything after it."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:497
+#: includes/admin/class-pdfp-metabox.php:501
 msgid "Logo Watermark (Image, or Text + Image)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:498
+#: includes/admin/class-pdfp-metabox.php:502
 msgid "Three More Themes (Brand Corner, Logo Wash, Logo + Caption)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:499
+#: includes/admin/class-pdfp-metabox.php:503
 msgid "Custom Theme — Your Own Colour, Coverage, Strength, Size & Angle"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:500
+#: includes/admin/class-pdfp-metabox.php:504
 msgid "Choose Who Sees It (Everyone / Except Admins / Guests Only)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:501
+#: includes/admin/class-pdfp-metabox.php:505
 msgid "Per-Visitor Anti-Leak Stamp"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:502
+#: includes/admin/class-pdfp-metabox.php:506
 msgid "Restore The Mark If A Visitor Removes It"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:513
+#: includes/admin/class-pdfp-metabox.php:517
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:485
 #: build/blocks/pdf-poster/index.js
 msgid "Social Share"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:517
+#: includes/admin/class-pdfp-metabox.php:521
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:492
 #: build/blocks/pdf-poster/index.js
 msgid "Enable Sharing"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:519
+#: includes/admin/class-pdfp-metabox.php:523
 #: build/blocks/pdf-poster/index.js
 msgid "Enable social sharing buttons for the PDF."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:524
+#: includes/admin/class-pdfp-metabox.php:528
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:495
 #: build/blocks/pdf-poster/index.js
 msgid "Share Position"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:526
+#: includes/admin/class-pdfp-metabox.php:530
 #: build/blocks/pdf-poster/index.js
 msgid "Select where the sharing buttons should appear."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:529
+#: includes/admin/class-pdfp-metabox.php:533
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:500
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Top"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:530
+#: includes/admin/class-pdfp-metabox.php:534
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:501
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Bottom"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:536
+#: includes/admin/class-pdfp-metabox.php:540
 #: build/blocks/pdf-poster/index.js
 msgid "Enable Facebook"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:538
+#: includes/admin/class-pdfp-metabox.php:542
 #: build/blocks/pdf-poster/index.js
 msgid "Allow sharing on Facebook."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:544
+#: includes/admin/class-pdfp-metabox.php:548
 #: build/blocks/pdf-poster/index.js
 msgid "Enable Twitter"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:546
+#: includes/admin/class-pdfp-metabox.php:550
 #: build/blocks/pdf-poster/index.js
 msgid "Allow sharing on Twitter."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:552
+#: includes/admin/class-pdfp-metabox.php:556
 #: build/blocks/pdf-poster/index.js
 msgid "Enable LinkedIn"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:554
+#: includes/admin/class-pdfp-metabox.php:558
 #: build/blocks/pdf-poster/index.js
 msgid "Allow sharing on LinkedIn."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:560
+#: includes/admin/class-pdfp-metabox.php:564
 #: build/blocks/pdf-poster/index.js
 msgid "Enable Pinterest"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:562
+#: includes/admin/class-pdfp-metabox.php:566
 #: build/blocks/pdf-poster/index.js
 msgid "Allow sharing on Pinterest."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:568
+#: includes/admin/class-pdfp-metabox.php:572
 #: build/blocks/pdf-poster/index.js
 msgid "Enable Email"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:570
+#: includes/admin/class-pdfp-metabox.php:574
 #: build/blocks/pdf-poster/index.js
 msgid "Allow sharing via Email."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:581
-#: includes/admin/class-pdfp-templates.php:114
+#: includes/admin/class-pdfp-metabox.php:585
+#: includes/admin/class-pdfp-templates.php:129
 msgid "Styles"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:585
+#: includes/admin/class-pdfp-metabox.php:589
 #: build/blocks/pdf-poster/index.js
 msgid "Button Background"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:587
+#: includes/admin/class-pdfp-metabox.php:591
 #: build/blocks/pdf-poster/index.js
 msgid "Choose a background color for the buttons."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:592
+#: includes/admin/class-pdfp-metabox.php:596
 #: build/blocks/pdf-poster/index.js
 msgid "Button Color"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:594
+#: includes/admin/class-pdfp-metabox.php:598
 #: build/blocks/pdf-poster/index.js
 msgid "Choose a text color for the buttons."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:599
+#: includes/admin/class-pdfp-metabox.php:603
 msgid "Font Size"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:601
+#: includes/admin/class-pdfp-metabox.php:605
 msgid "Set the font size for the buttons."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:607
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:732
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:977
+#: includes/admin/class-pdfp-metabox.php:611
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:725
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:970
 #: build/blocks/pdf-poster/index.js
 msgid "Padding"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:609
+#: includes/admin/class-pdfp-metabox.php:613
 #: build/blocks/pdf-poster/index.js
 msgid "Set the internal spacing for the buttons."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:626
+#: includes/admin/class-pdfp-metabox.php:630
 msgid "Advanced"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:630
+#: includes/admin/class-pdfp-metabox.php:634
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:524
 msgid "CSS Class"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:632
+#: includes/admin/class-pdfp-metabox.php:636
 msgid "Extra class name added to this viewer, so you can target it from your theme or from the CSS below."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:637
-#: includes/admin/class-pdfp-settings.php:121
-#: includes/admin/class-pdfp-settings.php:126
+#: includes/admin/class-pdfp-metabox.php:641
+#: includes/admin/class-pdfp-metabox.php:648
+#: includes/admin/class-pdfp-settings.php:136
+#: includes/admin/class-pdfp-settings.php:141
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:530
 msgid "Custom CSS"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:640
+#: includes/admin/class-pdfp-metabox.php:644
 msgid "CSS for this poster only. Loaded wherever this poster is embedded, on top of the site-wide Custom CSS in Settings."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:650
+#: includes/admin/class-pdfp-metabox.php:649
+#: build/blocks/pdf-poster/index.js
+msgid "Only Administrators and Editors can add or change custom CSS. Any CSS already set here keeps working."
+msgstr ""
+
+#: includes/admin/class-pdfp-metabox.php:658
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:542
 #: build/blocks/pdf-poster/index.js
 msgid "Performance & Reliability"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:654
-#: includes/admin/class-pdfp-settings.php:223
+#: includes/admin/class-pdfp-metabox.php:662
+#: includes/admin/class-pdfp-settings.php:238
 #: build/blocks/pdf-poster/index.js
 msgid "Fast Loading (Progressive Rendering)"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:657
-#: includes/admin/class-pdfp-settings.php:226
+#: includes/admin/class-pdfp-metabox.php:665
+#: includes/admin/class-pdfp-settings.php:241
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:547
 #: build/blocks/pdf-poster/index.js
 msgid "Stream large PDFs so the first page appears sooner. Turn off only if your host mishandles range requests."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:661
-#: includes/admin/class-pdfp-settings.php:230
+#: includes/admin/class-pdfp-metabox.php:669
+#: includes/admin/class-pdfp-settings.php:245
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:549
 #: build/blocks/pdf-poster/index.js
 msgid "Google Doc Viewer"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:664
-#: includes/admin/class-pdfp-settings.php:233
+#: includes/admin/class-pdfp-metabox.php:672
+#: includes/admin/class-pdfp-settings.php:248
 #: build/blocks/pdf-poster/index.js
 msgid "Enable Google Doc Viewer as a fallback (Recommended for Edge)."
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:667
+#: includes/admin/class-pdfp-metabox.php:675
 msgid "Load Latest Document Version"
 msgstr ""
 
-#: includes/admin/class-pdfp-metabox.php:676
+#: includes/admin/class-pdfp-metabox.php:684
 #: build/blocks/pdf-poster/index.js
 msgid "Ads"
 msgstr ""
 
-#: includes/admin/class-pdfp-promo-banner.php:385
-msgid "PDF Poster's Biggest Black Friday Sale is Live"
+#: includes/admin/class-pdfp-privacy.php:32
+msgid "PDF Poster keeps no personal data in its own database tables and sets no cookies for visitors. Copy the parts that apply to how you use it."
 msgstr ""
 
-#. translators: %d: Lifetime discount percentage.
-#: includes/admin/class-pdfp-promo-banner.php:389
+#: includes/admin/class-pdfp-privacy.php:34
+msgid "Suggested text:"
+msgstr ""
+
+#: includes/admin/class-pdfp-privacy.php:35
+msgid "When you open or download a PDF document on this site, we add it to a daily total for that document. To avoid counting the same visit twice and to stop abuse, a one-way hash of your IP address and browser is kept on our server for up to 31 minutes and then deleted. Your IP address itself is not stored, and no cookie is set."
+msgstr ""
+
+#: includes/admin/class-pdfp-privacy.php:38
+msgid "If a document shows a watermark with your name, email address or IP address, these are read from your account or connection when the page loads and drawn over the document in your browser. They are not stored."
+msgstr ""
+
+#. translators: %s: link to Google's privacy policy
+#: includes/admin/class-pdfp-privacy.php:43
 #, php-format
-msgid "Up to %d%% OFF"
+msgid "Some PDF documents hosted on other websites are shown through Google Docs Viewer. Your browser then sends the document's address and your IP address to Google, whose privacy policy is at %s."
 msgstr ""
 
-#. translators: %d: Discount percentage.
-#: includes/admin/class-pdfp-promo-banner.php:391
-#, php-format
-msgid "Flat %d%% OFF"
-msgstr ""
-
-#: includes/admin/class-pdfp-promo-banner.php:395
-msgid "2 more viewers"
-msgstr ""
-
-#: includes/admin/class-pdfp-promo-banner.php:396
-#: build/dashboard.js
-msgid "Advanced Reading Controls"
-msgstr ""
-
-#: includes/admin/class-pdfp-promo-banner.php:397
-msgid "Advanced Analytics"
-msgstr ""
-
-#: includes/admin/class-pdfp-promo-banner.php:398
-msgid "PDF Cover Customization"
-msgstr ""
-
-#: includes/admin/class-pdfp-promo-banner.php:399
-msgid "Logo Watermark & Anti-leak"
-msgstr ""
-
-#. translators: %s: The discount, e.g. "45%" or "up to 60%".
-#: includes/admin/class-pdfp-promo-banner.php:406
-#, php-format
-msgid "Save %s Now →"
-msgstr ""
-
-#: includes/admin/class-pdfp-promo-banner.php:413
-msgid "Dismiss"
-msgstr ""
-
-#: includes/admin/class-pdfp-promo-banner.php:414
-msgid "Dismiss banner"
-msgstr ""
-
-#: includes/admin/class-pdfp-promo-banner.php:431
-msgid "Save 45% - Biggest Black Friday Sale!"
+#: includes/admin/class-pdfp-privacy.php:48
+msgid "When a PDF document hosted on another website cannot be loaded directly, our server downloads a copy and serves it from this site. That website sees our server's address, not yours."
 msgstr ""
 
 #: includes/admin/class-pdfp-quick-embedder.php:66
 #: includes/admin/class-pdfp-quick-embedder.php:72
-#: includes/admin/class-pdfp-quick-embedder.php:87
+#: includes/admin/class-pdfp-quick-embedder.php:86
 msgid "Quick Embedder"
 msgstr ""
 
@@ -1571,579 +2001,382 @@ msgstr ""
 msgid "Default settings for every %s shortcode. Attributes added to a shortcode override them."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:90
+#: includes/admin/class-pdfp-quick-embedder.php:81
+#: includes/admin/class-pdfp-settings.php:32
+msgid "Thank you for using PDF Poster"
+msgstr ""
+
+#: includes/admin/class-pdfp-quick-embedder.php:89
 msgid "Size & Look"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:92
+#: includes/admin/class-pdfp-quick-embedder.php:91
 msgid "Toolbar"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:213
+#: includes/admin/class-pdfp-quick-embedder.php:197
 msgid "Paste a link to your PDF first, or choose one from the Media Library."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:214
+#: includes/admin/class-pdfp-quick-embedder.php:198
 msgid "That does not look like a web link. It should start with http:// or https://"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:215
+#: includes/admin/class-pdfp-quick-embedder.php:199
 msgid "This link does not end in .pdf. It will still work if it opens a PDF file."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:216
+#: includes/admin/class-pdfp-quick-embedder.php:200
 msgid "Your shortcode is ready. Copy it and paste it into any page, post or widget."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:217
-#: includes/admin/class-pdfp-quick-embedder.php:343
-#: includes/admin/class-pdfp-quick-embedder.php:413
-#: includes/helper/class-pdfp-functions.php:619
+#: includes/admin/class-pdfp-quick-embedder.php:201
+#: includes/admin/class-pdfp-quick-embedder.php:271
+#: includes/admin/class-pdfp-quick-embedder.php:337
+#: includes/helper/class-pdfp-functions.php:777
 msgid "Copy"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:218
+#: includes/admin/class-pdfp-quick-embedder.php:202
 msgid "Copied"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:219
+#: includes/admin/class-pdfp-quick-embedder.php:203
 msgid "Press Ctrl+C (Cmd+C on Mac) to copy."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:221
+#: includes/admin/class-pdfp-quick-embedder.php:205
 msgid "Use this PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:222
+#: includes/admin/class-pdfp-quick-embedder.php:206
 msgid "Watch tutorial"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:223
+#: includes/admin/class-pdfp-quick-embedder.php:207
 msgid "Opens the Quick Embedder video on YouTube in a new tab"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:240
+#: includes/admin/class-pdfp-quick-embedder.php:221
 #: includes/integrations/class-pdfp-wpbakery.php:82
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:674
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:667
 #: build/blocks/pdf-poster/index.js
 msgid "Width"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:241
+#: includes/admin/class-pdfp-quick-embedder.php:222
 msgid "How wide this PDF is. Use pixels (px) or a percentage of the page (%)."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:242
-#: includes/admin/class-pdfp-quick-embedder.php:442
-#: includes/admin/class-pdfp-settings.php:156
+#: includes/admin/class-pdfp-quick-embedder.php:223
+#: includes/admin/class-pdfp-quick-embedder.php:366
+#: includes/admin/class-pdfp-settings.php:171
 msgid "Viewer Width"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:248
+#: includes/admin/class-pdfp-quick-embedder.php:228
 #: includes/integrations/class-pdfp-wpbakery.php:88
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:685
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:678
 #: build/blocks/pdf-poster/index.js
 msgid "Height"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:249
+#: includes/admin/class-pdfp-quick-embedder.php:229
 msgid "How tall this PDF is."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:250
-#: includes/admin/class-pdfp-quick-embedder.php:431
-#: includes/admin/class-pdfp-settings.php:145
+#: includes/admin/class-pdfp-quick-embedder.php:230
+#: includes/admin/class-pdfp-quick-embedder.php:355
+#: includes/admin/class-pdfp-settings.php:160
 msgid "Viewer Height"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:257
-msgid "Light or dark toolbar. Auto follows the visitor's device."
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:264
+#: includes/admin/class-pdfp-quick-embedder.php:235
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:460
 msgid "Printing"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:265
+#: includes/admin/class-pdfp-quick-embedder.php:236
 msgid "Let visitors print this PDF, or stop them."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:266
-#: includes/admin/class-pdfp-quick-embedder.php:493
-#: includes/admin/class-pdfp-settings.php:167
+#: includes/admin/class-pdfp-quick-embedder.php:237
+#: includes/admin/class-pdfp-settings.php:182
 msgid "Enable Printing"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:272
+#: includes/admin/class-pdfp-quick-embedder.php:242
 msgid "Download button"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:273
+#: includes/admin/class-pdfp-quick-embedder.php:243
 msgid "Show or hide the Download button above this PDF."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:280
+#: includes/admin/class-pdfp-quick-embedder.php:249
 msgid "Download button text"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:281
+#: includes/admin/class-pdfp-quick-embedder.php:250
 msgid "The words on the Download button."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:282
-#: includes/admin/class-pdfp-quick-embedder.php:470
+#: includes/admin/class-pdfp-quick-embedder.php:251
+#: includes/admin/class-pdfp-quick-embedder.php:394
 msgid "Download Label"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:283
+#: includes/admin/class-pdfp-quick-embedder.php:252
 msgid "Get the PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:288
-msgid "Fullscreen button"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:289
-msgid "Show or hide the Fullscreen button."
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:296
-msgid "Fullscreen button text"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:297
-msgid "The words on the Fullscreen button."
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:299
-msgid "Read full screen"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:304
-msgid "Fullscreen in new tab"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:305
-msgid "Open the fullscreen view in a new browser tab."
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:306
-msgid "Open in New Tab"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:312
-msgid "Copy protection"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:313
-msgid "Block right-click and text selection on this PDF."
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:314
-msgid "Disable Context Menu"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:320
-msgid "Page thumbnails"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:321
-msgid "Show the side panel with small previews of each page."
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:322
-msgid "Enable Thumbnails"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:336
+#: includes/admin/class-pdfp-quick-embedder.php:264
 msgid "PDF link"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:338
+#: includes/admin/class-pdfp-quick-embedder.php:266
 msgid "Generate"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:341
+#: includes/admin/class-pdfp-quick-embedder.php:269
 msgid "Your shortcode"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:347
+#: includes/admin/class-pdfp-quick-embedder.php:275
 msgid "Paste a link to your PDF and press Generate."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:349
+#: includes/admin/class-pdfp-quick-embedder.php:277
 msgid "Or choose from the Media Library"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:350
-#: includes/admin/class-pdfp-quick-embedder.php:402
+#: includes/admin/class-pdfp-quick-embedder.php:278
+#: includes/admin/class-pdfp-quick-embedder.php:326
 msgid "Customize one PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:357
+#: includes/admin/class-pdfp-quick-embedder.php:285
 msgid "Shortcode Generator"
 msgstr ""
 
 #. translators: %s: name of a setting on the Quick Embedder page
-#: includes/admin/class-pdfp-quick-embedder.php:393
+#: includes/admin/class-pdfp-quick-embedder.php:317
 #, php-format
 msgid "Replaces: %s"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:403
+#: includes/admin/class-pdfp-quick-embedder.php:327
 msgid "These change only the PDF in this shortcode. Your other PDFs keep the page settings."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:405
-#: includes/admin/class-pdfp-settingstransfer.php:88
-#: includes/admin/class-pdfp-templates.php:148
-msgid "Close"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:410
+#: includes/admin/class-pdfp-quick-embedder.php:334
 msgid "Click a choice to add it. Click it again to remove it."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:412
+#: includes/admin/class-pdfp-quick-embedder.php:336
 msgid "Done"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:438
+#: includes/admin/class-pdfp-quick-embedder.php:362
 msgid "Set the height of the PDF viewer."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:449
+#: includes/admin/class-pdfp-quick-embedder.php:373
 msgid "Set the width of the PDF viewer."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:473
+#: includes/admin/class-pdfp-quick-embedder.php:397
 msgid "Custom text for the download button."
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:492
-msgid "Viewer Theme (Light, Dark, Auto)"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:494
-msgid "Default Browser Viewer Support"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:495
-msgid "Custom Fullscreen Label"
-msgstr ""
-
-#: includes/admin/class-pdfp-quick-embedder.php:497
+#: includes/admin/class-pdfp-quick-embedder.php:420
 msgid "Advanced Content Protection (Disable Right-Click)"
 msgstr ""
 
-#: includes/admin/class-pdfp-quick-embedder.php:499
+#: includes/admin/class-pdfp-quick-embedder.php:422
 msgid "Enable Thumbnails Navigation"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:21
+#: includes/admin/class-pdfp-settings.php:25
 msgid "PDF Poster Settings"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:43
+#: includes/admin/class-pdfp-settings.php:47
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:95
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:151
 msgid "Shortcode"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:48
+#: includes/admin/class-pdfp-settings.php:52
 msgid "Gutenberg Integration"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:49
+#: includes/admin/class-pdfp-settings.php:53
 msgid "Enable the PDF Poster block and shortcode generator in the Gutenberg editor."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:59
+#: includes/admin/class-pdfp-settings.php:63
 msgid "Performance"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:64
+#: includes/admin/class-pdfp-settings.php:68
 msgid "Lazy Loading"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:66
+#: includes/admin/class-pdfp-settings.php:70
 msgid "Load each viewer only when it is about to scroll into view or its popup is opened. Pages with many PDFs open faster and use less data. When off, viewers on the page load as soon as it opens; popups still load when opened."
 msgstr ""
 
+#: includes/admin/class-pdfp-settings.php:75
+msgid "Allowed Remote PDF Sites"
+msgstr ""
+
 #: includes/admin/class-pdfp-settings.php:80
+msgid "One website per line. When another website blocks browsers from opening its PDF, PDF Poster can load it through your site instead, but only from the websites listed here. Websites your posts already used were added when you updated, and a website is added automatically when an Editor or Administrator publishes a PDF from it."
+msgstr ""
+
+#: includes/admin/class-pdfp-settings.php:94
 msgid "Count Views & Downloads"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:82
+#: includes/admin/class-pdfp-settings.php:96
 msgid "Record how often each PDF is opened and downloaded. Counting happens in the visitor's browser, so it keeps working behind a page cache. Today's figures appear on the PDF Posters list and beside each document."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:87
+#: includes/admin/class-pdfp-settings.php:101
 msgid "Exclude Logged-in Editors"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:89
+#: includes/admin/class-pdfp-settings.php:103
 msgid "Do not count visits by users who can edit posts, so your own previews stay out of the numbers."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:95
+#: includes/admin/class-pdfp-settings.php:109
 msgid "Respect \"Do Not Track\""
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:97
+#: includes/admin/class-pdfp-settings.php:111
 msgid "Skip counting for visitors whose browser sends a Do Not Track header."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:103
+#: includes/admin/class-pdfp-settings.php:117
 msgid "What counts as a view"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:104
+#: includes/admin/class-pdfp-settings.php:118
 msgid "A view is recorded once the viewer has actually rendered and been on screen for a second -- not on every page load. Repeat views by the same visitor are counted once per 30 minutes, and no IP address is ever stored."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:110
-msgid "Today, and everything before it"
+#: includes/admin/class-pdfp-settings.php:124
+msgid "Keep Earlier Days for PDF Poster Pro"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:111
-msgid "This plugin shows you today's views and downloads. Earlier days are still recorded, in your own database and nowhere else, so upgrading to Pro reads back the history this site has already built -- totals, trends, your best-performing documents and a report you can export. There is nothing to import and no data leaves your server."
+#: includes/admin/class-pdfp-settings.php:126
+msgid "Off: keeps today’s data only and clears past days nightly. On: saves history locally for PDF Poster Pro (nothing is sent externally). Turning this off deletes saved history."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:127
+#: includes/admin/class-pdfp-settings.php:142
 msgid "Add your custom CSS here to override the viewer styles. It is loaded on every page of your site, after the plugin stylesheet."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:137
-#: build/blocks/pdf-poster/index.js
+#: includes/admin/class-pdfp-settings.php:152
 msgid "Preset"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:140
+#: includes/admin/class-pdfp-settings.php:155
 msgid "These are the defaults for newly created PDF Posters. Existing posters are not changed."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:148
+#: includes/admin/class-pdfp-settings.php:163
 msgid "Set the default height for preset viewers."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:159
+#: includes/admin/class-pdfp-settings.php:174
 msgid "Set the default width for preset viewers."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:212
+#: includes/admin/class-pdfp-settings.php:227
 msgid "Let visitors page through the document with the arrow keys."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:219
+#: includes/admin/class-pdfp-settings.php:234
 msgid "Play the page-turn sound in the FlipBook and Slider viewers."
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:236
+#: includes/admin/class-pdfp-settings.php:251
 msgid "Download Button Label Default"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:237
+#: includes/admin/class-pdfp-settings.php:252
 msgid "Fullscreen Button Label Default"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:238
+#: includes/admin/class-pdfp-settings.php:253
 msgid "Reader Mode Default"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:239
+#: includes/admin/class-pdfp-settings.php:254
 msgid "Thumbnails & Auto-Open Sidebar Defaults"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:240
+#: includes/admin/class-pdfp-settings.php:255
 msgid "Content Protection Defaults (Right-Click, Warning Alerts)"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:241
+#: includes/admin/class-pdfp-settings.php:256
 msgid "Horizontal Scrollbar Default"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:242
+#: includes/admin/class-pdfp-settings.php:257
 msgid "Open Fullscreen in New Tab Default"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:243
+#: includes/admin/class-pdfp-settings.php:258
 msgid "Load Latest Document Version Default"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:251
+#: includes/admin/class-pdfp-settings.php:266
 msgid "Cloud Integration"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:254
+#: includes/admin/class-pdfp-settings.php:269
 msgid "Direct Dropbox Connectivity"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:255
+#: includes/admin/class-pdfp-settings.php:270
 msgid "Google Drive Cloud Picker"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:256
+#: includes/admin/class-pdfp-settings.php:271
 msgid "Premium Adobe PDF Embed API"
 msgstr ""
 
-#: includes/admin/class-pdfp-settings.php:257
+#: includes/admin/class-pdfp-settings.php:272
 msgid "Seamless External Hosting"
 msgstr ""
 
-#: includes/admin/class-pdfp-settingstransfer.php:96
-#: includes/base/class-pdfp-pdfposter.php:66
-msgid "New PDF"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:98
-msgid "Start with a ready-made design?"
-msgstr ""
-
-#. translators: %s: number of demos, e.g. 212
-#: includes/admin/class-pdfp-settingstransfer.php:102
-#, php-format
-msgid "No need to set everything up yourself. Pick one of our %s live demos and copy its look in three easy steps."
-msgstr ""
-
-#. translators: %s: number of demos
-#: includes/admin/class-pdfp-settingstransfer.php:115
-#, php-format
-msgid "Browse %s examples — menus, catalogues, reports, flipbooks and more."
-msgstr ""
-
-#. translators: %s: number of demos
-#: includes/admin/class-pdfp-settingstransfer.php:122
-#, php-format
-msgid "Browse all %s demos"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:137
-msgid "Every demo has this button. It saves one small file to your computer."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:143
-msgid "Bring that file here"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:144
-msgid "Click “Import Design File” below and choose it. Your new PDF gets the same look, with the demo’s sample PDF so you see it straight away. Swap in your own PDF and change anything you like afterwards."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:163
-#: includes/admin/class-pdfp-templates.php:119
-msgid "Start from scratch"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:169
-msgid "Don’t show this again"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:174
-msgid "You can import later from “Import / Export Design” at the top of the page."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:175
-msgid "You can import later from the “Import / Export Design” box."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:196
-#: includes/admin/class-pdfp-settingstransfer.php:254
-msgid "Import / Export Design"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:219
-#: includes/admin/class-pdfp-settingstransfer.php:455
-msgid "That file is too large to be a design file."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:220
-msgid "This is not a valid design file."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:221
-#: includes/admin/class-pdfp-settingstransfer.php:459
-#: includes/admin/class-pdfp-settingstransfer.php:474
+#: includes/admin/class-pdfp-settingstransfer.php:149
 msgid "This is not a PDF Poster design file."
 msgstr ""
 
-#: includes/admin/class-pdfp-settingstransfer.php:222
-msgid "Replace this PDF's design with the one in the file? Unsaved changes on this screen will be lost."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:223
-#: includes/admin/class-pdfp-templates.php:101
-msgid "Importing…"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:224
-msgid "Creating your PDF…"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:225
-msgid "Import failed."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:226
-msgid "Import failed. Please try again."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:227
-msgid "Imported — reloading…"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:280
-#: includes/admin/class-pdfp-templates.php:100
-msgid "Import"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:283
-msgid "Downloaded a design from a PDF Poster demo or another site? Import it to get the same look."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:290
-msgid "Also use the PDF from the file"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:296
-msgid "Export"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:300
-msgid "Export this design"
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:302
-msgid "Exports the design as last saved. Press Update first to include recent changes."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:306
-msgid "Save this PDF first, then you can export its design."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:451
-msgid "You are not allowed to change this poster."
-msgstr ""
-
-#: includes/admin/class-pdfp-settingstransfer.php:481
+#: includes/admin/class-pdfp-settingstransfer.php:156
 msgid "The poster settings could not be loaded. Please reload the page and try again."
 msgstr ""
 
-#: includes/admin/class-pdfp-settingstransfer.php:508
+#: includes/admin/class-pdfp-settingstransfer.php:183
 msgid "A new PDF could not be created. Please try again."
 msgstr ""
 
-#: includes/admin/class-pdfp-settingstransfer.php:530
+#: includes/admin/class-pdfp-settingstransfer.php:205
 msgid "Imported PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-settingstransfer.php:551
-msgid "Imported successfully. Review it and press Save to publish."
+#: includes/admin/class-pdfp-settingstransfer.php:230
+msgid "The design was imported, but its sample PDF could not be downloaded. Add your own PDF, then press Save to publish."
 msgstr ""
 
-#: includes/admin/class-pdfp-settingstransfer.php:559
-msgid "You are not allowed to export this poster."
+#: includes/admin/class-pdfp-settingstransfer.php:234
+msgid "Imported successfully. Review it and press Save to publish."
 msgstr ""
 
 #: includes/admin/class-pdfp-sidebarcards.php:33
@@ -2152,6 +2385,7 @@ msgstr ""
 
 #: includes/admin/class-pdfp-sidebarcards.php:44
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:621
+#: build/blocks/pdf-poster/index.js
 msgid "PDF Poster Pro"
 msgstr ""
 
@@ -2232,7 +2466,7 @@ msgid "Reader mode, thumbnails, zoom"
 msgstr ""
 
 #: includes/admin/class-pdfp-sidebarcards.php:97
-msgid "Button labels & position"
+msgid "Button position & download label"
 msgstr ""
 
 #: includes/admin/class-pdfp-sidebarcards.php:98
@@ -2252,598 +2486,490 @@ msgid "Paste the shortcode above into any of these — nothing else to install."
 msgstr ""
 
 #: includes/admin/class-pdfp-sidebarcards.php:135
-#: includes/helper/class-pdfp-functions.php:576
-msgid "Pro version"
+#: includes/helper/class-pdfp-functions.php:735
+msgid "In PDF Poster Pro"
 msgstr ""
 
-#: includes/admin/class-pdfp-sidebarcards.php:136
-#: includes/helper/class-pdfp-functions.php:577
-msgid "Locked"
-msgstr ""
-
-#. translators: %d: number of settings available only in the Pro version.
-#: includes/admin/class-pdfp-sidebarcards.php:144
+#. translators: %d: number of features PDF Poster Pro adds.
+#: includes/admin/class-pdfp-sidebarcards.php:143
 #, php-format
-msgid "%d settings the free build keeps shut."
+msgid "PDF Poster Pro adds %d features."
 msgstr ""
 
-#: includes/admin/class-pdfp-sidebarcards.php:163
-#: includes/helper/class-pdfp-functions.php:597
-msgid "See Pro pricing"
+#: includes/admin/class-pdfp-sidebarcards.php:156
+#: includes/base/class-pdfp-pdfposter.php:195
+#: includes/helper/class-pdfp-functions.php:755
+#: build/blocks/pdf-poster/index.js
+msgid "See what PDF Poster Pro adds"
 msgstr ""
 
-#: includes/admin/class-pdfp-sidebarcards.php:166
-#: includes/helper/class-pdfp-functions.php:599
+#: includes/admin/class-pdfp-sidebarcards.php:159
+#: includes/helper/class-pdfp-functions.php:757
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:626
 msgid "14-day refund policy"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:64
+#: includes/admin/class-pdfp-templates.php:74
 msgid "Templates"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:94
+#: includes/admin/class-pdfp-templates.php:103
 msgid "Loading templates…"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:95
-#: includes/admin/class-pdfp-templates.php:259
+#: includes/admin/class-pdfp-templates.php:104
+#: includes/admin/class-pdfp-templates.php:263
 msgid "The templates could not be loaded. Please reload the page and try again."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:96
+#: includes/admin/class-pdfp-templates.php:105
 msgid "Try again"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:97
+#: includes/admin/class-pdfp-templates.php:106
 msgid "Free only"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:98
+#. translators: %d: number of styles (design variations) in a template group.
+#: includes/admin/class-pdfp-templates.php:108
+#: includes/admin/class-pdfp-templates.php:616
 #, php-format
-msgid "%d styles"
-msgstr ""
+msgid "%d style"
+msgid_plural "%d styles"
+msgstr[0] ""
+msgstr[1] ""
 
-#: includes/admin/class-pdfp-templates.php:99
+#: includes/admin/class-pdfp-templates.php:109
 msgid "All templates"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:104
+#: includes/admin/class-pdfp-templates.php:110
+msgid "Import"
+msgstr ""
+
+#: includes/admin/class-pdfp-templates.php:111
+msgid "Importing…"
+msgstr ""
+
+#: includes/admin/class-pdfp-templates.php:114
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Pro"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:105
+#: includes/admin/class-pdfp-templates.php:115
 msgid "Free"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:106
-msgid "Get Pro"
+#: includes/admin/class-pdfp-templates.php:116
+#: includes/admin/class-pdfp-templates.php:709
+#: build/blocks/pdf-poster/index.js
+msgid "Upgrade to Pro"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:107
+#: includes/admin/class-pdfp-templates.php:117
 msgid "No templates match your search."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:108
+#. translators: %d: number of templates that match the search.
+#: includes/admin/class-pdfp-templates.php:119
+#: includes/admin/class-pdfp-templates.php:618
 #, php-format
-msgid "%d templates found"
-msgstr ""
+msgid "%d template found"
+msgid_plural "%d templates found"
+msgstr[0] ""
+msgstr[1] ""
 
-#: includes/admin/class-pdfp-templates.php:109
+#: includes/admin/class-pdfp-templates.php:123
 msgid "This template could not be imported. Please try again."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:110
+#. translators: %s: template name.
+#: includes/admin/class-pdfp-templates.php:125
 #, php-format
 msgid "Preview: %s"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:111
+#: includes/admin/class-pdfp-templates.php:126
 msgid "This is how the template looks with its sample PDF. After importing, replace the PDF with your own."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:112
+#: includes/admin/class-pdfp-templates.php:127
 msgid "Import this template"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:113
+#: includes/admin/class-pdfp-templates.php:128
 msgid "Back to results"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:115
+#: includes/admin/class-pdfp-templates.php:130
 msgid "For you"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:116
+#: includes/admin/class-pdfp-templates.php:131
 msgid "Back"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:117
+#: includes/admin/class-pdfp-templates.php:132
 msgid "Best picks"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:118
+#: includes/admin/class-pdfp-templates.php:133
 msgid "One of each way to show a PDF. Click any of them to see it live."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:120
+#: includes/admin/class-pdfp-templates.php:134
+msgid "Start from scratch"
+msgstr ""
+
+#: includes/admin/class-pdfp-templates.php:135
 msgid "A blank PDF, set up your way"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:121
+#: includes/admin/class-pdfp-templates.php:136
 msgid "Uses Adobe’s viewer, which needs a free Adobe key for your website."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:122
+#: includes/admin/class-pdfp-templates.php:137
 msgid "Add your Adobe key"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:123
+#: includes/admin/class-pdfp-templates.php:138
 msgid "Screen size"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:128
+#: includes/admin/class-pdfp-templates.php:143
 msgid "A Pro template. See it live on our website, then upgrade to import it."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:129
-#: includes/admin/class-pdfp-templates.php:507
-msgid "See the live demo"
+#: includes/admin/class-pdfp-templates.php:144
+#: includes/admin/class-pdfp-templates.php:708
+msgid "Live Demo"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:130
-#: includes/admin/class-pdfp-templates.php:508
-msgid "See pricing"
-msgstr ""
-
-#: includes/admin/class-pdfp-templates.php:145
+#: includes/admin/class-pdfp-templates.php:159
 msgid "Create a new PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:146
+#: includes/admin/class-pdfp-templates.php:160
 msgid "Start from scratch, or pick a ready-made design: it opens as a new PDF with a sample document you can replace with your own."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:155
+#: includes/admin/class-pdfp-templates.php:169
 msgid "Search templates"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:156
+#: includes/admin/class-pdfp-templates.php:170
 msgid "Search: menu, brochure, flipbook, watermark…"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:162
+#: includes/admin/class-pdfp-templates.php:176
 msgid "Categories"
 msgstr ""
 
 #. translators: %s: the "Add New PDF" button's name, in bold
-#: includes/admin/class-pdfp-templates.php:169
+#: includes/admin/class-pdfp-templates.php:183
 #, php-format
 msgid "Don’t show this when I click %s"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:231
-#: includes/admin/class-pdfp-templates.php:547
+#: includes/admin/class-pdfp-templates.php:235
+#: includes/admin/class-pdfp-templates.php:739
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:440
+#: includes/admin/class-pdfp-templates.php:641
 msgid "This template uses Adobe’s PDF viewer"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:441
+#: includes/admin/class-pdfp-templates.php:642
 msgid "Adobe’s viewer needs a free Adobe key for your website. Add it once in Settings and every Adobe template works. You can import this template now and add the key later."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:443
+#: includes/admin/class-pdfp-templates.php:644
 msgid "Get a free Adobe key"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:444
+#: includes/admin/class-pdfp-templates.php:645
 msgid "Add it in Settings → Cloud API"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:503
+#: includes/admin/class-pdfp-templates.php:704
 msgid "Pro template"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:504
+#: includes/admin/class-pdfp-templates.php:705
 msgid "This design is part of PDF Poster Pro"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:505
+#: includes/admin/class-pdfp-templates.php:706
 msgid "See it working on our website first. Upgrade to Pro to import it here, along with every other Pro template."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:553
+#: includes/admin/class-pdfp-templates.php:745
 msgid "That template is no longer available."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:556
-msgid "This template needs PDF Poster Pro."
-msgstr ""
-
-#: includes/admin/class-pdfp-templates.php:589
+#: includes/admin/class-pdfp-templates.php:784
 msgid "This preview is not available. Reload the page and try again."
 msgstr ""
 
-#. translators: %d: Lifetime discount percentage.
-#: includes/admin/Deal.php:64
-#, php-format
-msgid "up to %d%%"
-msgstr ""
-
-#. translators: %d: Discount percentage.
-#: includes/admin/Deal.php:66
-#, php-format
-msgid "%d%%"
-msgstr ""
-
-#. translators: %d: Lifetime discount percentage.
-#: includes/admin/Deal.php:84
-#, php-format
-msgid "UP TO %d%%"
-msgstr ""
-
-#. translators: %d: Discount percentage.
-#: includes/admin/Deal.php:86
-#, php-format
-msgid "%d%% OFF"
-msgstr ""
-
-#: includes/admin/Deal.php:90
-msgid "Black Friday Deal"
-msgstr ""
-
-#: includes/admin/Deal.php:91
-msgid "Black Friday"
-msgstr ""
-
-#: includes/base/class-pdfp-enqueueassets.php:56
+#: includes/base/class-pdfp-enqueueassets.php:60
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Loading PDF..."
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:65
+#: includes/base/class-pdfp-pdfposter.php:63
 msgid "Edit"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:67
+#: includes/base/class-pdfp-pdfposter.php:64
+msgid "New PDF"
+msgstr ""
+
+#: includes/base/class-pdfp-pdfposter.php:65
 msgid "View PDF"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:68
+#: includes/base/class-pdfp-pdfposter.php:66
 msgid "Search PDF"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:69
+#: includes/base/class-pdfp-pdfposter.php:67
 msgid "All PDF Posters"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:70
+#: includes/base/class-pdfp-pdfposter.php:68
 msgid "Sorry, we couldn't find the PDF file you are looking for."
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:108
+#: includes/base/class-pdfp-pdfposter.php:106
 msgid "ShortCode"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:109
+#: includes/base/class-pdfp-pdfposter.php:107
 msgid "ShortCode For Raw PDF View"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:110
-#: includes/helper/class-pdfp-functions.php:1005
+#: includes/base/class-pdfp-pdfposter.php:108
+#: includes/helper/class-pdfp-functions.php:984
 #: build/blocks/pdf-poster/index.js
 msgid "Views today"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:111
-#: includes/helper/class-pdfp-functions.php:1006
+#: includes/base/class-pdfp-pdfposter.php:109
+#: includes/helper/class-pdfp-functions.php:985
 #: build/blocks/pdf-poster/index.js
 msgid "Downloads today"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:112
+#: includes/base/class-pdfp-pdfposter.php:110
 msgid "Date"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:134
-#: includes/helper/class-pdfp-functions.php:1015
+#: includes/base/class-pdfp-pdfposter.php:132
+#: includes/helper/class-pdfp-functions.php:994
 msgid "Counting is switched off"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:155
+#: includes/base/class-pdfp-pdfposter.php:153
 msgid "Not counted yet"
 msgstr ""
 
-#. translators: %s: number of days of history already recorded
-#: includes/base/class-pdfp-pdfposter.php:204
-#, php-format
-msgid "Unlock my %s day"
-msgid_plural "Unlock my %s days"
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/base/class-pdfp-pdfposter.php:207
-msgid "See the full report with Pro"
-msgstr ""
-
-#: includes/base/class-pdfp-pdfposter.php:216
+#: includes/base/class-pdfp-pdfposter.php:202
 msgid "Turn it on in Settings"
 msgstr ""
 
 #. translators: %s: link to the plugin settings screen
-#: includes/base/class-pdfp-pdfposter.php:222
+#: includes/base/class-pdfp-pdfposter.php:208
 #, php-format
 msgid "Counting is switched off for this site. %s"
 msgstr ""
 
 #. translators: %s: the shortcode, e.g. [pdf id='12']
-#: includes/base/class-pdfp-pdfposter.php:255
+#: includes/base/class-pdfp-pdfposter.php:241
 #, php-format
 msgid "Copy shortcode %s"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:258
+#: includes/base/class-pdfp-pdfposter.php:244
 msgid "Copy to clipboard"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:274
+#: includes/base/class-pdfp-pdfposter.php:260
 msgid "Player updated "
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:362
-msgid "New Feature ! Quick Embed"
-msgstr ""
-
-#: includes/base/class-pdfp-pdfposter.php:382
+#: includes/base/class-pdfp-pdfposter.php:354
 msgid "Copy and paste this shortcode into your posts, pages and widget"
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:402
-msgid "Now you can embed pdf without listing ! just use the Embed shortCode below, and start saving your time."
+#: includes/base/class-pdfp-shortcodes.php:31
+#: includes/base/class-pdfp-shortcodes.php:80
+msgid "PDF Poster: Please provide a valid ID in the shortcode."
 msgstr ""
 
-#: includes/base/class-pdfp-pdfposter.php:404
-msgid "ShortCode Global Settings"
+#: includes/base/class-pdfp-shortcodes.php:39
+#: includes/base/class-pdfp-shortcodes.php:88
+msgid "PDF Poster: Invalid PDF Poster ID."
 msgstr ""
 
-#: includes/base/class-pdfp-shortcodes.php:123
+#: includes/base/class-pdfp-shortcodes.php:44
+#: includes/base/class-pdfp-shortcodes.php:92
+msgid "PDF Poster: This PDF Poster is in the trash."
+msgstr ""
+
+#: includes/base/class-pdfp-shortcodes.php:142
 msgid "Download File"
 msgstr ""
 
-#: includes/base/class-pdfp-shortcodes.php:125
+#: includes/base/class-pdfp-shortcodes.php:144
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:302
 msgid "View Fullscreen"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:460
+#: includes/helper/class-pdfp-functions.php:437
+msgid "password-protected"
+msgstr ""
+
+#. translators: %s: the poster's state, such as draft, private or password-protected.
+#: includes/helper/class-pdfp-functions.php:447
+#, php-format
+msgid "PDF Poster: visitors can't see this PDF because it is %s. Only logged-in users with access to it see it here."
+msgstr ""
+
+#: includes/helper/class-pdfp-functions.php:600
 msgid "Add a PDF link to the shortcode, for example:"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:464
+#: includes/helper/class-pdfp-functions.php:604
 msgid "This PDF Poster has no PDF file yet. Add one in the poster settings."
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:467
+#: includes/helper/class-pdfp-functions.php:607
 msgid "Edit poster"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:471
+#: includes/helper/class-pdfp-functions.php:611
 msgid "Choose a PDF from the media library or paste its URL in the widget settings."
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:474
+#: includes/helper/class-pdfp-functions.php:614
 msgid "Select a PDF Poster in the widget settings."
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:477
+#: includes/helper/class-pdfp-functions.php:617
 msgid "Select a PDF file in this block's settings to show it here."
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:524
+#: includes/helper/class-pdfp-functions.php:660
 msgid "No PDF to display"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:525
+#: includes/helper/class-pdfp-functions.php:661
 msgid "This document isn't available right now. Please check back later."
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:526
+#: includes/helper/class-pdfp-functions.php:662
 msgid "Only you can see this:"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:556
-msgid "The Ultimate PDF Embedder Plugin for WordPress, Loved by Over 20,000+ Users."
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:556
-msgid "Upgrade to PRO"
-msgstr ""
-
-#. translators: %d: number of settings in this section available only in the Pro version.
-#: includes/helper/class-pdfp-functions.php:583
+#. translators: %d: number of settings PDF Poster Pro adds to this section.
+#: includes/helper/class-pdfp-functions.php:741
 #, php-format
-msgid "%d setting the free build keeps shut."
-msgid_plural "%d settings the free build keeps shut."
+msgid "PDF Poster Pro adds %d setting here."
+msgid_plural "PDF Poster Pro adds %d settings here."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/helper/class-pdfp-functions.php:622
+#: includes/helper/class-pdfp-functions.php:780
 msgid "Copy and paste this shortcode into any page or post. Replace <code>your_file_url</code> with your actual PDF link."
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:631
+#: includes/helper/class-pdfp-functions.php:789
 msgid "This feature is coming soon. Stay tuned for updates!"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:772
+#: includes/helper/class-pdfp-functions.php:894
 msgid "Counting is switched off in Settings > Analytics."
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:778
+#: includes/helper/class-pdfp-functions.php:900
 msgid "Counting is on. Nothing recorded for this document yet."
 msgstr ""
 
 #. translators: %s: the date counting began, e.g. "12 September 2026"
-#: includes/helper/class-pdfp-functions.php:783
+#: includes/helper/class-pdfp-functions.php:905
 #, php-format
 msgid "Counting since %s. Resets at midnight, site time."
 msgstr ""
 
-#. translators: %s: number of days of history already recorded
-#: includes/helper/class-pdfp-functions.php:838
+#: includes/helper/class-pdfp-functions.php:959
 #: build/blocks/pdf-poster/index.js
-#, php-format,js-format
-msgid "%s day recorded"
-msgid_plural "%s days recorded"
-msgstr[0] ""
-msgstr[1] ""
+msgid "Earlier days are kept in your own database (Settings › Analytics). PDF Poster Pro adds history reports: 7, 30 and 90 day charts, top documents and CSV export."
+msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:841
+#: includes/helper/class-pdfp-functions.php:960
 #: build/blocks/pdf-poster/index.js
-msgid "Recording now"
+msgid "PDF Poster Pro adds history from the day you install it: 7, 30 and 90 day charts, top documents and CSV export. To keep earlier days for it, turn on \"Keep Earlier Days for PDF Poster Pro\" in Settings › Analytics."
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:842
+#: includes/helper/class-pdfp-functions.php:963
 #: build/blocks/pdf-poster/index.js
-msgid "example"
+msgid "Analytics settings"
 msgstr ""
 
-#. translators: %s: number of days of history already recorded
-#: includes/helper/class-pdfp-functions.php:854
-#: build/blocks/pdf-poster/index.js
-#, php-format,js-format
-msgid "Your last %s day is recorded in your own database. Pro reads it back as totals, a 14-day trend, your best-performing documents and a report you can export."
-msgid_plural "Your last %s days are recorded in your own database. Pro reads them back as totals, a 14-day trend, your best-performing documents and a report you can export."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/helper/class-pdfp-functions.php:862
-msgid "Yesterday and earlier are being recorded in your own database. Pro reads them back as totals, trends and a report."
-msgstr ""
-
-#. translators: %d: number of days
-#: includes/helper/class-pdfp-functions.php:951
-#, php-format
-msgid "No views in the last %d days"
-msgstr ""
-
-#. translators: %d: number of days
-#: includes/helper/class-pdfp-functions.php:953
-#, php-format
-msgid "View trend over the last %d days"
-msgstr ""
-
-#. translators: %d: number of days
-#: includes/helper/class-pdfp-functions.php:969
-#, php-format
-msgid "Last %d days"
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:974
-#: build/blocks/pdf-poster/index.js
-msgid "no views yet"
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:976
-#: build/blocks/pdf-poster/index.js
-msgid "no baseline"
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:1046
-#: build/blocks/pdf-poster/index.js
-msgid "Views"
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:1051
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:461
-#: build/blocks/pdf-poster/index.js
-msgid "Downloads"
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:1326
-#: includes/helper/class-pdfp-functions.php:1405
+#: includes/helper/class-pdfp-functions.php:1284
+#: includes/helper/class-pdfp-functions.php:1332
 #: build/blocks/pdf-poster/index.js
 msgid "Confidential"
 msgstr ""
 
+#: includes/helper/class-pdfp-functions.php:1290
 #: includes/helper/class-pdfp-functions.php:1333
-#: includes/helper/class-pdfp-functions.php:1406
 #: build/blocks/pdf-poster/index.js
 msgid "Draft Stamp"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:1341
-#: includes/helper/class-pdfp-functions.php:1407
+#: includes/helper/class-pdfp-functions.php:1297
+#: includes/helper/class-pdfp-functions.php:1334
 #: build/blocks/pdf-poster/index.js
 msgid "Sample Wash"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:1348
-#: includes/helper/class-pdfp-functions.php:1408
+#: includes/helper/class-pdfp-functions.php:1352
 #: build/blocks/pdf-poster/index.js
-msgid "Brand Corner"
+msgid "Your own wording"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:1355
-#: includes/helper/class-pdfp-functions.php:1409
+#: includes/helper/class-pdfp-functions.php:1353
 #: build/blocks/pdf-poster/index.js
-msgid "Logo Wash"
+msgid "Tiled or one bold stamp"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:1362
-#: includes/helper/class-pdfp-functions.php:1410
-#: build/blocks/pdf-poster/index.js
-msgid "Logo + Caption"
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:1369
-#: build/blocks/pdf-poster/index.js
-msgid "Custom"
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:1429
-#: build/blocks/pdf-poster/index.js
-msgid "Text, a logo, or both"
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:1430
-#: build/blocks/pdf-poster/index.js
-msgid "Tiled or one corner mark"
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:1431
+#: includes/helper/class-pdfp-functions.php:1354
 #: build/blocks/pdf-poster/index.js
 msgid "Pick the pages"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:1432
-#: build/blocks/pdf-poster/index.js
-msgid "Pick who sees it"
-msgstr ""
-
-#: includes/helper/class-pdfp-functions.php:1440
+#: includes/helper/class-pdfp-functions.php:1362
 #: build/blocks/pdf-poster/index.js
 msgid "Turn on watermarking"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:1448
+#: includes/helper/class-pdfp-functions.php:1370
 #: build/blocks/pdf-poster/index.js
 msgid "looks, ready to go"
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:1449
+#: includes/helper/class-pdfp-functions.php:1371
 #: build/blocks/pdf-poster/index.js
 msgid "Stamp every page — the file is never touched."
 msgstr ""
 
-#: includes/helper/class-pdfp-functions.php:1451
-msgid "The mark is drawn over the document as it is displayed, so the PDF on your server stays exactly as you uploaded it. Pick one of these and you are done, or take the Custom theme and set the colour, angle, size and tiling yourself."
+#: includes/helper/class-pdfp-functions.php:1373
+msgid "The mark is drawn over the document as it is displayed, so the PDF on your server stays exactly as you uploaded it. Pick one of these and you are done."
 msgstr ""
 
 #: includes/integrations/class-pdfp-wpbakery.php:40
@@ -2872,21 +2998,14 @@ msgstr ""
 
 #: includes/integrations/class-pdfp-wpbakery.php:76
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:220
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:761
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:754
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Title"
 msgstr ""
 
 #: includes/integrations/class-pdfp-wpbakery.php:94
-#: build/blocks/pdf-poster/index.js
 msgid "Show download button"
-msgstr ""
-
-#: includes/integrations/class-pdfp-wpbakery.php:96
-#: includes/integrations/class-pdfp-wpbakery.php:102
-#: build/blocks/pdf-poster/index.js
-msgid "Yes"
 msgstr ""
 
 #: includes/integrations/class-pdfp-wpbakery.php:100
@@ -2898,14 +3017,14 @@ msgid "— Select a PDF Poster —"
 msgstr ""
 
 #: includes/integrations/class-pdfp-wpbakery.php:139
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1010
-#: includes/model/class-pdfp-analytics.php:588
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1003
+#: includes/model/class-pdfp-analytics.php:320
 msgid "(no title)"
 msgstr ""
 
 #. translators: 1: poster title, 2: poster ID
 #: includes/integrations/class-pdfp-wpbakery.php:142
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1012
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1005
 #, php-format
 msgid "%1$s (#%2$d)"
 msgstr ""
@@ -3045,6 +3164,10 @@ msgstr ""
 msgid "Each theme sets the angle, repeat, weight and blend for you."
 msgstr ""
 
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:461
+msgid "Downloads"
+msgstr ""
+
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:506
 msgid "Facebook"
 msgstr ""
@@ -3122,7 +3245,7 @@ msgid "Your own buttons"
 msgstr ""
 
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:600
-msgid "Rename the Download button, move the buttons below the viewer, and open fullscreen in a new tab."
+msgid "Rename the Download button on each document, move the buttons below the viewer, and open fullscreen in a new tab."
 msgstr ""
 
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:604
@@ -3149,114 +3272,114 @@ msgstr ""
 msgid "Default (PDF.js)"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:661
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:654
 msgid "Size"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:668
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:661
 msgid "Leave empty to use the poster's own size."
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:721
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:714
 msgid "Container"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:745
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:879
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:907
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:970
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:738
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:872
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:900
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:963
 msgid "Border Radius"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:779
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:772
 msgid "Color"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:795
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:788
 msgid "Margin"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:806
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:799
 msgid "Download & Fullscreen Buttons"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:821
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:814
 msgid "Popup Trigger"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:827
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:820
 msgid "Used when the PDF opens in a popup."
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:862
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:855
 msgid "Object Fit"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:867
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:860
 msgid "Contain"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:868
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:861
 msgid "Fill"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:895
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:888
 msgid "Viewer Frame"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:929
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:922
 msgid "Hover"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:929
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:922
 #: build/blocks/pdf-poster/index.js
 msgid "Normal"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:933
-#: build/blocks/pdf-poster/index.js
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:926
 msgid "Text Color"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:939
-#: build/blocks/pdf-poster/index.js
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:932
 msgid "Background"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:946
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:939
 msgid "Border Color"
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1048
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1041
 msgid "Nothing to show. Check that the PDF exists and is published."
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1065
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1058
 msgid "This PDF Poster no longer exists or is in the trash. Pick another one."
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1256
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1259
 msgid "Paste a PDF Poster shortcode in the widget settings."
 msgstr ""
 
-#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1261
+#: includes/integrations/elementor/class-pdfp-elementor-widget.php:1264
 msgid "That is not a PDF Poster shortcode. Use [pdf id=\"…\"] or [pdf_embed url=\"…\"]."
 msgstr ""
 
-#: includes/model/class-pdfp-analytics.php:149
+#. translators: %d: post ID of a PDF Poster that has no title.
+#: includes/model/class-pdfp-analytics.php:95
 #, php-format
 msgid "(no title) · %d"
 msgstr ""
 
-#: includes/model/class-pdfp-analytics.php:193
+#. translators: 1: title of the page the PDF is embedded on, 2: short ID of the embedded file.
+#: includes/model/class-pdfp-analytics.php:144
 #, php-format
 msgid "%1$s · %2$s"
 msgstr ""
 
-#: includes/model/class-pdfp-analytics.php:198
-#: includes/model/class-pdfp-analytics.php:273
-#: includes/model/class-pdfp-analytics.php:627
-#: includes/model/class-pdfp-analytics.php:716
+#. translators: %s: short ID of a PDF embedded by URL.
+#: includes/model/class-pdfp-analytics.php:150
+#: includes/model/class-pdfp-analytics.php:229
+#: includes/model/class-pdfp-analytics.php:360
 #, php-format
 msgid "Embedded file · %s"
 msgstr ""
@@ -3291,8 +3414,20 @@ msgstr ""
 msgid "%s – cover"
 msgstr ""
 
-#: pdf-poster.php:98
+#: includes/rest/class-pdfp-track.php:99
+msgid "Counting is switched off."
+msgstr ""
+
+#: includes/rest/class-pdfp-track.php:103
+msgid "Too many requests."
+msgstr ""
+
+#: pdf-poster.php:138
 msgid "Add PDF"
+msgstr ""
+
+#: build/blocks/pdf-poster/index.js
+msgid "Open in new tab"
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
@@ -3300,128 +3435,15 @@ msgid "Loading Viewer..."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
-msgid "Upgrade to Pro"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Update"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Create"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "use adobe PDF embedder"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Embed Mode"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Show Print Button"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Show Download Button"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Show Fullscreen Button"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Show Annotation Tools"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Protect my content"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Enable Alert"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Allow print"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Show title on top"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Raw PDF"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Use browser pdf viewer"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Show fullscreen button"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Open in new window"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Enable thumbnails toggle menu"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Show Thumb by Default"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Load the last version of the PDF"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Horizontal Scrollbar"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Initail page"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Zoom Level (%)"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "leave empty to set auto"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Style"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Title Font Size"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Adobe Lightbox Button Style"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Adobe Client Key Required to use Adobe Embedder"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Generate Client key"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-#: build/blocks/selector/index.js
-msgid "Preview is not available for dropbox"
+msgid "PDF Poster Pro adds more viewers, reading controls, cover design, content protection and analytics history."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
 msgid "Do you want to delete?"
+msgstr ""
+
+#: build/blocks/pdf-poster/index.js
+msgid "Alert Alignment"
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
@@ -3437,7 +3459,7 @@ msgid "Alert in right"
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
-msgid "Unlock a custom Download Button label, a Print button in the action bar, opening the fullscreen view in a new tab, and moving the action buttons to the bottom of the viewer—available exclusively in Premium."
+msgid "PDF Poster Pro adds a custom Download Button label, a Print button in the action bar, opening the fullscreen view in a new tab, and moving the action buttons to the bottom of the viewer."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
@@ -3481,35 +3503,7 @@ msgid "Could not load the numbers just now. Reload the editor to try again."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
-msgid "Last 14 days"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Yesterday and earlier are being recorded in your own database. Pro reads them back as totals, a 14-day trend, your best-performing documents and a report you can export."
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Show Analytics"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "All Analytics"
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
 msgid "Counting is switched off for this site, so these numbers are not updating."
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Nothing recorded yet. Visit a page where this document is embedded and the numbers appear within a few seconds."
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Your own visits are not counted while you are logged in as an editor."
-msgstr ""
-
-#: build/blocks/pdf-poster/index.js
-msgid "Your own visits are counted too, because Settings › Analytics is not excluding editors."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
@@ -3529,7 +3523,7 @@ msgid "Controls the viewer toolbar/background theme. This never changes the PDF 
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
-msgid "Unlock Reader Mode, thumbnail navigation with an auto-open sidebar, horizontal scrolling, a custom initial page and zoom level, a hidden right-side toolbar, and Adobe embed modes—available exclusively in Premium."
+msgid "PDF Poster Pro adds Reader Mode, thumbnail navigation with an auto-open sidebar, horizontal scrolling, a custom initial page and zoom level, a hidden right-side toolbar, and Adobe embed modes."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
@@ -3558,7 +3552,7 @@ msgid "Cover tools are not available on this screen."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
-msgid "Unlock cover design: style every cover at once or one block at a time — background, box height, image fit, width, corners and shadow, plus the Open button's position, colors, hover colors, font size, radius and padding. Choose which page becomes the cover, the image size, and WebP covers—available exclusively in Premium."
+msgid "PDF Poster Pro adds cover design: style every cover at once or one block at a time — background, box height, image fit, width, corners and shadow, plus the Open button's position, colors, hover colors, font size, radius and padding. Choose which page becomes the cover, the image size, and WebP covers."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
@@ -3566,7 +3560,7 @@ msgid "Height & Width"
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
-msgid "Automatically load the latest version of a re-uploaded PDF, so visitors never see a cached copy—available exclusively in Premium."
+msgid "PDF Poster Pro adds automatic loading of the latest version of a re-uploaded PDF, so visitors never see a cached copy."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
@@ -3583,6 +3577,14 @@ msgstr ""
 
 #: build/blocks/pdf-poster/index.js
 msgid "Social Media Platforms"
+msgstr ""
+
+#: build/blocks/pdf-poster/index.js
+msgid "Style"
+msgstr ""
+
+#: build/blocks/pdf-poster/index.js
+msgid "Title Font Size"
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
@@ -3726,7 +3728,7 @@ msgid "An on-screen mark can always be removed with browser dev tools. Marking p
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
-msgid "Unlock a logo watermark (your logo on its own, or beside your wording), the Brand Corner, Logo Wash and Logo + Caption themes, a Custom theme where you set the colour, coverage, position, strength, size and angle yourself, audience rules for who sees the mark, and per-visitor anti-leak stamping with tamper restore—available exclusively in Premium."
+msgid "PDF Poster Pro adds logo watermarks, more themes, a custom theme, audience rules and per-visitor anti-leak stamping."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
@@ -3818,6 +3820,11 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
+#: build/blocks/pdf-poster/index.js
+#: build/blocks/selector/index.js
+msgid "Preview is not available for dropbox"
+msgstr ""
+
 #: build/blocks/selector/index.js
 msgid "PDF Poster Selector"
 msgstr ""
@@ -3836,66 +3843,9 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: build/dashboard.js
-msgid "Black Friday · Cyber Monday"
-msgstr ""
-
-#: build/dashboard.js
-msgid "You are on the free version. Upgrade at our lowest price of the year and unlock logo watermarking, content protection, your full analytics history, two more viewers and all 212 templates."
-msgstr ""
-
-#: build/dashboard.js
-msgid "Logo Watermark & Anti-Leak"
-msgstr ""
-
-#: build/dashboard.js
-msgid "Stamp your logo on every page and trace who leaked a screenshot"
-msgstr ""
-
-#: build/dashboard.js
-msgid "PDF Content Protection"
-msgstr ""
-
-#: build/dashboard.js
-msgid "Block right-click, copying and text selection on your documents"
-msgstr ""
-
-#: build/dashboard.js
-msgid "Full PDF Analytics"
-msgstr ""
-
-#: build/dashboard.js
-msgid "All-time views and downloads, 7, 30 and 90 day charts, and CSV export"
-msgstr ""
-
-#: build/dashboard.js
-msgid "Adobe & Continuous Scroll Viewers"
-msgstr ""
-
-#: build/dashboard.js
-msgid "Two more viewers, including Adobe's own PDF Embed API"
-msgstr ""
-
-#: build/dashboard.js
-msgid "All 212 Templates"
-msgstr ""
-
-#: build/dashboard.js
-msgid "Import the 99 Pro designs, ready to drop into any page"
-msgstr ""
-
-#: build/dashboard.js
-msgid "Reader Mode, a thumbnail sidebar, and a set start page and zoom"
-msgstr ""
-
-#: build/dashboard.js
-msgid "View Demos"
-msgstr ""
-
-#. translators: %s: Last day of the sale.
-#: build/dashboard.js
-#, js-format
-msgid "Sale ends %s. Prices are in USD."
+#: build/blocks/pdf-poster/index.js
+#: build/blocks/selector/index.js
+msgid "This document can't be loaded right now. Please try again later."
 msgstr ""
 
 #: build/blocks/pdf-poster/index.js
@@ -3936,6 +3886,11 @@ msgstr ""
 #: build/blocks/selector/index.js
 msgctxt "block title"
 msgid "PDF Poster Selector"
+msgstr ""
+
+#: build/blocks/selector/index.js
+msgctxt "block description"
+msgid "Embed a saved PDF Poster by choosing it from a list."
 msgstr ""
 
 #: build/blocks/selector/index.js

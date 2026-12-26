@@ -3548,7 +3548,7 @@ body.wait::before {
 #mainContainer {
   position: absolute;
   inset: 0;
-  min-width: 350px;
+  min-width: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -5029,6 +5029,83 @@ dialog :link {
 
 @media all and (max-width: 560px) {
   #scaleSelectContainer {
+    display: none;
+  }
+}
+
+/* PDF Poster: narrow embeds. custom.js adds .pdfpTwoRow when the toolbar's buttons
+   don't fit on one line; the right-hand group then moves to a second row. */
+#outerContainer.pdfpTwoRow {
+  --toolbar-height: 64px;
+}
+
+.pdfpTwoRow #toolbarContainer {
+  height: 64px;
+}
+
+.pdfpTwoRow #toolbarViewer {
+  flex-wrap: wrap;
+  height: 64px;
+  align-content: stretch;
+}
+
+.pdfpTwoRow #toolbarViewer > div {
+  height: 32px;
+}
+
+.pdfpTwoRow #toolbarViewerRight {
+  flex: 1 0 100%;
+  justify-content: flex-end;
+}
+
+/* The sidebar's own toolbar stays one row high. */
+.pdfpTwoRow #toolbarSidebar {
+  height: 32px;
+}
+
+.pdfpTwoRow #sidebarContent {
+  inset-block: 32px 0;
+}
+
+/* Anchor the popups to the toolbar, not their button, so they stay on screen. */
+.pdfpTwoRow #toolbarViewerRight .toolbarButtonWithContainer {
+  position: static;
+}
+
+.pdfpTwoRow #toolbarViewerRight :is(.editorParamsToolbar, #secondaryToolbar) {
+  inset-inline: auto 4px;
+  inset-block-start: 66px;
+  max-width: calc(100% - 8px);
+  box-sizing: border-box;
+}
+
+.pdfpTwoRow #toolbarViewerRight :is(.editorParamsToolbar, #secondaryToolbar)::before,
+.pdfpTwoRow #toolbarViewerRight :is(.editorParamsToolbar, #secondaryToolbar)::after {
+  display: none;
+}
+
+@media all and (max-width: 349px) {
+  #toolbarViewerLeft .toolbarButtonWithContainer:has(#findbar) {
+    position: static;
+  }
+
+  #findbar {
+    inset-inline: 4px auto;
+    inset-block-start: calc(var(--toolbar-height) + 4px);
+    width: calc(100vw - 8px);
+    min-width: 0;
+    max-width: none;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+  }
+
+  #findbar > div {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  #findbar::before,
+  #findbar::after {
     display: none;
   }
 }

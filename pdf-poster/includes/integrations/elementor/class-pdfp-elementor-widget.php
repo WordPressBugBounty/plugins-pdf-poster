@@ -597,7 +597,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 ],
                 [
                     __( 'Your own buttons', 'pdf-poster' ),
-                    __( 'Rename the Download button, move the buttons below the viewer, and open fullscreen in a new tab.', 'pdf-poster' ),
+                    __( 'Rename the Download button on each document, move the buttons below the viewer, and open fullscreen in a new tab.', 'pdf-poster' ),
                 ],
                 [
                     __( 'Cover design', 'pdf-poster' ),
@@ -644,16 +644,9 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
             return $options;
         }
 
-        /** key => label for the watermark themes this build draws. */
+        /** key => label for the watermark themes. */
         private function watermark_theme_options() {
-            $free    = Utils::pdfp_watermark_free_themes();
-            $options = [];
-            foreach ( Utils::pdfp_watermark_themes() as $key => $theme ) {
-                if ( in_array( $key, $free, true ) ) {
-                    $options[ $key ] = $theme['label'];
-                }
-            }
-            return $options;
+            return wp_list_pluck( Utils::pdfp_watermark_themes(), 'label' );
         }
 
         private function register_size_controls() {
@@ -1066,6 +1059,14 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 return null;
             }
 
+            $access = \PDFPro\Helper\PDFP_Functions::pdfp_poster_access( $post );
+            if ( ! $access ) {
+                return null;
+            }
+            if ( 'owner' === $access ) {
+                echo \PDFPro\Helper\PDFP_Functions::pdfp_poster_hidden_notice( $post ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+            }
+
             $shortcodes = new PDFP_Shortcodes();
             return $shortcodes->resolve_block( $id, $post );
         }
@@ -1157,7 +1158,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'popup_image_pdf_icon'    => $flag( 'popup_image_pdf_icon' ),
                 'popup_trigger_alignment' => [ 'flex-start' => 'left', 'center' => 'center', 'flex-end' => 'right' ][ $pick( 'popup_align', [ 'flex-start', 'center', 'flex-end' ], 'center' ) ],
                 'watermark_enable' => $flag( 'watermark_enable' ),
-                'watermark_theme'  => $pick( 'watermark_theme', Utils::pdfp_watermark_free_themes(), 'confidential' ),
+                'watermark_theme'  => $pick( 'watermark_theme', array_keys( Utils::pdfp_watermark_themes() ), 'confidential' ),
                 'watermark_text'   => $text( 'watermark_text', 'CONFIDENTIAL' ),
                 'watermark_apply'  => array_values( array_intersect( isset( $s['watermark_apply'] ) ? (array) $s['watermark_apply'] : [ 'screen' ], [ 'screen', 'print', 'download' ] ) ),
                 'watermark_pages'  => $pick( 'watermark_pages', [ 'all', 'first', 'except-first' ], 'all' ),
@@ -1169,7 +1170,9 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'social_share_pinterest' => $flag( 'social_share_pinterest' ),
                 'social_share_mailto'    => $flag( 'social_share_mailto' ),
                 'custom_class' => implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', isset( $s['custom_class'] ) ? (string) $s['custom_class'] : '' ) ) ) ),
-                'custom_css'   => isset( $s['custom_css'] ) ? (string) $s['custom_css'] : '',
+                // Checked for unfiltered_html when the page is saved (PDFP_Elementor::filter_custom_css).
+                // Elementor runs KSES over a lower-role user's save, which turns ">" into "&gt;": decode it back.
+                'custom_css'   => isset( $s['custom_css'] ) && is_string( $s['custom_css'] ) ? html_entity_decode( $s['custom_css'], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '',
                 'progressive_loading' => $flag( 'progressive_loading' ),
                 'default_browser'     => $flag( 'default_browser' ),
             ];

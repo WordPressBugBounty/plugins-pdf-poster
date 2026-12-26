@@ -10,6 +10,10 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 	class PDFP_MetaBox {
+		/*
+		 * Legacy, unprefixed meta key kept on purpose: every saved PDF Poster document stores its
+		 * settings in the '_fpdf' post meta. Renaming it would wipe the settings of existing posters.
+		 */
 		private $metabox_prefix = '_fpdf';
 		private $option = null;
 
@@ -632,13 +636,17 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 						'desc' => __('Extra class name added to this viewer, so you can target it from your theme or from the CSS below.', 'pdf-poster'),
 						'default' => '',
 					),
-					array(
+					\PDFPro\Base\PDFP_CustomCss::can_edit_css() ? array(
 						'id' => 'custom_css',
 						'title' => __('Custom CSS', 'pdf-poster'),
-						'type' => 'code_editor',
+						'type' => 'pdfp_code_editor',
 						'settings' => array('mode' => 'css'),
 						'desc' => __('CSS for this poster only. Loaded wherever this poster is embedded, on top of the site-wide Custom CSS in Settings.', 'pdf-poster'),
 						'default' => '',
+					) : array(
+						'type' => 'content',
+						'title' => __('Custom CSS', 'pdf-poster'),
+						'content' => esc_html__('Only Administrators and Editors can add or change custom CSS. Any CSS already set here keeps working.', 'pdf-poster'),
 					),
 				),
 			));

@@ -361,7 +361,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
 
             if ($copy) {
                 $temp = wp_tempnam($name);
-                if (!$temp || !@copy($tmp, $temp)) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+                if (!$temp || !\PDFPro\Helper\PDFP_Functions::filesystem()->copy($tmp, $temp, true)) {
                     return new \WP_Error('pdfp_copy_failed', __('Could not copy the preview.', 'pdf-poster'));
                 }
                 $tmp = $temp;
@@ -376,7 +376,7 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             $image_id = media_handle_sideload(array('name' => $name, 'tmp_name' => $tmp), $pdf_id, $title);
             if (is_wp_error($image_id)) {
                 if ($copy) {
-                    @unlink($tmp); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+                    wp_delete_file($tmp);
                 }
                 return $image_id;
             }

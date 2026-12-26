@@ -25,8 +25,9 @@ if ( ! class_exists( 'PDFPro\Rest\PDFP_GetMeta' ) ) {
             [
                 'methods'             => 'GET',
                 'callback'            => [$this, 'single_doc_callback'],
+                // Only the block editor's selector block reads this, so only people who can write posts may.
                 'permission_callback' => function() {
-                    return is_user_logged_in();
+                    return current_user_can('edit_posts');
                 },
             ]
         );
@@ -41,13 +42,18 @@ if ( ! class_exists( 'PDFPro\Rest\PDFP_GetMeta' ) ) {
             return new \WP_REST_Response([]);
         }
 
-        $post_type = get_post_type($id);
+        $id = absint($id);
         $post = get_post($id);
 
-        if ($post_type !== 'pdfposter' || $post->post_status !== 'publish') {
+        if (!$post || 'pdfposter' !== $post->post_type || 'publish' !== $post->post_status) {
             return new \WP_REST_Response([]);
         }
 
+        if (post_password_required($post) && !current_user_can('edit_post', $id)) {
+            return new \WP_REST_Response([]);
+        }
+
+        // Legacy, unprefixed meta key kept for existing posters (see PDFP_PDFPoster).
         $isGutenberg = get_post_meta($id, 'isGutenberg', true);
 
         if ($isGutenberg) {

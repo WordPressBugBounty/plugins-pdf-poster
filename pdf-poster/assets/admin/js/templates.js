@@ -10,6 +10,8 @@
     });
   }
   function fmt(str, n) { return String(str || "").replace("%d", n); }
+  /** Counted text in the right plural form, sent from PHP (t.stylesN / t.resultsN); the old string as a fallback. */
+  function plural(key, n) { var m = t[key + "N"]; return (m && m[n]) || fmt(t[key], n); }
 
   var wrap, dialog, body, view, status, q, cats, freeOnly, lastFocus, pv, pvFocus;
   var HOME = "@home";
@@ -127,7 +129,7 @@
   }
 
   function actionFor(tpl, label) {
-    return tpl.plan === "pro" && !cfg.isPremium
+    return tpl.plan === "pro"
       ? '<a class="pdfp-tpl__btn pdfp-tpl__btn--pro" href="' + esc(cfg.pricingUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t.unlock) + "</a>"
       : '<button type="button" class="pdfp-tpl__btn pdfp-tpl__btn--primary" data-act="import" data-id="' + esc(tpl.id) + '">' + esc(label || t.import) + "</button>";
   }
@@ -143,32 +145,6 @@
   })();
   function saveExtra() {
     try { window.localStorage.setItem(EXTRA_KEY, JSON.stringify(extra)); } catch (e) { }
-  }
-
-  var warmed = {}, warmTimer = null, warming = false, warmNext = "";
-  function warm(id) {
-    if (!id || warmed[id]) return;
-    if (warming) { warmNext = id; return; }
-    warming = true;
-    warmed[id] = true;
-    post("pdfp_templates_warm", { id: id }).catch(function () { warmed[id] = false; }).then(function () {
-      warming = false;
-      var next = warmNext;
-      warmNext = "";
-      if (next) warm(next);
-    });
-  }
-  function warmLater(id) {
-    clearTimeout(warmTimer);
-    warmTimer = setTimeout(function () { warm(id); }, 200);
-  }
-  /** A card stands for its type: warm the style its preview opens on. */
-  function firstStyleOf(typeKey) {
-    var ty = typeOf(typeKey);
-    if (!ty) return "";
-    var items = ty.items.filter(matchesFilters);
-    if (!items.length) items = ty.items;
-    return (items.filter(function (x) { return x.plan === "free" || cfg.isPremium; })[0] || items[0]).id;
   }
 
   /** Load the selected style at the frame's height, less the room its buttons took last time. */
@@ -218,10 +194,10 @@
     view.innerHTML = types.length
       ? '<div class="pdfp-tpl__grid">' + types.map(function (x) {
           return '<button type="button" class="pdfp-tpl__card" data-act="type" data-type="' + esc(x.ty.type) + '">' +
-            '<span class="pdfp-tpl__shot">' + (x.ty.thumb ? '<img src="' + esc(x.ty.thumb) + '" alt="" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
+            '<span class="pdfp-tpl__shot">' + (x.ty.thumb ? '<img src="' + esc(x.ty.thumb) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
               '<span class="pdfp-tpl__hover" aria-hidden="true">' + esc(t.preview) + "</span></span>" +
             '<span class="pdfp-tpl__cardname">' + esc(x.ty.name) + "</span>" +
-            '<span class="pdfp-tpl__cardmeta">' + esc(x.ty.category) + " · " + esc(fmt(t.styles, x.n)) + "</span>" +
+            '<span class="pdfp-tpl__cardmeta">' + esc(x.ty.category) + " · " + esc(plural("styles", x.n)) + "</span>" +
           "</button>";
         }).join("") + "</div>"
       : '<div class="pdfp-tpl__empty"><p>' + esc(t.noResults) + "</p></div>";
@@ -242,7 +218,7 @@
 
   function tplCard(tpl) {
     return '<button type="button" class="pdfp-tpl__card pdfp-tpl__card--tpl" data-act="open" data-id="' + esc(tpl.id) + '">' +
-      '<span class="pdfp-tpl__shot">' + (tpl.thumb ? '<img src="' + esc(tpl.thumb) + '" alt="" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
+      '<span class="pdfp-tpl__shot">' + (tpl.thumb ? '<img src="' + esc(tpl.thumb) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
         '<span class="pdfp-tpl__hitbadge">' + planBadge(tpl) + "</span>" +
         '<span class="pdfp-tpl__stylechip">' + styleIcon(tpl) + esc(tpl.styleName) + "</span>" +
         '<span class="pdfp-tpl__hover" aria-hidden="true">' + esc(t.preview) + "</span></span>" +
@@ -267,12 +243,12 @@
 
   function renderSearch(words) {
     var hits = state.templates.filter(function (tpl) { return matchesFilters(tpl) && matchesQuery(tpl, words); });
-    say(hits.length ? fmt(t.results, hits.length) : "");
+    say(hits.length ? plural("results", hits.length) : "");
     view.innerHTML = hits.length
       ? '<div class="pdfp-tpl__grid pdfp-tpl__hits">' + hits.map(function (tpl) {
           return '<div class="pdfp-tpl__hit">' +
             '<button type="button" class="pdfp-tpl__hitopen" data-act="open" data-id="' + esc(tpl.id) + '" aria-label="' + esc(t.preview + ": " + tpl.title) + '">' +
-              '<span class="pdfp-tpl__shot">' + (tpl.thumb ? '<img src="' + esc(tpl.thumb) + '" alt="" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
+              '<span class="pdfp-tpl__shot">' + (tpl.thumb ? '<img src="' + esc(tpl.thumb) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
                 '<span class="pdfp-tpl__hitbadge">' + planBadge(tpl) + "</span>" +
                 '<span class="pdfp-tpl__hover" aria-hidden="true">' + esc(t.preview) + "</span></span>" +
               '<span class="pdfp-tpl__hithead">' + styleIcon(tpl) +
@@ -352,7 +328,7 @@
       "</div>" +
       '<div class="pdfp-tpv__main">' +
         '<aside class="pdfp-tpv__side">' +
-          '<p class="pdfp-tpv__label">' + esc(fmt(t.styles, items.length)) + "</p>" +
+          '<p class="pdfp-tpv__label">' + esc(plural("styles", items.length)) + "</p>" +
           '<div class="pdfp-tpl__styles" role="listbox" aria-label="' + esc(t.stylesLabel) + '">' +
             items.map(function (tpl) {
               return '<button type="button" class="pdfp-tpl__style" role="option" aria-selected="false" data-act="style" data-id="' + esc(tpl.id) + '">' +
@@ -403,12 +379,12 @@
     pv.querySelector(".pdfp-tpv__style").innerHTML = esc(tpl.styleName) + " " + planBadge(tpl);
     var descEl = pv.querySelector(".pdfp-tpl__stagedesc");
     descEl.textContent = tpl.desc;
-    if (tpl.plan === "pro" && !cfg.isPremium) {
+    if (tpl.plan === "pro") {
       var proNote = document.createElement("span");
       proNote.className = "pdfp-tpl__adobenote pdfp-tpl__pronote";
       proNote.innerHTML = esc(t.proNote) +
         ' <span class="pdfp-tpl__notelinks"><a href="' + esc(tpl.demo || cfg.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t.proDemo) + "</a>" +
-        ' <a href="' + esc(cfg.pricingUrl) + '" target="_blank" rel="noopener">' + esc(t.proPricing) + "</a></span>";
+        ' <a href="' + esc(cfg.pricingUrl) + '" target="_blank" rel="noopener">' + esc(t.unlock) + "</a></span>";
       descEl.appendChild(proNote);
     } else if (tpl.adobe && !cfg.adobeReady) {
       var note = document.createElement("span");
@@ -434,7 +410,7 @@
     pv.hidden = false;
     requestAnimationFrame(function () { pv.classList.add("is-open"); });
     var pick = id && items.some(function (x) { return x.id === id; }) ? id
-      : (items.filter(function (x) { return x.plan === "free" || cfg.isPremium; })[0] || items[0]).id;
+      : (items.filter(function (x) { return x.plan === "free"; })[0] || items[0]).id;
     selectStyle(pick, true);
   }
 
@@ -549,11 +525,6 @@
       var trigger = e.target.closest("[data-pdfp-templates]");
       if (!trigger) return;
       e.preventDefault();
-      var welcome = document.getElementById("pdfp-welcome");
-      if (welcome && !welcome.hidden) {
-        var x = welcome.querySelector(".pdfp-welcome__close");
-        if (x) x.click();
-      }
       open(trigger);
     });
 
@@ -601,15 +572,6 @@
 
     var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 1200); };
     idle(function () { if (!state.loaded) load(true); }, { timeout: 3000 });
-
-    /** Pointer resting on (or focus on) a card, a result or a style: start its PDF copy. */
-    var warmFrom = function (e) {
-      var el = e.target && e.target.closest ? e.target.closest('[data-act="type"], [data-act="open"], [data-act="style"]') : null;
-      if (!el) return;
-      warmLater(el.getAttribute("data-act") === "type" ? firstStyleOf(el.getAttribute("data-type")) : el.getAttribute("data-id"));
-    };
-    wrap.addEventListener("mouseover", warmFrom);
-    wrap.addEventListener("focusin", warmFrom);
 
     var resizeTimer, lastH = 0;
     window.addEventListener("resize", function () {

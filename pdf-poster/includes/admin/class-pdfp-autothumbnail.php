@@ -264,7 +264,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AutoThumbnail')) {
             if (!current_user_can('upload_files')) {
                 return;
             }
-            wp_enqueue_style('pdfp-auto-thumbnail', PDFPRO_PLUGIN_DIR . 'assets/admin/css/auto-thumbnail.css', array(), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . 'assets/admin/css/auto-thumbnail.css'));
+            wp_enqueue_style('pdfp-auto-thumbnail', PDFPRO_PLUGIN_DIR . 'assets/admin/css/auto-thumbnail.css', array(), PDFPRO_VER);
             wp_enqueue_script('pdfp-auto-thumbnail', PDFPRO_PLUGIN_DIR . 'assets/admin/js/auto-thumbnail.js', array(), PDFPRO_VER, true);
             wp_localize_script('pdfp-auto-thumbnail', 'pdfpCoverConfig', $this->config($extra));
         }

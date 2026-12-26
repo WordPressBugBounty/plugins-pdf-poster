@@ -9,8 +9,7 @@ if (!defined('ABSPATH'))
 
 if (!class_exists('PDFPro\Rest\PDFP_Track')) {
     /** The one public write surface in the plugin. */
-    class PDFP_Track
-    {
+    class PDFP_Track {
         const EVENTS = array(
             'view'       => 'views',
             'download'   => 'downloads',
@@ -28,19 +27,63 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
         );
 
         const MAX_EVENTS_PER_REQUEST = 20;
-        const MAX_REQUESTS_PER_MINUTE = 60;
+        const MAX_REQUESTS_PER_MINUTE = 60;      // per IP
+        const MAX_SITE_REQUESTS_PER_MINUTE = 1200; // every visitor together
+        const MAX_SEEN_PER_IP = 200;             // dedupe entries kept per IP
 
-        public function register()
-        {
+        const PRUNE_HOOK = 'pdfp_stats_prune';
+
+        public function register() {
             add_action('rest_api_init', array($this, 'register_routes'));
+            add_action('init', array($this, 'schedule_prune'));
+            add_action('admin_init', array(Utils::class, 'pdfp_migrate_keep_history'));
+            add_action(self::PRUNE_HOOK, array($this, 'prune_history'));
         }
 
-        public function register_routes()
-        {
+        /**
+         * The free plugin clears earlier days once a day, unless the site keeps them for Pro.
+         * Deactivating this plugin (e.g. when PDF Poster Pro replaces it) clears the event.
+         */
+        public function schedule_prune() {
+            if (!wp_next_scheduled(self::PRUNE_HOOK)) {
+                wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', self::PRUNE_HOOK);
+            }
+        }
+
+        /**
+         * Delete rows from before today, when Settings > Analytics > Keep Earlier Days is off.
+         * A site that had history before this setting existed starts with it On
+         * (see pdfp_migrate_keep_history()).
+         */
+        public function prune_history() {
+            global $wpdb;
+
+            Utils::pdfp_migrate_keep_history();
+            if (Utils::pdfp_keep_history()) {
+                return;
+            }
+
+            $table = Utils::pdfp_stats_table();
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) !== $table) {
+                return;
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->query(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $wpdb->prepare("DELETE FROM {$table} WHERE day < %s", current_time('Y-m-d'))
+            );
+        }
+
+        public function register_routes() {
             register_rest_route('pdfp/v1', '/track', array(
                 'methods' => 'POST',
                 'callback' => array($this, 'track'),
-                'permission_callback' => '__return_true',
+                // Anonymous visitors must be able to count a view, so there is no login or nonce here (a nonce
+                // would also break on cached pages). can_track() is the gate instead: counting must be on, the
+                // caller must be under the per-IP and site-wide limits, and track() then accepts only documents
+                // this site really shows.
+                'permission_callback' => array($this, 'can_track'),
                 'args' => array(
                     'events' => array(
                         'required' => true,
@@ -50,9 +93,21 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
             ));
         }
 
+        /** Who may post events: anyone, while counting is on and they stay under the flood limits. */
+        public function can_track() {
+            if (!Utils::pdfp_tracking_enabled()) {
+                return new \WP_Error('pdfp_tracking_off', __('Counting is switched off.', 'pdf-poster'), array('status' => 403));
+            }
+
+            if ($this->is_rate_limited(Utils::pdfp_ip_hash())) {
+                return new \WP_Error('pdfp_rate_limited', __('Too many requests.', 'pdf-poster'), array('status' => 429));
+            }
+
+            return true;
+        }
+
         /** Accept a batch of events. */
-        public function track(\WP_REST_Request $request)
-        {
+        public function track(\WP_REST_Request $request) {
             $noop = new \WP_REST_Response(null, 204);
 
             if (!Utils::pdfp_should_count()) {
@@ -65,10 +120,9 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
             }
 
             $visitor = Utils::pdfp_visitor_hash();
-
-            if ($this->is_rate_limited($visitor)) {
-                return $noop;
-            }
+            $ip = Utils::pdfp_ip_hash();
+            $seen = $this->seen_load($ip);
+            $valid = array();
 
             $events = array_slice($events, 0, self::MAX_EVENTS_PER_REQUEST);
 
@@ -81,14 +135,26 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
 
                 $type = isset($event['type']) ? sanitize_key($event['type']) : '';
                 $doc = isset($event['doc']) ? sanitize_text_field($event['doc']) : '';
+                $sig = isset($event['sig']) ? sanitize_key($event['sig']) : '';
                 $origin = isset($event['origin']) ? absint($event['origin']) : 0;
 
                 if (!isset(self::EVENTS[$type]) || !Utils::pdfp_is_doc_key($doc)) {
                     continue;
                 }
 
-                if ($this->is_duplicate($visitor, $doc, $type)) {
+                if (!isset($valid[$doc])) {
+                    $valid[$doc] = $this->is_trackable_doc($doc, $sig);
+                }
+                if (!$valid[$doc]) {
                     continue;
+                }
+
+                if ($this->is_duplicate($seen, $visitor, $doc, $type)) {
+                    continue;
+                }
+
+                if ($origin > 0 && !is_post_publicly_viewable($origin)) {
+                    $origin = 0;
                 }
 
                 $column = self::EVENTS[$type];
@@ -102,6 +168,8 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
                 }
             }
 
+            $this->seen_save($ip, $seen);
+
             foreach ($pending as $doc => $columns) {
                 $this->record($doc, $columns);
             }
@@ -109,31 +177,97 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
             return $noop;
         }
 
-        /** Cheap flood guard. */
-        protected function is_rate_limited($visitor)
-        {
-            $key = 'pdfp_rl_' . $visitor;
-            $hits = (int) get_transient($key);
+        /**
+         * Is this a document this site really shows?
+         * p: keys must be a published PDF Poster. u: keys must carry the signature the page was rendered with,
+         * or already be in the stats table (pages cached before signatures existed keep counting).
+         */
+        protected function is_trackable_doc($doc, $sig) {
+            $post_id = Utils::pdfp_doc_post_id($doc);
+            if ($post_id > 0) {
+                $post = get_post($post_id);
+                return $post && 'pdfposter' === $post->post_type && 'publish' === $post->post_status;
+            }
 
-            if ($hits >= self::MAX_REQUESTS_PER_MINUTE) {
+            if ('' !== $sig && hash_equals(Utils::pdfp_doc_sig($doc), $sig)) {
                 return true;
             }
 
-            set_transient($key, $hits + 1, MINUTE_IN_SECONDS);
-            return false;
+            global $wpdb;
+            $table = Utils::pdfp_stats_table();
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            return (bool) $wpdb->get_var($wpdb->prepare("SELECT 1 FROM {$table} WHERE doc_id = %s LIMIT 1", $doc));
+        }
+
+        /** Flood guard: per IP, plus one ceiling for the whole site. */
+        protected function is_rate_limited($ip)
+        {
+            if (!$this->hit('pdfp_rl_' . $ip, self::MAX_REQUESTS_PER_MINUTE)) {
+                return true;
+            }
+            return !$this->hit('pdfp_rl_site', self::MAX_SITE_REQUESTS_PER_MINUTE);
+        }
+
+        /** Count one hit in a fixed one-minute window; false once the window is full. */
+        protected function hit($key, $limit)
+        {
+            $now = time();
+            $slot = get_transient($key);
+
+            if (!is_array($slot) || !isset($slot[0], $slot[1]) || $now - (int) $slot[1] >= MINUTE_IN_SECONDS) {
+                $slot = array(0, $now);
+            }
+
+            if ((int) $slot[0] >= $limit) {
+                return false;
+            }
+
+            $slot[0] = (int) $slot[0] + 1;
+            set_transient($key, $slot, max(1, MINUTE_IN_SECONDS - ($now - (int) $slot[1])));
+            return true;
+        }
+
+        /** This IP's recent events, one transient per IP however many documents it touches. */
+        protected function seen_load($ip)
+        {
+            $seen = get_transient('pdfp_s_' . $ip);
+            $seen = is_array($seen) ? $seen : array();
+
+            $now = time();
+            foreach ($seen as $k => $until) {
+                if ((int) $until <= $now) {
+                    unset($seen[$k]);
+                }
+            }
+            return $seen;
+        }
+
+        protected function seen_save($ip, $seen)
+        {
+            if (empty($seen)) {
+                delete_transient('pdfp_s_' . $ip);
+                return;
+            }
+
+            if (count($seen) > self::MAX_SEEN_PER_IP) {
+                arsort($seen);
+                $seen = array_slice($seen, 0, self::MAX_SEEN_PER_IP, true);
+            }
+
+            set_transient('pdfp_s_' . $ip, $seen, max(self::DEDUPE) + MINUTE_IN_SECONDS);
         }
 
         /** Has this visitor already been counted for this document and event? */
-        protected function is_duplicate($visitor, $doc, $type)
+        protected function is_duplicate(&$seen, $visitor, $doc, $type)
         {
             $window = isset(self::DEDUPE[$type]) ? self::DEDUPE[$type] : 2;
-            $key = 'pdfp_s_' . substr(md5($visitor . '|' . $doc . '|' . $type), 0, 24);
+            $key = substr(md5($visitor . '|' . $doc . '|' . $type), 0, 16);
 
-            if (get_transient($key)) {
+            if (isset($seen[$key]) && (int) $seen[$key] > time()) {
                 return true;
             }
 
-            set_transient($key, 1, $window);
+            $seen[$key] = time() + $window;
             return false;
         }
 

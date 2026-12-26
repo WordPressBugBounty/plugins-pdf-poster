@@ -7,6 +7,12 @@
     const pricingUrl  = pdfpChatbot.pricingUrl || 'https://bplugins.com/products/pdf-poster/pricing';
     const pluginName  = pdfpChatbot.pluginName;
     const STORAGE_KEY = 'pdfp_chatbot_open';
+    const i18n        = pdfpChatbot.i18n || {};
+
+    /** Translated text from PHP, with the English as a fallback. */
+    function t(key, fallback) {
+        return typeof i18n[key] === 'string' ? i18n[key] : fallback;
+    }
 
     const fuse = new Fuse(kb, {
         keys: [
@@ -94,17 +100,17 @@
         if (showFeedback) {
             const fb = document.createElement('div');
             fb.className = 'pdfp-feedback';
-            fb.innerHTML = '<span>Was this helpful?</span>'
-                + '<button class="pdfp-fb-btn pdfp-fb-yes" title="Yes">👍</button>'
-                + '<button class="pdfp-fb-btn pdfp-fb-no" title="No">👎</button>';
+            fb.innerHTML = '<span>' + escapeHtml(t('helpful', 'Was this helpful?')) + '</span>'
+                + '<button type="button" class="pdfp-fb-btn pdfp-fb-yes" title="' + escapeHtml(t('yes', 'Yes')) + '">👍</button>'
+                + '<button type="button" class="pdfp-fb-btn pdfp-fb-no" title="' + escapeHtml(t('no', 'No')) + '">👎</button>';
 
             fb.querySelector('.pdfp-fb-yes').addEventListener('click', function () {
                 saveFeedback(html, 'yes');
-                fb.innerHTML = '<span class="pdfp-fb-thanks">Thanks! 😊</span>';
+                fb.innerHTML = '<span class="pdfp-fb-thanks">' + escapeHtml(t('thanks', 'Thanks! 😊')) + '</span>';
             });
             fb.querySelector('.pdfp-fb-no').addEventListener('click', function () {
                 saveFeedback(html, 'no');
-                fb.innerHTML = '<span class="pdfp-fb-thanks">Thanks. We\'ll improve this answer.</span>';
+                fb.innerHTML = '<span class="pdfp-fb-thanks">' + escapeHtml(t('thanksNo', 'Thanks. We\'ll improve this answer.')) + '</span>';
             });
 
             div.appendChild(fb);
@@ -131,9 +137,9 @@
 
         if (!item) {
             return {
-                html: 'Sorry, I couldn\'t find a clear answer for that. '
+                html: i18n.notFound || ('Sorry, I couldn\'t find a clear answer for that. '
                     + 'Please check the <a href="' + docsUrl + '" target="_blank">full documentation</a> '
-                    + 'or visit the <a href="https://wordpress.org/support/plugin/pdf-poster/" target="_blank">support forum</a>.',
+                    + 'or visit the <a href="https://wordpress.org/support/plugin/pdf-poster/" target="_blank">support forum</a>.'),
                 pro: false
             };
         }
@@ -141,8 +147,8 @@
         let html = item.a;
 
         if (item.pro) {
-            html += '<div class="pdfp-pro-cta">💎 This is a <strong>Pro</strong> feature. '
-                + '<a href="' + pricingUrl + '" target="_blank" rel="noopener">Upgrade to PDF Poster Pro →</a>'
+            html += '<div class="pdfp-pro-cta">' + t('proNote', '💎 This is a <strong>Pro</strong> feature.') + ' '
+                + '<a href="' + pricingUrl + '" target="_blank" rel="noopener">' + escapeHtml(t('proLink', 'Upgrade to PDF Poster Pro →')) + '</a>'
                 + '</div>';
         }
 
@@ -189,7 +195,7 @@
 
         if (messages.childElementCount === 0) {
             addMessage(
-                'Hi! 👋 I\'m your <strong>' + pluginName + '</strong> assistant.<br>Ask me anything about the plugin.',
+                t('greeting', 'Hi! 👋 I\'m your <strong>' + pluginName + '</strong> assistant.<br>Ask me anything about the plugin.'),
                 'bot'
             );
             renderSuggestions();

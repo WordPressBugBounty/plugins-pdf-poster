@@ -21,7 +21,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 			}
 
 			add_action('admin_menu', array($this, 'menu_icon'), 999);
-			add_action('admin_head', array($this, 'menu_icon_style'));
+			add_action('admin_enqueue_scripts', array($this, 'menu_icon_style'));
 
 			add_filter('admin_body_class', array($this, 'body_class'));
 			add_action('admin_enqueue_scripts', array($this, 'enqueue'), 100);
@@ -62,10 +62,13 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 			if (!self::menu_icon_enabled()) {
 				return;
 			}
-			echo '<style id="pdfp-menu-icon">'
-				. '#adminmenu #menu-posts-' . esc_attr(self::POST_TYPE) . ' .wp-menu-image img{'
+			wp_register_style('pdfp-menu-icon', false, array(), PDFPRO_VER);
+			wp_enqueue_style('pdfp-menu-icon');
+			wp_add_inline_style(
+				'pdfp-menu-icon',
+				'#adminmenu #menu-posts-' . sanitize_html_class(self::POST_TYPE) . ' .wp-menu-image img{'
 				. 'width:20px;height:20px;padding:7px 0 0;opacity:1;box-sizing:content-box}'
-				. '</style>';
+			);
 		}
 
 		/** The plugin icon, decorative (the name always sits beside it). */
@@ -160,12 +163,12 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 				'pdfp-admin-skin',
 				PDFPRO_PLUGIN_DIR . $css,
 				array(),
-				PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $css)
+				PDFPRO_VER
 			);
 
 			if ('edit' === $this->screen()) {
 				$js = 'assets/admin/js/source-field.js';
-				wp_enqueue_script('pdfp-source-field', PDFPRO_PLUGIN_DIR . $js, array('jquery'), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $js), true);
+				wp_enqueue_script('pdfp-source-field', PDFPRO_PLUGIN_DIR . $js, array('jquery'), PDFPRO_VER, true);
 				wp_localize_script('pdfp-source-field', 'pdfpSource', array(
 					'cloudUrl' => admin_url('edit.php?post_type=' . self::POST_TYPE . '&page=fpdf-settings#tab=cloud-api'),
 					'i18n' => array(
@@ -277,12 +280,8 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 		private function render_empty_library()
 		{
 			$new_url = admin_url('post-new.php?post_type=' . self::POST_TYPE);
-			$transfer = class_exists('PDFPro\Admin\PDFP_SettingsTransfer');
-			$import_attrs = $transfer ? PDFP_SettingsTransfer::new_import_attrs() : '';
-			$can_import = '' !== $import_attrs;
-			$demos_url = $transfer ? PDFP_SettingsTransfer::demos_url() : '';
-			$count = $transfer ? number_format_i18n(PDFP_SettingsTransfer::demos_count()) : '';
 			$templates = class_exists('PDFPro\Admin\PDFP_Templates') && PDFP_Templates::enabled();
+			$count = $templates ? number_format_i18n(PDFP_Templates::count()) : '';
 			$counts = wp_count_posts(self::POST_TYPE);
 			$trashed = isset($counts->trash) ? (int) $counts->trash : 0;
 			$trash_url = admin_url('edit.php?post_status=trash&post_type=' . self::POST_TYPE);
@@ -293,23 +292,14 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 				__('Slider', 'pdf-poster'),
 				__('Popup', 'pdf-poster'),
 			);
-			$upload_icon = '<path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/><path d="M5 21h14"/>';
 			?>
-			<div class="pdfp-empty<?php echo $can_import ? ' pdfp-transfer' : ''; ?>" <?php echo $import_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in new_import_attrs() ?>>
-				<?php if ($can_import) { ?>
-					<input type="file" accept=".json,application/json" class="pdfp-transfer__file" hidden>
-					<input type="checkbox" class="pdfp-transfer__usepdf" checked hidden>
-				<?php } ?>
-
+			<div class="pdfp-empty">
 				<div class="pdfp-empty__hero">
 					<?php self::brand_mark('pdfp-empty__logo'); ?>
 					<h2 class="pdfp-empty__title"><?php esc_html_e('Add your first PDF', 'pdf-poster'); ?></h2>
 					<p class="pdfp-empty__note">
 						<?php
-						if ($can_import) {
-							/* translators: %s: number of demos, e.g. 212 */
-							printf(esc_html__('Add a new PDF and set it up your way, or import a ready-made look from any of our %s demos: download a demo’s design file and import it here.', 'pdf-poster'), esc_html($count));
-						} elseif ($templates) {
+						if ($templates) {
 							/* translators: %s: number of templates, e.g. 212 */
 							printf(esc_html__('Add a new PDF and set it up your way, or start from one of our %s ready-made templates.', 'pdf-poster'), esc_html($count));
 						} else {
@@ -323,26 +313,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 							<?php self::icon('<path d="M12 5v14"/><path d="M5 12h14"/>', 18, '2.4'); ?>
 							<?php esc_html_e('Add New PDF', 'pdf-poster'); ?>
 						</a>
-						<?php if ($can_import) { ?>
-							<button type="button" class="pdfp-empty__ghost pdfp-transfer__import">
-								<?php self::icon($upload_icon, 17, '2.2'); ?>
-								<?php esc_html_e('Import Design File', 'pdf-poster'); ?>
-							</button>
-							<?php
-							if (!$templates) {
-								?>
-								<a class="pdfp-empty__ghost" href="<?php echo esc_url($demos_url); ?>" target="_blank" rel="noopener noreferrer">
-									<?php
-									/* translators: %s: number of demos */
-									printf(esc_html__('Browse %s demos', 'pdf-poster'), esc_html($count));
-									?>
-									<?php self::icon('<path d="M7 17L17 7"/><path d="M8 7h9v9"/>', 15, '2.2'); ?>
-									<span class="screen-reader-text"><?php esc_html_e('(opens in a new tab)', 'pdf-poster'); ?></span>
-								</a>
-								<?php
-							}
-							?>
-						<?php } ?>
 						<?php
 						if ($templates) {
 							/* translators: %s: number of templates */
@@ -350,9 +320,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 						}
 						?>
 					</div>
-					<?php if ($can_import) { ?>
-						<p class="pdfp-transfer__status pdfp-empty__status" role="status" aria-live="polite"></p>
-					<?php } ?>
 
 					<div class="pdfp-empty__ways">
 						<span class="pdfp-empty__ways-label"><?php esc_html_e('Ways to show it:', 'pdf-poster'); ?></span>
@@ -361,58 +328,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 						<?php } ?>
 					</div>
 				</div>
-
-				<?php if ($can_import) { ?>
-					<div class="pdfp-empty__guide">
-						<div class="pdfp-empty__guide-head">
-							<h3 class="pdfp-empty__guide-title"><?php esc_html_e('Copy the look of a demo in 3 steps', 'pdf-poster'); ?></h3>
-							<p class="pdfp-empty__guide-note">
-								<?php esc_html_e('No settings to learn: find a look you like, download it, and bring it here.', 'pdf-poster'); ?>
-							</p>
-						</div>
-						<ol class="pdfp-empty__steps">
-							<li class="pdfp-empty__step">
-								<span class="pdfp-empty__step-n" aria-hidden="true">1</span>
-								<strong class="pdfp-empty__step-title"><?php esc_html_e('Find a demo you like', 'pdf-poster'); ?></strong>
-								<span class="pdfp-empty__step-note">
-									<?php
-									/* translators: %s: number of demos */
-									printf(esc_html__('Browse %s live demos: menus, catalogues, reports, flipbooks and more.', 'pdf-poster'), esc_html($count));
-									?>
-								</span>
-								<a class="pdfp-empty__step-action" href="<?php echo esc_url($demos_url); ?>" target="_blank"
-									rel="noopener noreferrer">
-									<?php
-									/* translators: %s: number of demos */
-									printf(esc_html__('Browse %s demos', 'pdf-poster'), esc_html($count));
-									?>
-									<?php self::icon('<path d="M7 17L17 7"/><path d="M8 7h9v9"/>', 15, '2.2'); ?>
-									<span class="screen-reader-text"><?php esc_html_e('(opens in a new tab)', 'pdf-poster'); ?></span>
-								</a>
-							</li>
-							<li class="pdfp-empty__step">
-								<span class="pdfp-empty__step-n" aria-hidden="true">2</span>
-								<strong class="pdfp-empty__step-title"><?php esc_html_e('Click “Export This Design”', 'pdf-poster'); ?></strong>
-								<span
-									class="pdfp-empty__step-note"><?php esc_html_e('You’ll find this button on every demo. It saves one small file to your computer, usually in your Downloads folder.', 'pdf-poster'); ?></span>
-								<span class="pdfp-empty__mock" aria-hidden="true">
-									<?php self::icon('<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/>', 15, '2.2'); ?>
-									<?php esc_html_e('Export This Design', 'pdf-poster'); ?>
-								</span>
-							</li>
-							<li class="pdfp-empty__step pdfp-empty__step--last">
-								<span class="pdfp-empty__step-n" aria-hidden="true">3</span>
-								<strong class="pdfp-empty__step-title"><?php esc_html_e('Import it here', 'pdf-poster'); ?></strong>
-								<span
-									class="pdfp-empty__step-note"><?php esc_html_e('Click below and choose that file. A new PDF opens with the same look and the demo’s sample PDF. Swap in your own PDF and change anything you like.', 'pdf-poster'); ?></span>
-								<button type="button" class="pdfp-empty__step-action pdfp-empty__step-action--btn pdfp-transfer__import">
-									<?php self::icon($upload_icon, 15, '2.2'); ?>
-									<?php esc_html_e('Import Design File', 'pdf-poster'); ?>
-								</button>
-							</li>
-						</ol>
-					</div>
-				<?php } ?>
 
 				<?php if ($trashed) { ?>
 					<p class="pdfp-empty__foot">
@@ -435,8 +350,6 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 			}
 
 			remove_meta_box('submitdiv', self::POST_TYPE, 'side');
-
-			remove_meta_box('pdfp-settings-transfer', self::POST_TYPE, 'side');
 		}
 
 		/** The bar above the form. */

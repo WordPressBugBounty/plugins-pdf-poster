@@ -37,6 +37,8 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminLoader')) {
 
 				wp_enqueue_script('pdfp-dashboard-script', PDFPRO_PLUGIN_DIR . 'build/dashboard.js', array_merge($asset_file['dependencies'], ['react-dom']), $asset_file['version'], true);
 				
+				wp_set_script_translations('pdfp-dashboard-script', 'pdf-poster', PDFPRO_PATH . 'languages');
+
 				wp_localize_script('pdfp-dashboard-script', 'pdfpDashboard', [
 					'dir' => PDFPRO_PLUGIN_DIR,
 				]);
@@ -57,7 +59,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminLoader')) {
 			add_submenu_page(
 				'edit.php?post_type=pdfposter',
 				__('Demo and Help', 'pdf-poster'),
-				'<span style="color: #f18500;">' . __('Demo and Help', 'pdf-poster') . '</span>',
+				__('Demo and Help', 'pdf-poster'),
 				'edit_others_posts',
 				'pdf-poster',
 				[$this, 'dashboardPage'],
@@ -69,10 +71,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminLoader')) {
 			?>
 			<div id='pdfpAdminDashboard' data-info='<?php echo esc_attr(wp_json_encode([
 														'version' => PDFPRO_VER,
-														'isPremium' => false,
-														'hasPro' => false,
 														'adminUrl' => rtrim(admin_url(), '/'),
-														'licenseActiveNonce' => wp_create_nonce('bPlLicenseActivation')
 													])); ?>'></div>
 			<?php
 		}	
@@ -82,20 +81,8 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminLoader')) {
 			?>
 			<div id='pdfpAnalyticsPage' data-info='<?php echo esc_attr(wp_json_encode([
 														'version' => PDFPRO_VER,
-														'isPremium' => false,
-														'hasPro' => false,
 														'adminUrl' => rtrim(admin_url(), '/'),
 													])); ?>'></div>
-			<?php
-		}
-
-		public function upgradePage() { 
-			?>
-			<div id='pdfpAdminUpgrade' data-info='<?php echo esc_attr(wp_json_encode([
-														'version' => PDFPRO_VER,
-														'isPremium' => false,
-														'hasPro' => false
-													])); ?>'>Coming soon...</div>
 			<?php
 		}
 

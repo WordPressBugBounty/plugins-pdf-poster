@@ -1,18 +1,18 @@
 === PDF Poster – Let visitors read PDF's without leaving the page ===
-Contributors: bplugins, abuhayat, taninrahman, farazi1,  freemius
+Contributors: bplugins, abuhayat, taninrahman, farazi1, freemius
 Tags: embed pdf, pdf, pdf embedder, pdf plugin, pdf viewer
 Donate link: https://www.buymeacoffee.com/abuhayat/
-Requires at least: 5.0.3
-Tested up to: 7.1
-Stable tag: 2.7.2
-Requires PHP: 7.1
+Requires at least: 6.3
+Tested up to: 7.2
+Stable tag: 2.7.3
+Requires PHP: 7.0
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Embed PDF files in WordPress with a responsive PDF viewer, flipbook, shortcode and Gutenberg block, plus print, download and view analytics.
 
 == Description ==
-**The Ultimate PDF Embedder Plugin for WordPress, Loved by Over 20,000+ Users**
+**Embed PDF files in WordPress with a responsive viewer, flipbook, slider or popup, and see how often each one is read.**
 
 [**PDF Poster**](https://bplugins.com/products/pdf-poster/) | [**Documentation**](https://bplugins.com/docs/pdf-poster/) | [**Pricing**](https://bplugins.com/products/pdf-poster/pricing) | [**Support**](https://bplugins.com/support/) | [**Live Demos**](https://pdfposter.com/demos/#ppd-gallery)
 
@@ -21,7 +21,7 @@ Embed PDF files in WordPress with a responsive PDF viewer, flipbook, shortcode a
 
 ### PDF Poster Free Features — Everything Below Is Included, Free
 
-No trials, no locked toggles, no watermark on your pages.
+No trials and no time limits, and no watermark on your pages.
 
 #### Free PDF Viewers — Three Ways to Read a Document
 
@@ -91,8 +91,9 @@ No trials, no locked toggles, no watermark on your pages.
 - **Today's views and downloads** — How many times each document was opened and downloaded today, with no third-party analytics service. The figures appear on the PDF Posters list, beside each document in both editors, and on the Analytics screen.
 - **Accurate behind a page cache** — Counting happens in the visitor's browser, so figures stay right on sites running WP Rocket, LiteSpeed or Cloudflare instead of recording one view per cached copy.
 - **Every embed counted** — Not only saved PDF Posters: a block placed straight onto a page and `[pdf_embed url="…"]` each get their own figures.
-- **Privacy-first by default** — No IP address stored, no cookie set, nothing sent to a third party. The rows live in your own database.
+- **Privacy-first by default** — No IP address is stored in the stats table, no cookie is set for visitors, and nothing is sent to a third party. The rows live in your own database.
 - **Site-wide controls** — Turn counting on or off, keep your own visits out of the numbers, and optionally respect the browser's Do Not Track header.
+- **Today only, unless you choose otherwise** — The free plugin keeps today's figures and clears earlier days each night. Turn on *Keep Earlier Days for PDF Poster Pro* in Settings › Analytics to keep them in your own database instead, in case you add Pro later.
 
 A view is recorded once the viewer has genuinely been on screen — not on every page load — and once per visitor per 30 minutes.
 
@@ -119,74 +120,19 @@ A view is recorded once the viewer has genuinely been on screen — not on every
 
 ### PDF Poster Pro Features — What Upgrading Adds
 
-[PDF Poster Pro](https://bplugins.com/products/pdf-poster/pricing) keeps everything above and adds:
+[PDF Poster Pro](https://bplugins.com/products/pdf-poster/pricing) is a separate plugin. It keeps everything above and adds:
 
-#### Two More PDF Viewers
+- **Two more viewers** — the Adobe PDF Embed API viewer and a Continuous Scroll viewer.
+- **More reading controls** — Reader Mode, thumbnail sidebar, initial page and zoom, horizontal scrolling and a slimmer toolbar.
+- **Download label and button placement** — rename the Download button on each document, open full screen in a new tab, and move the action bar.
+- **Logo watermarks** — logo themes, a custom theme, audience rules and per-visitor anti-leak stamps.
+- **Cover design** — cover styling, Open-button styling and site-wide cover defaults.
+- **Content protection** — right-click, copy and text-selection blocking.
+- **Analytics reports** — 7, 30 and 90 day reports, per-document trends, sortable columns and CSV export.
+- **Import and reuse** — Google Drive and Dropbox import, a block preset library and the 99 Pro templates.
+- **Priority support** from the developers.
 
-- **Adobe PDF viewer** — Rendering by the Adobe PDF Embed API, with Adobe's own embed and view modes, including its lightbox.
-- **Continuous Scroll viewer** — Every page in one uninterrupted scroll, built for long reports.
-
-#### Advanced Reading Controls
-
-- **Reader Mode** — The document and nothing else: no toolbar, no frame, no distractions.
-- **Thumbnail sidebar** — Show the page thumbnails panel, and choose whether it opens by default.
-- **Initial page and default zoom** — Open on page 12 at 125% if that is where the reader should start.
-- **Horizontal scrollbar** — Make horizontal scrolling the default for wide documents.
-- **Hide the right toolbar** — Trim the viewer chrome further.
-
-#### Button Labels and Placement
-
-- **Rename the download button** — Your label, your language.
-- **Rename the full-screen button** — Same, for the full-screen toggle.
-- **Open full screen in a new tab** — Send the full-screen view to its own tab.
-- **Move the action bar** — Put print, download and full screen above or below the viewer.
-
-#### Logo Watermarking and Anti-Leak
-
-- **Logo, or logo with text** — Stamp your logo over every page, on its own or beside your wording.
-- **Three more themes** — Brand Corner, Logo Wash and Logo + Caption, each with its own angle, tiling and weight.
-- **Custom theme** — Set coverage, position, strength, size and angle yourself: from a single corner mark to a dense tile that cannot be cropped out of a screenshot.
-- **Choose who sees it** — Everyone, everyone except administrators (so you can proof the clean original), or logged-out visitors only.
-- **Anti-leak options** — A per-visitor stamp that identifies whoever opened a leaked screenshot, plus tamper restore that puts the mark back if a visitor deletes it with browser dev tools.
-
-Watermarking is a deterrent, not DRM — an on-screen mark can be removed with browser dev tools, and no browser can prevent a screenshot.
-
-#### Cover Design
-
-- **Design every cover your way** — Background colour or none at all, box height, whole-page or fill-the-box fit, cover width, rounded corners and shadow.
-- **Style the Open button** — Place it below the cover, over it, or hide it, and set its colours, hover colours, font size, radius and padding.
-- **Site-wide or one at a time** — Set one default design for the whole site, then give any block or poster its own look.
-- **More cover options** — Choose which page becomes the cover, the image size, and smaller WebP covers.
-
-#### PDF Content Protection
-
-- **Disable right-click and copying** — Block the context menu and copy shortcuts on your documents.
-- **Disable text selection** — Stop text being dragged out of the viewer.
-- **Suppress blocked-action alerts** — Enforce protection quietly, without warning pop-ups.
-
-#### Full PDF Analytics History
-
-Every version records every day in your own database. Free shows today; Pro reads back the full history your site has already built — nothing to import.
-
-- **All-time totals and history** — Total views and downloads for any document, over any period.
-- **7, 30 and 90 day reports** — Views and downloads over time as a chart, with the change against the previous period.
-- **Download rate, busiest day and top documents** — What people actually read, ranked.
-- **Per-document reports** — Open any single document's own trend and totals straight from the editor, as a link you can bookmark or share.
-- **Sortable Views and Downloads columns** — On the PDF Posters list, so your most-read documents sort to the top.
-- **CSV export** — Take any range into a spreadsheet.
-
-#### Import, Reuse and Support
-
-- **Google Drive picker and Dropbox import** — Pull a PDF straight from cloud storage instead of uploading it twice.
-- **Preset library for blocks** — Save a block's whole configuration and reuse it across your site.
-- **Always load the latest version** — Replace the file and every embed updates, with no re-linking.
-- **All 212 templates** — Import the 99 Pro templates too, including Adobe, Scroll, logo watermark and content protection designs.
-- **Priority one-on-one support** — Straight to the developers.
-
-**Coming soon in Pro**: in-viewer Ads.
-
-[**Try PDF Poster Pro**](https://bplugins.com/products/pdf-poster/pricing) — unlock every premium feature today.
-
+[**See PDF Poster Pro**](https://bplugins.com/products/pdf-poster/pricing)
 
 ### How to Use PDF Poster – Step-by-Step Guide
 
@@ -226,18 +172,30 @@ https://youtube.com/watch?v=419cCdIRf3g
 
 = External services =
 
-**PDF Templates (templates.bplugins.com).** The template list ships with the plugin. A template's sample PDF and images are hosted on the PDF Poster template site, run by bPlugins, and load from there when you preview a template, and on your pages if you keep the sample PDF. No personal data, account or site details are sent. Turn the feature off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`.
+PDF Poster connects to the services below only in the situations described. Nothing is sent in the background, and no service gets your site's content.
 
-**PDFs on other websites.** When an embedded PDF lives on another website that blocks cross-site loading, your site downloads it and serves a copy from `wp-content/uploads/pdfp-remote/`. Only the PDF's address is requested, from the server that hosts it. Turn it off with `add_filter( 'pdfp_remote_proxy', '__return_false' );`.
+* **PDF Poster template site (templates.bplugins.com), by bPlugins.** The template list and its thumbnails ship with the plugin, so opening the Templates popup contacts no one. Your server downloads a template's sample PDF and its cover image from this site when you preview or import that template; an import keeps both in `wp-content/uploads/pdfp-templates/`, not in your Media Library, and they are deleted once nothing on your site uses them. A poster imported with version 2.7.0 to 2.7.2 still links to these files: your server downloads them when you save the poster or when a visitor opens it, and keeps its own copy. Your visitors' browsers never contact this site. Your server's IP address and the requested file name reach bPlugins; your site's address is not sent. Turn the templates off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`, and the downloads for those older posters with `add_filter( 'pdfp_remote_proxy', '__return_false' );`. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
+* **bPlugins product API (api.bplugins.com).** Opening the Pricing or Feature Comparison pages under PDF Poster asks this API for the plugin's current plans and prices. Your browser sends the product ID and your IP address; no cookies are sent. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
+* **Freemius (freemius.com, checkout.freemius.com).** Freemius handles licensing and purchases. No data is sent unless you opt in from the screen it shows after activation; if you opt in, it receives your site URL, WordPress, PHP and plugin versions, and your name and email. Clicking a purchase button opens Freemius checkout. [Terms](https://freemius.com/terms/), [Privacy](https://freemius.com/privacy/).
+* **Websites that host your PDFs.** When a PDF you embed lives on another website that blocks browsers from loading it, your server downloads it from that website and serves a copy from `wp-content/uploads/pdfp-remote/`. Only websites on Settings › Performance › Allowed Remote PDF Sites are used. That website sees your server's IP address and the PDF's address. Turn it off with `add_filter( 'pdfp_remote_proxy', '__return_false' );`.
+* **Google Docs Viewer (docs.google.com).** If a PDF from another website can't be opened in the built-in viewer, or you chose the browser's own viewer and the visitor uses Microsoft Edge, the PDF is shown through Google Docs Viewer. The visitor's browser sends the PDF's address and their IP address to Google. [Terms](https://policies.google.com/terms), [Privacy](https://policies.google.com/privacy).
+* **WordPress.org (ps.w.org, api.wordpress.org).** The Our Plugins page under PDF Poster lists bPlugins' plugins from api.wordpress.org and shows their icons from ps.w.org. Your browser's IP address reaches WordPress.org. [Privacy](https://wordpress.org/about/privacy/).
+* **YouTube (youtube.com).** Tutorial videos on the PDF Poster dashboard and the Quick Embedder page load from YouTube when you play them. [Terms](https://www.youtube.com/t/terms), [Privacy](https://policies.google.com/privacy).
+* **Adobe (acrobatservices.adobe.com).** A Pro template preview links to Adobe's site, where you can get a free Adobe PDF Embed API key. Nothing is sent unless you click it. [Terms](https://www.adobe.com/legal/terms.html), [Privacy](https://www.adobe.com/privacy.html).
+
+= Privacy =
+
+PDF Poster keeps no personal data in its own database tables and sets no cookies for visitors. It adds suggested wording to Settings › Privacy › Policy Guide.
+
+* **View and download counts.** The `pdfposter_stats` table holds daily totals per document, with no IP address or user ID. To skip duplicate counts and rate-limit the counter, a hash of the visitor's IP address (with their browser's User-Agent, for duplicate checks) is kept in WordPress transients for up to 31 minutes. The hash uses a key unique to your site, and the duplicate-check salt changes every day. Switch counting off under PDF Poster › Settings › Analytics › Count Views & Downloads.
+* **Watermarks.** A watermark that uses `{user_name}`, `{user_email}` or `{user_ip}` asks your site for those values when the page loads and draws them in the visitor's browser. They are not stored.
+* **Google Docs Viewer and remote PDFs.** See External services above for what reaches Google and other websites.
 
 == Installation ==
 
-This section describes how to install the plugin and get it working.
-e.g.
-1. Upload `plugin-directory` to the `/wp-content/plugins/` directory
-2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Use shortcode on page, post, or in widgets.
-4. If you want a news ticker in your theme php, Place `<?php echo do_shortcode('YOUR_SHORTCODE'); ?>` in your templates
+1. In WordPress, go to Plugins › Add New, search for "PDF Poster", then click Install Now and Activate. Or upload the `pdf-poster` folder to `/wp-content/plugins/` and activate it on the Plugins screen.
+2. Add a PDF: insert the *PDF Poster* block in the block editor and choose a file, or paste `[pdf_embed url="https://example.com/document.pdf"]` into any post, page or widget.
+3. Pick the viewer (Default, FlipBook or Slider) and its size in the block sidebar's Viewers panel, or save a PDF Poster document under PDF Poster › Add New and paste its `[pdf id="123"]` shortcode.
 
 == Frequently Asked Questions ==
 
@@ -251,7 +209,7 @@ Yes. PDF Poster comes with 212 ready-made templates (113 free) for menus, brochu
 
 = Can I track how many people view or download my PDFs? =
 
-Yes, and it is built in — no Google Analytics or third-party service required. The free version shows today's views and downloads for every document, on the PDF Posters list and in both editors. Pro reads back every earlier day: all-time totals, 7, 30 and 90 day charts, your download rate, busiest day, top documents and CSV export. Counting happens in the visitor's browser, so it keeps working behind a page cache, and no IP address is ever stored.
+Yes, and it is built in — no Google Analytics or third-party service required. The free version shows today's views and downloads for every document, on the PDF Posters list and in both editors. PDF Poster Pro adds history from the day you install it: all-time totals, 7, 30 and 90 day charts, your download rate, busiest day, top documents and CSV export. To keep earlier days for it, turn on *Keep Earlier Days for PDF Poster Pro* in Settings › Analytics. Counting happens in the visitor's browser, so it keeps working behind a page cache, and no IP address is stored in the stats table.
 
 = Can I watermark a PDF for free? =
 
@@ -291,28 +249,59 @@ If you find a conflict between our plugin and a third-party plugin, please let u
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the PDF Poster plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fbc24-d506-44cf-b163-a113692136c7). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
+
+= Where is the source code? =
+
+The JavaScript and CSS in the plugin's `build/` folder are compiled from human-readable source code, which is public:
+
+* PDF Poster: [github.com/bPlugins/pdf-poster-wp](https://github.com/bPlugins/pdf-poster-wp). Each release is tagged with its version number.
+* **Shared components that `src` imports:** [github.com/bPlugins/bpl-tools](https://github.com/bPlugins/bpl-tools), version [2.0.0](https://github.com/bPlugins/bpl-tools/tree/v2.0.0)
+
+To build it yourself:
+
+1. Clone both repositories into the same folder, keeping the folder name `bpl-tools` for the second one, and check out bpl-tools at the version named above.
+2. Run `npm install` in both folders.
+3. In the PDF Poster folder, run `npx wp-scripts build`. The output goes to `build/`.
+
 == Screenshots ==
 
-1. Five PDF viewers. One plugin. — choose Default, Adobe, FlipBook, Scroll or Slider for each document, right inside WordPress.
+1. Three free PDF viewers — choose Default, FlipBook or Slider for each document, right inside WordPress (Adobe and Continuous Scroll viewers in Pro).
 2. Realistic FlipBook. Real page turns. — turn any PDF, or an ordered image gallery, into a page-flip book with keyboard navigation.
-3. Know which PDFs actually get read — views, downloads, download rate and a 30-day trend for every document, with top documents and a CSV export. Counted on your own site, and shown in the block editor too.
-4. Watermark every page. Your brand, on top. — stamp text, an image or both, pick one of six ready-made themes, and your PDF file is never changed.
+3. Know which PDFs get read today — today's views and downloads for every document, counted on your own site and shown in the block editor too (7, 30 and 90 day reports, trends and CSV export in Pro).
+4. Watermark every page — stamp your own text with one of three ready-made themes, and your PDF file is never changed (logo watermarks and more themes in Pro).
 5. A native Gutenberg block. No shortcode needed. — insert PDF Poster, pick a PDF, and every option lives in the block sidebar.
 6. Pixel-perfect on every screen — desktop, tablet and mobile each get their own height and width, set with one switch per device.
-7. Protect what you publish — block right-click and text selection, and decide separately whether visitors may print or download.
+7. Decide what visitors may do — turn printing and downloading on or off for each document (right-click, copy and text-selection blocking in Pro).
 8. Open PDFs in a lightbox — trigger the viewer from a button or a cover image, and the page never reloads.
-9. Download, print, full-screen and share — show only the buttons you want, rename them in any language, and let readers share in one click.
-10. One library. Shortcodes everywhere. — every document in one list, with its cover, its views and downloads, and a click-to-copy shortcode.
-11. Set your defaults once — height, width, buttons and protection, so the Classic Shortcode Generator starts there every time.
+9. Download, print, full-screen and share — show only the buttons you want, and let readers share in one click (moving the buttons above or below the viewer in Pro).
+10. One library. Shortcodes everywhere. — every document in one list, with its cover, today's views and downloads, and a click-to-copy shortcode.
+11. Set your defaults once — height, width, print, download and full-screen buttons, so the Classic Shortcode Generator starts there every time.
 12. Guided dashboard, demos and support — a quick-start screen, live demos and one-click help, right inside your admin.
 
 == Changelog ==
+
+= 2.7.3 - 26 Dec 2026 =
+* Security: Hardened permission and nonce checks on REST, AJAX and settings saves.
+* Security: Unpublished PDF Posters are no longer shown to visitors.
+* Security: View counting is validated and rate-limited.
+* Security: Remote PDFs load only from allowed sites.
+* Security: Custom CSS is limited to Administrators and Editors.
+* Security: Colours, sizes and alignment are checked before the viewer's styles are written.
+* New: Optional setting (Settings › Analytics, off by default) to keep earlier days' view data in your own database for the separate PDF Poster Pro plugin; sites that already have this data keep it.
+* Update: Custom CSS uses the WordPress code editor; no assets load from external CDNs.
+* Update: Selector block renamed to pdfp/selector; existing blocks migrate automatically.
+* Update: Watermark themes and Quick Embedder options refined.
+* Update: Default Viewer now fits mobile screens, with no horizontal scrollbar.
+* Update: Imported templates keep their sample PDF and cover on your own site, outside the Media Library; visitors no longer load them from our template site.
+* Update: Pro feature lists name only what the free plugin does not have.
+* Update: Readme documents every external service.
+* Removed: Seasonal promotion and unused import/export code.
 
 = 2.7.2 - 5 Dec 2026 =
 * Fix: The popup (lightbox) viewer opens again.
 
 = 2.7.1 - 2 Dec 2026 =
-* New: Black Friday Special Submenu: 45% off every PDF Poster Pro plan until 7 December.
+* New: A seasonal sale page (removed in 2.7.3).
 
 = 2.7.0 - 30 Nov 2026 =
 * New: Fresh admin design for the PDF list, editor and Settings.
@@ -330,7 +319,7 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 *  Update: Remove #2a2a2a fixed background for the Default Viewer. 
 
 = 2.6.4 - 15 Nov 2026 =
-* New: Auto Thumbnail — every PDF gets a cover image from its first page, automatically. Existing PDFs too, in one click. No server setup needed. No server setup needed.
+* New: Auto Thumbnail — every PDF gets a cover image from its first page, automatically. Existing PDFs too, in one click. No server setup needed.
 * New: Dedicated Elementor widget — embed a saved PDF Poster document, a PDF file or URL, or a shortcode.
 * New: Cover first — show the PDF's cover and load the viewer only on click, for faster pages. Cover design in Pro.
 * New: Live Preview — see your PDF on Desktop, Tablet and Mobile in the classic editor before you publish.
@@ -366,7 +355,7 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 * New: Every embed is counted, not only saved PDF Posters. A block placed directly on a page and `[pdf_embed url="..."]` each get their own figures, and the report links through to the page they sit on.
 * New: A view is recorded once the viewer has genuinely been on screen — not on every page load — and once per visitor per 30 minutes. Downloads and prints are counted however the reader triggers them.
 * New: Private by default. No IP address is stored, no cookie is set, and this release keeps daily totals only — in your own database, never sent anywhere.
-* New: Nothing to import if you upgrade later — every day is recorded from the start, so Pro reads back the history your site has already built.
+* New: PDF Poster Pro adds analytics history from the day you install it.
 * New: WPBakery Page Builder — *PDF Poster* and *PDF Embed (by URL)* are now native builder elements, and both draw live in the frontend editor instead of sitting on “Loading Viewer…”. Any builder that previews over AJAX now loads the viewer first time, with no refresh.
 * Update: The shortcode columns on the PDF Posters list now show the shortcode itself in a click-to-copy chip, instead of a button whose label hid the value it copied.
 * Update: Links out of a report open in a new tab, so your date range and filters stay where you left them.
@@ -499,9 +488,6 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 = 2.2.0 - 06 Oct, 2024 =
 * Fixed: Overlapping content
 
-= 2.2.0 - 06 Oct, 2024 =
-* Fixed: Overlapping content
-
 = 2.1.25 - 24 July, 2024 =
 * Fixed: 404 Not Found - PDFPro\Helper\Pipe::checkPipe() 
 
@@ -591,5 +577,5 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 
 == Upgrade Notice ==
 
-= 2.1.21 - 25 March, 2024 =
-* Fixed: Avada Builder style broken
+= 2.7.3 =
+Security release: hardened permission checks, hides unpublished PDF Posters and removes external CDN assets. Update recommended.

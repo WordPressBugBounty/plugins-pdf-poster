@@ -86,15 +86,15 @@ if (!class_exists('PDFPro\Admin\PDFP_SidebarCards')) {
 			);
 		}
 
-		/** The settings this build gates. */
-		private function locked_features() {
+		/** What PDF Poster Pro adds. */
+		private function pro_features() {
 			return array(
 				__('Analytics history & trends', 'pdf-poster'),
 				__('Adobe & Scroll viewers', 'pdf-poster'),
 				__('Logo watermark & Custom theme', 'pdf-poster'),
 				__('Right-click & copy protection', 'pdf-poster'),
 				__('Reader mode, thumbnails, zoom', 'pdf-poster'),
-				__('Button labels & position', 'pdf-poster'),
+				__('Button position & download label', 'pdf-poster'),
 				__('Dropbox & Google Drive import', 'pdf-poster'),
 			);
 		}
@@ -127,21 +127,20 @@ if (!class_exists('PDFPro\Admin\PDFP_SidebarCards')) {
 		}
 
 		public function render_pro() {
-			$features = $this->locked_features();
+			$features = $this->pro_features();
 			$pricing_url = Utils::pricing_url();
 			?>
 			<div class="pdfp-ledger">
 				<div class="pdfp-ledger__rule">
-					<span><?php esc_html_e('Pro version', 'pdf-poster'); ?></span>
-					<span><?php esc_html_e('Locked', 'pdf-poster'); ?></span>
+					<span><?php esc_html_e('In PDF Poster Pro', 'pdf-poster'); ?></span>
 				</div>
 
 				<div class="pdfp-ledger__pad">
 					<h4 class="pdfp-ledger__title">
 						<?php
 						printf(
-							/* translators: %d: number of settings available only in the Pro version. */
-							esc_html__('%d settings the free build keeps shut.', 'pdf-poster'),
+							/* translators: %d: number of features PDF Poster Pro adds. */
+							esc_html__('PDF Poster Pro adds %d features.', 'pdf-poster'),
 							absint(count($features))
 						);
 						?>
@@ -149,18 +148,12 @@ if (!class_exists('PDFPro\Admin\PDFP_SidebarCards')) {
 
 					<ul class="pdfp-ledger__rows">
 						<?php foreach ($features as $feature) { ?>
-							<li>
-								<?php
-								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static inline icon markup.
-								echo Utils::lock_icon();
-								echo esc_html($feature);
-								?>
-							</li>
+							<li><?php echo esc_html($feature); ?></li>
 						<?php } ?>
 					</ul>
 
 					<a class="pdfp-ledger__cta" href="<?php echo esc_url($pricing_url); ?>">
-						<?php esc_html_e('See Pro pricing', 'pdf-poster'); ?>
+						<?php esc_html_e('See what PDF Poster Pro adds', 'pdf-poster'); ?>
 					</a>
 
 					<p class="pdfp-ledger__foot"><?php esc_html_e('14-day refund policy', 'pdf-poster'); ?></p>

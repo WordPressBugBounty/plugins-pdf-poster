@@ -9,6 +9,10 @@ if (! defined('ABSPATH')) exit;
 if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 	class PDFP_Settings {
 
+	/*
+	 * Legacy, unprefixed name kept on purpose: every existing site stores its PDF Poster settings
+	 * under 'fpdf_option'. Renaming it would reset all settings on update, so it stays.
+	 */
 	private $option_prefix = 'fpdf_option';
 	public function register() {
 		add_action('init', array($this, 'init'), 0);
@@ -25,7 +29,7 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 				'menu_parent' => 'edit.php?post_type=pdfposter',
 				'theme' => 'light',
 				'show_bar_menu' => false,
-				'footer_text' => 'Thank you for using PDF Poster',
+				'footer_text' => __('Thank you for using PDF Poster', 'pdf-poster'),
 			));
 			
 
@@ -64,6 +68,16 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 					'title' => __('Lazy Loading', 'pdf-poster'),
 					'default' => true,
 					'desc' => __('Load each viewer only when it is about to scroll into view or its popup is opened. Pages with many PDFs open faster and use less data. When off, viewers on the page load as soon as it opens; popups still load when opened.', 'pdf-poster'),
+				),
+				array(
+					'id' => 'pdfp_remote_hosts',
+					'type' => 'textarea',
+					'title' => __('Allowed Remote PDF Sites', 'pdf-poster'),
+					'attributes' => array('rows' => 5, 'placeholder' => 'files.example.com'),
+					'sanitize' => function ($value) {
+						return implode("\n", \PDFPro\Rest\PDFP_RemoteProxy::parse_hosts($value));
+					},
+					'desc' => __('One website per line. When another website blocks browsers from opening its PDF, PDF Poster can load it through your site instead, but only from the websites listed here. Websites your posts already used were added when you updated, and a website is added automatically when an Editor or Administrator publishes a PDF from it.', 'pdf-poster'),
 				),
 			)
 		));
@@ -105,11 +119,12 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 						. '</p></div></div>',
 				),
 				array(
-					'type' => 'content',
-					'content' => '<div class="pdfp-docs-notice"><div class="pdfp-docs-notice-content"><h4>'
-						. esc_html__('Today, and everything before it', 'pdf-poster') . '</h4><p>'
-						. esc_html__('This plugin shows you today\'s views and downloads. Earlier days are still recorded, in your own database and nowhere else, so upgrading to Pro reads back the history this site has already built -- totals, trends, your best-performing documents and a report you can export. There is nothing to import and no data leaves your server.', 'pdf-poster')
-						. '</p></div></div>',
+					'id' => 'pdfp_keep_history',
+					'type' => 'switcher',
+					'title' => __('Keep Earlier Days for PDF Poster Pro', 'pdf-poster'),
+					'default' => false,
+					'desc' => __('Off: keeps today’s data only and clears past days nightly. On: saves history locally for PDF Poster Pro (nothing is sent externally). Turning this off deletes saved history.', 'pdf-poster'),
+					'dependency' => array('pdfp_tracking_enable', '==', '1'),
 				),
 			)
 		));
@@ -122,7 +137,7 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 			'fields' => array(
 				array(
 					'id' => 'custom_css',
-					'type' => 'code_editor',
+					'type' => 'pdfp_code_editor',
 					'title' => __('Custom CSS', 'pdf-poster'),
 					'desc' => __('Add your custom CSS here to override the viewer styles. It is loaded on every page of your site, after the plugin stylesheet.', 'pdf-poster'),
 					'settings' => array('mode' => 'css')

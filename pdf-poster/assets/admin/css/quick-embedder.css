@@ -416,33 +416,6 @@ body.pdfp-qe-modal-open {
   color: var(--pg-on-pop, #fff);
 }
 
-.pdfp-qe-chip:disabled {
-  cursor: not-allowed;
-  opacity: .45;
-}
-
-.pdfp-qe-mrow.is-locked .pdfp-qe-mtext span,
-.pdfp-qe-mrow.is-locked .pdfp-qe-mtext small {
-  opacity: .6;
-}
-
-.pdfp-qe-pro {
-  margin-left: 6px;
-  padding: 2px 6px;
-  background: var(--pg-pop, #1d5bd8);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  vertical-align: middle;
-}
-
-.pdfp-qe-pro:hover,
-.pdfp-qe-pro:focus {
-  color: #fff;
-}
-
 .pdfp-qe-modal-foot {
   display: flex;
   justify-content: space-between;

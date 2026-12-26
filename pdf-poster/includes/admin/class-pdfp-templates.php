@@ -4,6 +4,8 @@ namespace PDFPro\Admin;
 
 use PDFPro\Helper\PDFP_Functions as Utils;
 use PDFPro\Base\PDFP_EnqueueAssets as Assets;
+use PDFPro\Rest\PDFP_Track as Track;
+use PDFPro\Rest\PDFP_RemoteProxy as RemoteProxy;
 
 if (!defined('ABSPATH')) {
 	exit;
@@ -17,13 +19,21 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		const PREVIEW_NONCE = 'pdfp_template_preview';
 		const SKIP_ON_NEW_META = 'pdfp_templates_skip_on_new';
 		const BUNDLE = 'assets/templates/templates.json';
+		const THUMBS = 'assets/templates/thumbs/';
+		/** Uploads folder for this server's copies of the sample PDFs and covers. They are not Media Library items. */
+		const SAMPLE_DIR = 'pdfp-templates';
+		const COVER_MAX_BYTES = 500 * KB_IN_BYTES;
+		/** The site the sample PDFs and their covers come from. */
+		const HOST = 'templates.bplugins.com';
 
 		public function register() {
 			add_action('template_redirect', array($this, 'maybe_render_preview'));
 			add_filter('pdfp_block_cover', array($this, 'template_cover'), 20, 2);
-			add_filter('render_block_data', array($this, 'local_watermark'));
 			add_filter('render_block_data', array($this, 'drop_sample_popup_image'));
 			add_filter('csf__fpdf_save', array($this, 'clear_sample_popup_image'));
+			add_filter('csf__fpdf_save', array($this, 'save_local_sample'), 20);
+			add_action(Track::PRUNE_HOOK, array($this, 'delete_unused_samples'));
+			add_action('rest_api_init', array($this, 'register_routes'));
 
 			if (!is_admin()) {
 				return;
@@ -32,7 +42,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			add_action('admin_footer', array($this, 'render_modal'));
 			add_action('wp_ajax_pdfp_templates_list', array($this, 'ajax_list'));
 			add_action('wp_ajax_pdfp_templates_import', array($this, 'ajax_import'));
-			add_action('wp_ajax_pdfp_templates_warm', array($this, 'ajax_warm'));
 			add_action('wp_ajax_pdfp_templates_skip_on_new', array($this, 'ajax_skip_on_new'));
 		}
 
@@ -40,8 +49,9 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return (bool) apply_filters('pdfp_templates_enabled', true) && PDFP_SettingsTransfer::can_create() && file_exists(PDFPRO_PATH . self::BUNDLE);
 		}
 
-		private static function is_premium() {
-			return function_exists('pdfp_fs') && pdfp_fs()->can_use_premium_code();
+		/** How many templates the bundle holds (free and Pro), for "Browse N templates". */
+		public static function count() {
+			return count(self::bundle()['templates']);
 		}
 
 		/** The PDF Poster screens the popup is offered on: the list, Add New, Edit and every PDF Poster submenu page. */
@@ -77,12 +87,11 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			}
 			$css = 'assets/admin/css/templates.css';
 			$js = 'assets/admin/js/templates.js';
-			wp_enqueue_style('pdfp-templates', PDFPRO_PLUGIN_DIR . $css, array(), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $css));
-			wp_enqueue_script('pdfp-templates', PDFPRO_PLUGIN_DIR . $js, array(), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $js), true);
+			wp_enqueue_style('pdfp-templates', PDFPRO_PLUGIN_DIR . $css, array(), PDFPRO_VER);
+			wp_enqueue_script('pdfp-templates', PDFPRO_PLUGIN_DIR . $js, array(), PDFPRO_VER, true);
 			wp_localize_script('pdfp-templates', 'pdfpTemplates', array(
 				'ajaxUrl' => admin_url('admin-ajax.php'),
 				'nonce' => wp_create_nonce(self::NONCE),
-				'isPremium' => self::is_premium(),
 				'adobeReady' => self::adobe_ready(),
 				'newUrl' => admin_url('post-new.php?post_type=' . self::POST_TYPE . '&pdfp_scratch=1'),
 				'openOnNew' => '1' !== get_user_meta(get_current_user_id(), self::SKIP_ON_NEW_META, true),
@@ -95,7 +104,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					'loadFailed' => __('The templates could not be loaded. Please reload the page and try again.', 'pdf-poster'),
 					'retry' => __('Try again', 'pdf-poster'),
 					'freeOnly' => __('Free only', 'pdf-poster'),
-					'styles' => __('%d styles', 'pdf-poster'),
+					/* translators: %d: number of styles (design variations) in a template group. */
+					'styles' => _n('%d style', '%d styles', 2, 'pdf-poster'),
 					'back' => __('All templates', 'pdf-poster'),
 					'import' => __('Import', 'pdf-poster'),
 					'importing' => __('Importing…', 'pdf-poster'),
@@ -103,10 +113,15 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					'newTab' => __('(opens in a new tab)', 'pdf-poster'),
 					'pro' => __('Pro', 'pdf-poster'),
 					'free' => __('Free', 'pdf-poster'),
-					'unlock' => __('Get Pro', 'pdf-poster'),
+					'unlock' => __('Upgrade to Pro', 'pdf-poster'),
 					'noResults' => __('No templates match your search.', 'pdf-poster'),
-					'results' => __('%d templates found', 'pdf-poster'),
+					/* translators: %d: number of templates that match the search. */
+					'results' => _n('%d template found', '%d templates found', 2, 'pdf-poster'),
+					// The right singular/plural form for every count the screen can show (languages differ in how many forms they have).
+					'stylesN' => self::plural_map('styles'),
+					'resultsN' => self::plural_map('results'),
 					'importFailed' => __('This template could not be imported. Please try again.', 'pdf-poster'),
+					/* translators: %s: template name. */
 					'previewOf' => __('Preview: %s', 'pdf-poster'),
 					'previewNote' => __('This is how the template looks with its sample PDF. After importing, replace the PDF with your own.', 'pdf-poster'),
 					'importThis' => __('Import this template', 'pdf-poster'),
@@ -126,8 +141,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					'mobile' => __('Mobile', 'pdf-poster'),
 					'closePreview' => __('Close preview', 'pdf-poster'),
 					'proNote' => __('A Pro template. See it live on our website, then upgrade to import it.', 'pdf-poster'),
-					'proDemo' => __('See the live demo', 'pdf-poster'),
-					'proPricing' => __('See pricing', 'pdf-poster'),
+					'proDemo' => __('Live Demo', 'pdf-poster'),
 				),
 			));
 		}
@@ -181,10 +195,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			<?php
 		}
 
-		private static function allowed() {
-			return check_ajax_referer(self::NONCE, 'nonce', false) && self::enabled();
-		}
-
 		/** Load the bundled templates once per request. */
 		private static function bundle() {
 			static $bundle = null;
@@ -193,7 +203,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			}
 			$bundle = array('categories' => array(), 'templates' => array());
 
-			$raw = @file_get_contents(PDFPRO_PATH . self::BUNDLE); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file
+			$raw = is_readable(PDFPRO_PATH . self::BUNDLE) ? Utils::filesystem()->get_contents(PDFPRO_PATH . self::BUNDLE) : '';
 			if (!is_string($raw) || '' === $raw) {
 				return $bundle;
 			}
@@ -202,14 +212,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 				return $bundle;
 			}
 
-			$built_host = rtrim((string) ($data['host'] ?? ''), '/');
-			$host = rtrim((string) apply_filters('pdfp_templates_host', $built_host), '/');
-			if ('' !== $built_host && $host !== $built_host) {
-				$data = json_decode(str_replace($built_host, $host, $raw), true);
-			}
-
 			$bundle = array(
-				'host' => '' !== $host ? $host : $built_host,
+				'host' => rtrim((string) ($data['host'] ?? ''), '/'),
 				'categories' => array_values(array_filter((array) ($data['categories'] ?? array()), 'is_string')),
 				'templates' => (array) $data['templates'],
 			);
@@ -227,7 +231,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		/** The catalog for the popup: everything but the designs, thumbnails as URLs. */
 		public function ajax_list() {
-			if (!self::allowed()) {
+			if (!check_ajax_referer(self::NONCE, 'nonce', false) || !self::enabled()) {
 				wp_send_json_error(array('message' => __('You are not allowed to do this.', 'pdf-poster')), 403);
 			}
 
@@ -250,7 +254,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					'desc' => (string) ($t['desc'] ?? ''),
 					'plan' => 'pro' === ($t['plan'] ?? '') ? 'pro' : 'free',
 					'adobe' => 'adobe' === ($t['design']['settings']['viewer'] ?? ''),
-					'thumb' => preg_match('#^https?://#i', $thumb) ? esc_url_raw($thumb) : '',
+					'thumb' => self::local_thumb($thumb),
 					'terms' => (string) ($t['terms'] ?? ''),
 					'demo' => 'pro' === ($t['plan'] ?? '') ? esc_url_raw(self::demo_url($t)) : '',
 				);
@@ -266,48 +270,263 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			));
 		}
 
-		/** Is $url a file on the template site? */
-		private static function is_template_file($url) {
-			$host = wp_parse_url((string) (self::bundle()['host'] ?? ''), PHP_URL_HOST);
-			return is_string($url) && '' !== $url && $host && wp_parse_url($url, PHP_URL_HOST) === $host;
+		/**
+		 * The bundled copy of a catalog thumbnail ('' when the plugin has none).
+		 * Thumbnails ship in assets/templates/thumbs/ under the file name they have on the template site (as WebP, to stay small), so
+		 * opening the popup (or any PDF Poster screen) never asks another server for an image.
+		 */
+		private static function local_thumb($url) {
+			$name = sanitize_file_name(basename((string) wp_parse_url((string) $url, PHP_URL_PATH)));
+			if ('' === $name) {
+				return '';
+			}
+			foreach (array(pathinfo($name, PATHINFO_FILENAME) . '.webp', $name) as $file) {
+				if (file_exists(PDFPRO_PATH . self::THUMBS . $file)) {
+					return PDFPRO_PLUGIN_DIR . self::THUMBS . rawurlencode($file);
+				}
+			}
+			return '';
 		}
 
-		/** Posters still linked to a template-site PDF (every imported template) show that template's cover. */
+		/** Is $url the sample PDF of a bundled template? The host is compared first, so other URLs never load the bundle. */
+		public static function is_sample_pdf($url) {
+			if (!is_string($url) || self::HOST !== strtolower((string) wp_parse_url($url, PHP_URL_HOST))) {
+				return false;
+			}
+			$path = wp_parse_url($url, PHP_URL_PATH);
+			foreach (self::bundle()['templates'] as $t) {
+				$source = is_array($t['design'] ?? null) ? (string) ($t['design']['source'] ?? '') : '';
+				if ('' !== $source && $path === wp_parse_url($source, PHP_URL_PATH)) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		/** The sample cover called $name in the bundle => array(its address, its template's thumbnail), or null. */
+		private static function sample_cover($name) {
+			static $covers = null;
+			if (null === $covers) {
+				$covers = array();
+				foreach (self::bundle()['templates'] as $t) {
+					$url = is_array($t['design'] ?? null) ? (string) ($t['design']['cover'] ?? '') : '';
+					if (self::HOST === strtolower((string) wp_parse_url($url, PHP_URL_HOST))) {
+						$covers[wp_basename((string) wp_parse_url($url, PHP_URL_PATH))] = array($url, (string) ($t['thumb'] ?? ''));
+					}
+				}
+			}
+			return $covers[$name] ?? null;
+		}
+
+		private static function sample_path($name) {
+			return trailingslashit(wp_get_upload_dir()['basedir']) . self::SAMPLE_DIR . '/' . $name;
+		}
+
+		private static function sample_url($name) {
+			return trailingslashit(wp_get_upload_dir()['baseurl']) . self::SAMPLE_DIR . '/' . rawurlencode($name);
+		}
+
+		private static function make_sample_dir() {
+			$index = self::sample_path('index.php');
+			if (!wp_mkdir_p(dirname($index))) {
+				return false;
+			}
+			if (!file_exists($index)) {
+				Utils::filesystem()->put_contents($index, "<?php\n// Silence is golden.\n", 0644);
+			}
+			return true;
+		}
+
+		/**
+		 * The path of this server's copy of a sample cover, downloaded once when $fetch is true ('' when there is none).
+		 * Only covers named in the bundle can be asked for, so this never fetches any other address.
+		 */
+		private static function cover_file($url, $fetch) {
+			$name = wp_basename((string) wp_parse_url((string) $url, PHP_URL_PATH));
+			$sample = self::sample_cover($name);
+			if (!$sample) {
+				return '';
+			}
+			$path = self::sample_path($name);
+			if (file_exists($path)) {
+				return $path;
+			}
+
+			// One try at a time, and none for two minutes after a failure.
+			$wait = 'pdfp_template_cover_' . md5($name);
+			if (!$fetch || get_transient($wait) || !self::make_sample_dir()) {
+				return '';
+			}
+			set_transient($wait, 1, 2 * MINUTE_IN_SECONDS);
+
+			$response = wp_safe_remote_get($sample[0], array(
+				'timeout' => 10,
+				'limit_response_size' => self::COVER_MAX_BYTES + 1,
+				'user-agent' => Utils::http_user_agent(),
+			));
+			$image = 200 === (int) wp_remote_retrieve_response_code($response) ? (string) wp_remote_retrieve_body($response) : '';
+			$size = '' !== $image && strlen($image) <= self::COVER_MAX_BYTES ? getimagesizefromstring($image) : false;
+			if (!$size || 'image/jpeg' !== $size['mime'] || !Utils::filesystem()->put_contents($path, $image, 0644)) {
+				return '';
+			}
+			delete_transient($wait);
+			return $path;
+		}
+
+		/**
+		 * The address of a sample cover on this site: the server's copy, or a link on this site that makes the copy
+		 * when a visitor first opens it. Never an address on the template site.
+		 */
+		private static function local_cover($url, $fetch = false) {
+			$name = wp_basename((string) wp_parse_url((string) $url, PHP_URL_PATH));
+			if ('' !== self::cover_file($url, $fetch)) {
+				return self::sample_url($name);
+			}
+			$sample = self::sample_cover($name);
+			if (!$sample) {
+				return '';
+			}
+			return $fetch || !RemoteProxy::enabled() ? self::local_thumb($sample[1]) : add_query_arg('name', rawurlencode($name), rest_url('pdfp/v1/template-cover'));
+		}
+
+		public function register_routes() {
+			register_rest_route('pdfp/v1', '/template-cover', array(
+				'methods' => 'GET',
+				'callback' => array($this, 'serve_cover'),
+				// Public like the page the cover is on; it only ever serves the covers named in the bundle.
+				'permission_callback' => '__return_true',
+				'args' => array(
+					'name' => array('type' => 'string', 'required' => true, 'sanitize_callback' => 'sanitize_file_name'),
+				),
+			));
+		}
+
+		/** Send the visitor to this site's copy of a sample cover, or to the bundled thumbnail when it cannot be copied. */
+		public function serve_cover(\WP_REST_Request $request) {
+			$url = self::local_cover((string) $request->get_param('name'), RemoteProxy::enabled());
+			if ('' === $url || false !== strpos($url, 'template-cover')) {
+				return new \WP_Error('pdfp_cover_not_found', 'Not found.', array('status' => 404));
+			}
+			$response = new \WP_REST_Response(null, 302);
+			$response->header('Location', $url);
+			$response->header('Cache-Control', 'no-store');
+			return $response;
+		}
+
+		/** A sample PDF and its cover have the same name: visitor-guide.pdf => visitor-guide.jpg. */
+		private static function cover_name($pdf_url) {
+			return (string) preg_replace('/\.pdf$/i', '.jpg', (string) wp_parse_url((string) $pdf_url, PHP_URL_PATH));
+		}
+
+		/** The template site's address of the sample PDF behind $url (that address, or this site's copy of it), or ''. */
+		private static function sample_source($url) {
+			if (self::is_sample_pdf($url)) {
+				return $url;
+			}
+			$path = is_string($url) ? (string) wp_parse_url($url, PHP_URL_PATH) : '';
+			if (self::SAMPLE_DIR !== wp_basename(dirname($path))) {
+				return '';
+			}
+			foreach (self::bundle()['templates'] as $t) {
+				$source = is_array($t['design'] ?? null) ? (string) ($t['design']['source'] ?? '') : '';
+				if ('' !== $source && wp_basename((string) wp_parse_url($source, PHP_URL_PATH)) === wp_basename($path)) {
+					return $source;
+				}
+			}
+			return '';
+		}
+
+		/**
+		 * The address of this site's copy of a sample PDF ('' when there is none). With $fetch, a missing copy and its
+		 * cover are downloaded once, then reused by every poster: on Import, and on Save of a poster that still links
+		 * to the template site.
+		 */
+		private static function local_sample($url, $fetch = false) {
+			$source = self::sample_source($url);
+			if ('' === $source) {
+				return '';
+			}
+			$name = sanitize_file_name(wp_basename((string) wp_parse_url($source, PHP_URL_PATH)));
+			$path = self::sample_path($name);
+			if ($fetch) {
+				if (!file_exists($path)) {
+					$copy = RemoteProxy::copy_path($source);
+					if ('' === $copy || !self::make_sample_dir() || !Utils::filesystem()->copy($copy, $path, true, 0644)) {
+						return '';
+					}
+				}
+				self::cover_file(self::cover_name($source), true);
+			}
+			return file_exists($path) ? self::sample_url($name) : '';
+		}
+
+		/**
+		 * What the viewer should open for $url: null when it is not a sample PDF, else array(address, is it this site's
+		 * copy?). When the copy is missing (an older poster, or a deleted file) the address is the template site's one,
+		 * which the viewer only reaches through this server.
+		 */
+		public static function resolve_sample($url) {
+			$source = self::sample_source($url);
+			if ('' === $source) {
+				return null;
+			}
+			$local = self::local_sample($source);
+			return '' !== $local ? array($local, true) : array($source, false);
+		}
+
+		/** Posters imported before 2.7.3 link to the template site: once saved, they use this site's copy. */
+		public function save_local_sample($data) {
+			if (is_array($data) && self::is_sample_pdf($data['source'] ?? null)) {
+				$local = self::local_sample($data['source'], true);
+				if ('' !== $local) {
+					$data['source'] = $local;
+				}
+			}
+			return $data;
+		}
+
+		/** Nightly: delete the copy of a sample, and its cover, once nothing on the site names it any more. */
+		public function delete_unused_samples() {
+			global $wpdb;
+			$samples = array();
+			foreach (array_merge((array) glob(self::sample_path('*.pdf')), (array) glob(self::sample_path('*.jpg'))) as $file) {
+				if (!$file) {
+					continue;
+				}
+				$samples[pathinfo($file, PATHINFO_FILENAME)][] = $file;
+			}
+
+			foreach ($samples as $name => $copies) {
+				// Fresh copies stay: a preview or an import may be using them right now.
+				if (max(array_map('filemtime', $copies)) > time() - DAY_IN_SECONDS) {
+					continue;
+				}
+				// Any mention counts, in any status and any plugin's data: keeping a file too long is harmless.
+				$like = '%' . $wpdb->esc_like($name . '.') . '%';
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$used = $wpdb->get_var($wpdb->prepare(
+					"SELECT EXISTS (SELECT 1 FROM {$wpdb->postmeta} WHERE meta_value LIKE %s)
+						OR EXISTS (SELECT 1 FROM {$wpdb->posts} WHERE post_content LIKE %s)
+						OR EXISTS (SELECT 1 FROM {$wpdb->options} WHERE option_value LIKE %s)",
+					$like,
+					$like,
+					$like
+				));
+				// Only a clear "no" deletes: a failed query returns null.
+				if ('0' === (string) $used) {
+					array_map('wp_delete_file', $copies);
+				}
+			}
+		}
+
+		/** Posters that show a sample PDF get that sample's cover, from this site. */
 		public function template_cover($found, $attributes = array()) {
 			if (is_array($found) && !empty($found['src'])) {
 				return $found;
 			}
-			$file = (string) ($attributes['file'] ?? '');
-			if (!self::is_template_file($file)) {
-				return $found;
-			}
-			$path = wp_parse_url($file, PHP_URL_PATH);
-			foreach (self::bundle()['templates'] as $t) {
-				$design = is_array($t['design'] ?? null) ? $t['design'] : array();
-				$cover = (string) ($design['cover'] ?? '');
-				if ('' !== $cover && $path === wp_parse_url((string) ($design['source'] ?? ''), PHP_URL_PATH) && self::is_template_file($cover)) {
-					return array('src' => esc_url_raw($cover));
-				}
-			}
-			return $found;
-		}
-
-		/**
-		 * Imported templates keep their links to the template site (nothing goes into the Media Library).
-		 * The watermark logo is read with fetch(), which the template site's missing CORS header blocks,
-		 * so the viewer gets a cached copy from uploads/pdfp-remote instead.
-		 */
-		public function local_watermark($block) {
-			if ('pdfp/pdfposter' !== ($block['blockName'] ?? '') || empty($block['attrs']['watermark']['image'])) {
-				return $block;
-			}
-			$image = $block['attrs']['watermark']['image'];
-			$url = is_array($image) ? (string) ($image['url'] ?? '') : (string) $image;
-			$local = self::is_template_file($url) ? self::preview_image($url) : '';
-			if ('' !== $local) {
-				$block['attrs']['watermark']['image'] = is_array($image) ? array_merge($image, array('url' => $local)) : $local;
-			}
-			return $block;
+			$source = self::sample_source((string) ($attributes['file'] ?? ''));
+			$cover = '' !== $source ? self::local_cover(self::cover_name($source)) : '';
+			return '' !== $cover ? array('src' => $cover) : $found;
 		}
 
 		/**
@@ -367,6 +586,9 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			$image = $block['attrs']['popupOptions']['image'] ?? '';
 			if (is_string($image) && '' !== $image && self::is_stale_sample_image($image, (string) ($block['attrs']['file'] ?? ''))) {
 				$block['attrs']['popupOptions']['image'] = '';
+			} elseif (is_string($image) && self::HOST === strtolower((string) wp_parse_url($image, PHP_URL_HOST))) {
+				// Imported before 2.7.3: the sample cover was saved as a link to the template site.
+				$block['attrs']['popupOptions']['image'] = self::local_cover($image);
 			}
 			return $block;
 		}
@@ -384,39 +606,18 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return $data;
 		}
 
-		/** Copy a template-site logo locally for the preview watermark. */
-		private static function preview_image($url) {
-			if (!self::is_template_file($url)) {
-				return '';
+		/** "%d styles" / "%d templates found" in the correct plural form for 1..number of templates. */
+		private static function plural_map($which) {
+			$max = max(1, count(self::bundle()['templates']));
+			$map = array();
+			for ($n = 1; $n <= $max; $n++) {
+				$map[$n] = 'styles' === $which
+					/* translators: %d: number of styles (design variations) in a template group. */
+					? sprintf(_n('%d style', '%d styles', $n, 'pdf-poster'), $n)
+					/* translators: %d: number of templates that match the search. */
+					: sprintf(_n('%d template found', '%d templates found', $n, 'pdf-poster'), $n);
 			}
-			$types = array('image/png' => 'png', 'image/jpeg' => 'jpg', 'image/gif' => 'gif', 'image/webp' => 'webp');
-			$uploads = wp_get_upload_dir();
-			$dir = trailingslashit($uploads['basedir']) . 'pdfp-remote/template-images';
-			$base = trailingslashit($uploads['baseurl']) . 'pdfp-remote/template-images/';
-			$name = md5($url);
-
-			foreach ($types as $ext) {
-				$path = "$dir/$name.$ext";
-				if (file_exists($path) && (time() - filemtime($path)) < 12 * HOUR_IN_SECONDS) {
-					return $base . "$name.$ext";
-				}
-			}
-			if (get_transient('pdfp_tpl_img_fail_' . $name)) {
-				return '';
-			}
-
-			$response = wp_safe_remote_get($url, array('timeout' => 10, 'limit_response_size' => 300 * KB_IN_BYTES));
-			$type = strtolower(trim(explode(';', (string) wp_remote_retrieve_header($response, 'content-type'))[0]));
-			$body = is_wp_error($response) ? '' : (string) wp_remote_retrieve_body($response);
-			if (is_wp_error($response) || 200 !== (int) wp_remote_retrieve_response_code($response) || !isset($types[$type]) || '' === $body || strlen($body) >= 300 * KB_IN_BYTES || !wp_mkdir_p($dir)) {
-				set_transient('pdfp_tpl_img_fail_' . $name, 1, 10 * MINUTE_IN_SECONDS);
-				return '';
-			}
-			$path = "$dir/$name." . $types[$type];
-			if (false === file_put_contents($path, $body)) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- cache file
-				return '';
-			}
-			return $base . "$name." . $types[$type];
+			return $map;
 		}
 
 		/** Has this site added its Adobe PDF Embed key (Settings → Cloud API)? */
@@ -427,7 +628,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		/** The preview of an Adobe template on a site with no Adobe key: its cover, and how to add one. */
 		private static function adobe_key_card(array $design, $title) {
-			$cover = self::preview_image((string) ($design['cover'] ?? ''));
+			$cover = self::local_cover((string) ($design['cover'] ?? ''), true);
 			$settings_url = admin_url('edit.php?post_type=' . self::POST_TYPE . '&page=fpdf-settings#tab=cloud-api');
 			$adobe_url = 'https://acrobatservices.adobe.com/dc-integration-creation-app-cdn/main.html?api=pdf-embed-api';
 			ob_start();
@@ -491,8 +692,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		}
 
 		/** The preview of a Pro template on the free plugin: its cover, a live demo and pricing. */
-		private static function pro_card(array $design, $title, $demo_url = '') {
-			$cover = self::preview_image((string) ($design['cover'] ?? ''));
+		private static function pro_card($thumb, $title, $demo_url = '') {
+			$cover = self::local_thumb($thumb);
 			ob_start();
 			?>
 			<div class="pdfp-template-adobe pdfp-template-pro">
@@ -504,8 +705,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					<p class="pdfp-template-adobe__title"><?php esc_html_e('This design is part of PDF Poster Pro', 'pdf-poster'); ?></p>
 					<p><?php esc_html_e('See it working on our website first. Upgrade to Pro to import it here, along with every other Pro template.', 'pdf-poster'); ?></p>
 					<p class="pdfp-template-adobe__actions">
-						<a class="pdfp-template-adobe__btn" href="<?php echo esc_url('' !== $demo_url ? $demo_url : self::demo_url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See the live demo', 'pdf-poster'); ?></a>
-						<a class="pdfp-template-adobe__link" href="<?php echo esc_url(Utils::pricing_url()); ?>" target="_blank" rel="noopener"><?php esc_html_e('See pricing', 'pdf-poster'); ?></a>
+						<a class="pdfp-template-adobe__btn" href="<?php echo esc_url('' !== $demo_url ? $demo_url : self::demo_url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Live Demo', 'pdf-poster'); ?></a>
+						<a class="pdfp-template-adobe__link" href="<?php echo esc_url(Utils::pricing_url()); ?>" target="_blank" rel="noopener"><?php esc_html_e('Upgrade to Pro', 'pdf-poster'); ?></a>
 					</p>
 				</div>
 			</div>
@@ -515,15 +716,16 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		/** This site's copy of a template's sample PDF ('' when it has none and cannot make one). */
 		private static function local_copy($source) {
-			return class_exists('PDFPro\Rest\PDFP_RemoteProxy') ? (string) \PDFPro\Rest\PDFP_RemoteProxy::copy_url($source) : '';
+			$local = self::local_sample($source);
+			return '' !== $local ? $local : (string) RemoteProxy::copy_url($source);
 		}
 
-		/** Pre-fetch a template's sample PDF on hover so the preview is ready. */
+		/** Remember whether this user wants the Templates popup when they click Add New PDF. */
 		public function ajax_skip_on_new() {
-			if (!self::allowed()) {
+			if (!check_ajax_referer(self::NONCE, 'nonce', false) || !self::enabled()) {
 				wp_send_json_error(null, 403);
 			}
-			$skip = !empty($_POST['skip']) && '0' !== $_POST['skip']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- a flag
+			$skip = isset($_POST['skip']) && !in_array(sanitize_key(wp_unslash($_POST['skip'])), array('', '0'), true);
 			if ($skip) {
 				update_user_meta(get_current_user_id(), self::SKIP_ON_NEW_META, '1');
 			} else {
@@ -532,18 +734,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			wp_send_json_success(array('skip' => $skip));
 		}
 
-		public function ajax_warm() {
-			if (!self::allowed()) {
-				wp_send_json_error(null, 403);
-			}
-			$id = isset($_POST['id']) ? sanitize_text_field(wp_unslash($_POST['id'])) : '';
-			$template = self::find($id);
-			$source = is_array($template['design'] ?? null) ? (string) ($template['design']['source'] ?? '') : '';
-			wp_send_json_success(array('ready' => '' !== $source && '' !== self::local_copy($source)));
-		}
-
 		public function ajax_import() {
-			if (!self::allowed()) {
+			if (!check_ajax_referer(self::NONCE, 'nonce', false) || !self::enabled()) {
 				wp_send_json_error(array('message' => __('You are not allowed to do this.', 'pdf-poster')), 403);
 			}
 
@@ -552,20 +744,22 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			if (!$template || !is_array($template['design'] ?? null)) {
 				wp_send_json_error(array('message' => __('That template is no longer available.', 'pdf-poster')), 404);
 			}
-			if ('pro' === ($template['plan'] ?? '') && !self::is_premium()) {
-				wp_send_json_error(array('message' => __('This template needs PDF Poster Pro.', 'pdf-poster'), 'pro' => true), 403);
-			}
 
 			$design = $template['design'];
+			// The poster gets this site's own copy of the sample PDF, never a link to the template site.
+			$source = self::local_sample((string) ($design['source'] ?? ''), true);
 			$transfer = new PDFP_SettingsTransfer();
 			$result = $transfer->apply(array(
 				'format' => PDFP_SettingsTransfer::FORMAT,
 				'title' => (string) ($design['title'] ?? $template['title'] ?? ''),
-				'source' => (string) ($design['source'] ?? ''),
+				'source' => $source,
 				'settings' => self::without_sample_popup_image((array) ($design['settings'] ?? array()), (string) ($design['cover'] ?? '')),
 			), 0, true);
 			if (is_wp_error($result)) {
 				wp_send_json_error(array('message' => $result->get_error_message()));
+			}
+			if ('' === $source) {
+				$result['redirect'] = add_query_arg('pdfp_imported', 'no-pdf', $result['redirect']);
 			}
 
 			wp_send_json_success($result);
@@ -583,13 +777,14 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			// phpcs:enable
 
 			$template = self::find($id);
-			if (!wp_verify_nonce($nonce, self::PREVIEW_NONCE) || !self::enabled() || !$template || !is_array($template['design'] ?? null)) {
+			$is_pro = $template && 'pro' === ($template['plan'] ?? '');
+			if (!wp_verify_nonce($nonce, self::PREVIEW_NONCE) || !self::enabled() || !$template || (!$is_pro && !is_array($template['design'] ?? null))) {
 				status_header(403);
 				nocache_headers();
 				wp_die(esc_html__('This preview is not available. Reload the page and try again.', 'pdf-poster'), '', array('response' => 403));
 			}
 
-			$design = $template['design'];
+			$design = is_array($template['design'] ?? null) ? $template['design'] : array();
 			$settings = (array) ($design['settings'] ?? array());
 			if (!empty($design['source'])) {
 				$settings['source'] = (string) $design['source'];
@@ -607,16 +802,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					}
 				}
 			}
-			if (!empty($settings['watermark_image'])) {
-				$wm = $settings['watermark_image'];
-				$local = self::preview_image(is_array($wm) ? (string) ($wm['url'] ?? '') : (string) $wm);
-				if ('' !== $local) {
-					$settings['watermark_image'] = $local;
-				}
-			}
-			if (!empty($settings['watermark_audience'])) {
-				$settings['watermark_audience'] = 'everyone';
-			}
 
 			$meta = function ($key, $default = null, $is_boolean = false) use ($settings) {
 				if (isset($settings[$key])) {
@@ -624,7 +809,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 				}
 				return $default;
 			};
-			$cover = self::preview_image((string) ($design['cover'] ?? ''));
+			$cover = self::local_cover((string) ($design['cover'] ?? ''), true);
 			if ('' !== $cover) {
 				add_filter('pdfp_block_cover', function ($found) use ($cover) {
 					return $found ? $found : array('src' => $cover);
@@ -635,15 +820,41 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			$block['attrs']['trackingEnabled'] = false;
 
 			Assets::enqueue_viewer_assets();
-			$is_locked = 'pro' === ($template['plan'] ?? '') && !self::is_premium();
-			if ($is_locked) {
-				$html = self::pro_card($design, (string) ($template['title'] ?? ''), self::demo_url($template));
+			if ($is_pro) {
+				$html = self::pro_card((string) ($template['thumb'] ?? ''), (string) ($template['title'] ?? ''), self::demo_url($template));
 			} elseif ('adobe' === ($settings['viewer'] ?? '') && !self::adobe_ready()) {
 				$html = self::adobe_key_card($design, (string) ($template['title'] ?? ''));
 			} else {
 				$html = render_block($block);
 			}
 
+			// The document's own layout, through WordPress's inline-style API.
+			wp_register_style('pdfp-template-preview', false, array(), PDFPRO_VER);
+			wp_add_inline_style('pdfp-template-preview', '
+				html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+				html, body { overflow-x: hidden !important; }
+				html { margin-top: 0 !important; }
+				/* Centred in the frame: a template that is only a button or a cover sits in the
+				   middle, not at the top; a full viewer fills the height as before. */
+				.pdfp-template-preview { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; padding: 24px; max-width: 100%; }
+				.pdfp-template-preview > * { flex: none; width: 100%; }
+				/* A cover picture that cannot load: a clean stand-in instead of a broken image. */
+				.pdfp-template-nocover { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 150px; height: 200px; padding: 12px; box-sizing: border-box; border: 1px solid #d8dde6; background: #f7f8fb; color: #3b4352; font: 600 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-align: center; cursor: pointer; vertical-align: middle; }
+				.pdfp-template-nocover svg { color: #1d5bd8; }
+				.pdfp-template-adobe { display: flex; align-items: center; justify-content: center; gap: 32px; flex-wrap: wrap; max-width: 760px; margin: 0 auto; font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #3b4352; }
+				.pdfp-template-adobe__cover { display: block; width: 220px; max-width: 60vw; height: auto; border: 1px solid #d8dde6; box-shadow: 0 10px 30px rgba(16, 24, 40, .12); }
+				.pdfp-template-adobe__text { flex: 1 1 280px; max-width: 420px; }
+				.pdfp-template-adobe__text p { margin: 0 0 12px; }
+				.pdfp-template-adobe__eyebrow { display: inline-block; margin-bottom: 10px !important; padding: 2px 8px; background: #1d5bd8; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+				.pdfp-template-adobe__title { font-size: 18px; font-weight: 700; color: #141a26; }
+				.pdfp-template-adobe__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 18px !important; }
+				.pdfp-template-adobe__btn { display: inline-flex; align-items: center; height: 38px; padding: 0 18px; background: #1d5bd8; color: #fff !important; font-weight: 700; text-decoration: none; }
+				.pdfp-template-adobe__btn:hover { background: #174bb4; }
+				.pdfp-template-adobe__link { color: #1d5bd8 !important; font-weight: 600; }
+			');
+			wp_enqueue_style('pdfp-template-preview');
+			// Stand-in covers, fit-to-frame and Escape handling for this document; footer, after the viewer.
+			wp_enqueue_script('pdfp-template-preview', PDFPRO_PLUGIN_DIR . 'assets/admin/js/template-preview.js', array(), PDFPRO_VER, true);
 			show_admin_bar(false);
 			add_filter('show_admin_bar', '__return_false');
 			nocache_headers();
@@ -656,110 +867,12 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="robots" content="noindex,nofollow">
 	<?php wp_head(); ?>
-	<style>
-		html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-		html, body { overflow-x: hidden !important; }
-		html { margin-top: 0 !important; }
-		/* Centred in the frame: a template that is only a button or a cover sits in the
-		   middle, not at the top; a full viewer fills the height as before. */
-		.pdfp-template-preview { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; padding: 24px; max-width: 100%; }
-		.pdfp-template-preview > * { flex: none; width: 100%; }
-		/* A cover picture that cannot load: a clean stand-in instead of a broken image. */
-		.pdfp-template-nocover { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 150px; height: 200px; padding: 12px; box-sizing: border-box; border: 1px solid #d8dde6; background: #f7f8fb; color: #3b4352; font: 600 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-align: center; cursor: pointer; vertical-align: middle; }
-		.pdfp-template-nocover svg { color: #1d5bd8; }
-		.pdfp-template-adobe { display: flex; align-items: center; justify-content: center; gap: 32px; flex-wrap: wrap; max-width: 760px; margin: 0 auto; font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #3b4352; }
-		.pdfp-template-adobe__cover { display: block; width: 220px; max-width: 60vw; height: auto; border: 1px solid #d8dde6; box-shadow: 0 10px 30px rgba(16, 24, 40, .12); }
-		.pdfp-template-adobe__text { flex: 1 1 280px; max-width: 420px; }
-		.pdfp-template-adobe__text p { margin: 0 0 12px; }
-		.pdfp-template-adobe__eyebrow { display: inline-block; margin-bottom: 10px !important; padding: 2px 8px; background: #1d5bd8; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-		.pdfp-template-adobe__title { font-size: 18px; font-weight: 700; color: #141a26; }
-		.pdfp-template-adobe__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 18px !important; }
-		.pdfp-template-adobe__btn { display: inline-flex; align-items: center; height: 38px; padding: 0 18px; background: #1d5bd8; color: #fff !important; font-weight: 700; text-decoration: none; }
-		.pdfp-template-adobe__btn:hover { background: #174bb4; }
-		.pdfp-template-adobe__link { color: #1d5bd8 !important; font-weight: 600; }
-	</style>
 </head>
 <body class="pdfp-template-preview-document">
 	<div class="pdfp-template-preview">
 		<?php echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- block markup, escaped in render.php. ?>
 	</div>
 	<?php wp_footer(); ?>
-	<script>
-	(function () {
-		// Swap a cover picture that fails to load for a stand-in the visitor can still click.
-		function standIn(img) {
-			if (img.getAttribute('data-pdfp-nocover')) return;
-			img.setAttribute('data-pdfp-nocover', '1');
-			var box = document.createElement('span');
-			box.className = 'pdfp-template-nocover';
-			box.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 2H6a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></svg>';
-			box.appendChild(document.createTextNode(img.alt || 'PDF'));
-			img.style.display = 'none';
-			img.parentNode.insertBefore(box, img);
-			box.addEventListener('click', function () { img.click(); });
-		}
-		function check(img) {
-			if (img.getAttribute('data-pdfp-checked')) return;
-			img.setAttribute('data-pdfp-checked', '1');
-			if (img.complete && !img.naturalWidth && img.getAttribute('src')) standIn(img);
-			else img.addEventListener('error', function () { standIn(img); });
-		}
-		function scan() {
-			Array.prototype.forEach.call(document.querySelectorAll('.pdfp-template-preview img'), check);
-		}
-		scan();
-		window.addEventListener('load', scan);
-		new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
-	})();
-	(function () {
-		// Fit the frame it is shown in, with no scrollbar and no reload: anything taller
-		// than the frame (buttons above the viewer, a slow PDF settling) is shrunk to fit.
-		var root = document.documentElement;
-		var box = document.querySelector('.pdfp-template-preview');
-		var parentWin = window.parent !== window ? window.parent : null;
-		var settleMs = 1500, loadedAt = 0, timer = null, zoom = 1, naturalOver = 0;
-
-		function over() { return root.scrollHeight - window.innerHeight; }
-		// Never reloads: whatever still does not fit is shrunk to fit at once. The
-		// popup is told how much that was, so the next preview asks for less height.
-		function squeeze() {
-			if (!box) return;
-			var natural = root.scrollHeight / zoom;
-			naturalOver = Math.round(natural - window.innerHeight);
-			if (naturalOver <= 0) {
-				if (zoom !== 1) { zoom = 1; box.style.zoom = ''; }
-				return;
-			}
-			root.style.overflowY = 'hidden';
-			if (naturalOver <= 16) return;
-			var next = Math.max(0.5, Math.floor((window.innerHeight / natural) * 1000) / 1000);
-			if (Math.abs(next - zoom) > 0.002) { zoom = next; box.style.zoom = zoom; }
-		}
-		function tell() {
-			if (parentWin) parentWin.postMessage({ pdfpTpl: 'fit', over: naturalOver, final: true }, '*');
-		}
-		window.addEventListener('load', function () {
-			loadedAt = Date.now();
-			squeeze();
-			setTimeout(squeeze, 250);
-			setTimeout(function () { squeeze(); tell(); }, settleMs);
-		});
-		if (window.ResizeObserver && box) {
-			new ResizeObserver(function () {
-				clearTimeout(timer);
-				timer = setTimeout(squeeze, 120);
-			}).observe(box);
-		}
-
-		// Escape: an open lightbox closes first, then the popup steps back.
-		document.addEventListener('keydown', function (e) {
-			if (e.key !== 'Escape' || document.fullscreenElement) return;
-			var lightbox = document.querySelector('.pdfp_fullscreen_opened');
-			if (lightbox) lightbox.classList.remove('pdfp_fullscreen_opened');
-			else if (parentWin) parentWin.postMessage({ pdfpTpl: 'escape' }, '*');
-		});
-	})();
-	</script>
 </body>
 </html>
 			<?php

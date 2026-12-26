@@ -56,6 +56,31 @@ Object.defineProperty(window, "PDFViewerApplicationOptions", {
 document.addEventListener("DOMContentLoaded", function () {
   const parseURL = parseURLParams(location.href);
 
+  // Narrow embeds (phones): when the toolbar's buttons don't fit on one line, move the
+  // right-hand group to a second row (.pdfpTwoRow in viewer.css). Measured rather than a
+  // media query, because the width needed depends on which buttons are enabled, the page
+  // count and the language.
+  (function pdfpToolbarFit() {
+    const outer = document.getElementById("outerContainer");
+    const bar = document.getElementById("toolbarViewer");
+    if (!outer || !bar || typeof ResizeObserver !== "function") return;
+
+    const TOOLBAR_PADDING = 3;
+    const fit = () => {
+      // Measure the one-row layout; nothing paints before the class is settled.
+      outer.classList.remove("pdfpTwoRow");
+      if (!bar.clientWidth) return; // toolbar hidden (raw mode)
+      const needed = Array.from(bar.children).reduce((sum, group) => sum + group.getBoundingClientRect().width, 0);
+      outer.classList.toggle("pdfpTwoRow", Math.floor(needed) + TOOLBAR_PADDING > bar.clientWidth);
+    };
+
+    const observer = new ResizeObserver(fit);
+    observer.observe(bar);
+    const numPages = document.getElementById("numPages");
+    if (numPages) observer.observe(numPages); // "of 120" arrives after the PDF loads
+    fit();
+  })();
+
   // Keyboard navigation: Left/Right arrows -> previous/next page.
   // Opt-in via the keyboardnav URL param. Kept fully separate from the
   // content-protection keydown handler further below.
@@ -146,15 +171,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }, 3000);
 
+  // The sidebar always starts closed; visitors can still open it from the toolbar.
   if (sidebarToggle) {
-    const shouldOpen = parseURL.open === "true";
     const interval = setInterval(() => {
       if (window.PDFViewerApplication.pdfSidebar.isInitialEventDispatched) {
-        if (shouldOpen) {
-          window.PDFViewerApplication.pdfSidebar.open();
-        } else {
-          window.PDFViewerApplication.pdfSidebar.close();
-        }
+        window.PDFViewerApplication.pdfSidebar.close();
         clearInterval(interval);
       }
     }, 300);
@@ -220,21 +241,10 @@ document.addEventListener("DOMContentLoaded", function () {
     var DENSITY = { sparse: 1.9, normal: 1.4, dense: 1.08 };
     var ANGLE = { diagonal: -45, steep: -65, flat: 0, upright: -90 };
     var AVG_ADVANCE = 0.62;
-    var IMAGE_RATIO = 0.32;
     var THEMES = {
-      confidential: { types: ["text"], markType: "text", coverage: "normal", angle: "diagonal", strength: "subtle", size: "medium", color: "#808080", weight: 700, tracking: 2, position: "center" },
-      draft: { types: ["text"], markType: "text", coverage: "off", angle: "diagonal", strength: "strong", size: "large", color: "#AF4A3D", weight: 700, tracking: 3, position: "center", outline: true },
-      wash: { types: ["text"], markType: "text", coverage: "dense", angle: "diagonal", strength: "faint", size: "small", color: "#808080", weight: 700, tracking: 1, position: "center" },
-      "brand-corner": { types: ["image"], markType: "image", coverage: "off", angle: "flat", strength: "solid", size: "small", imageStyle: "original", position: "bottom right" },
-      "logo-wash": { types: ["image"], markType: "image", coverage: "normal", angle: "diagonal", strength: "faint", size: "medium", imageStyle: "grayscale", position: "center" },
-      "logo-caption": { types: ["both"], markType: "both", coverage: "off", angle: "diagonal", strength: "subtle", size: "large", imageStyle: "original", color: "#808080", weight: 600, tracking: 2, position: "center" },
-      custom: { types: ["text", "image", "both"], coverage: "normal", angle: "diagonal", strength: "subtle", size: "medium", color: "#808080", imageStyle: "grayscale", weight: 700, tracking: 2, position: "center" }
-    };
-    var FILTERS = {
-      original: null,
-      grayscale: '<filter id="f"><feColorMatrix type="saturate" values="0"/></filter>',
-      white: '<filter id="f"><feFlood flood-color="#ffffff" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter>',
-      black: '<filter id="f"><feFlood flood-color="#16181F" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter>'
+      confidential: { coverage: "normal", angle: "diagonal", strength: "subtle", size: "medium", color: "#808080", weight: 700, tracking: 2, position: "center" },
+      draft: { coverage: "off", angle: "diagonal", strength: "strong", size: "large", color: "#AF4A3D", weight: 700, tracking: 3, position: "center", outline: true },
+      wash: { coverage: "dense", angle: "diagonal", strength: "faint", size: "small", color: "#808080", weight: 700, tracking: 1, position: "center" }
     };
 
     function decodeParam(raw) {
@@ -293,92 +303,20 @@ document.addEventListener("DOMContentLoaded", function () {
       "@media print{.pdfp-wm{display:none;}}";
     document.head.appendChild(style);
 
-    // Only http(s), protocol-relative, site-relative or data:image URLs reach the
-    // SVG href. Mirrors safeImageUrl() in watermarkSVG.js.
-    function safeImageUrl(url) {
-      var u = String(url == null ? "" : url).trim();
-      if (!u) return "";
-      if (/^(https?:)?\/\//i.test(u)) return u;
-      if (/^\//.test(u)) return u;
-      if (/^data:image\//i.test(u)) return u;
-      return "";
-    }
-
-    /**
-     * Logo inlining. The mark is applied as a CSS background-image, and an SVG loaded
-     * that way cannot fetch anything -- so an <image href="http://..."> paints nothing.
-     * The logo has to be embedded as a data URI first. Mirrors ensureInlinedImage() in
-     * watermarkSVG.js.
-     */
-    var MAX_INLINE_BYTES = 300 * 1024;
-    var logoCache = {};
-    var logoPending = {};
-
-    function inlinedLogo(url) {
-      var clean = safeImageUrl(url);
-      if (!clean) return null;
-      if (clean.indexOf("data:") === 0) return clean;
-      var v = logoCache[clean];
-      return v ? v : null;
-    }
-
-    function ensureLogo(url, onReady) {
-      var clean = safeImageUrl(url);
-      if (!clean || clean.indexOf("data:") === 0) return;
-      if (Object.prototype.hasOwnProperty.call(logoCache, clean)) return;
-      if (logoPending[clean]) { if (onReady) logoPending[clean].push(onReady); return; }
-      logoPending[clean] = onReady ? [onReady] : [];
-
-      var done = function (value) {
-        logoCache[clean] = value;
-        var waiting = logoPending[clean] || [];
-        delete logoPending[clean];
-        if (value) waiting.forEach(function (fn) { try { fn(value); } catch (e) {} });
-      };
-
-      fetch(clean, { credentials: "same-origin" })
-        .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.blob(); })
-        .then(function (blob) {
-          if (blob.size > MAX_INLINE_BYTES) throw new Error("too large");
-          return new Promise(function (resolve, reject) {
-            var fr = new FileReader();
-            fr.onload = function () { resolve(String(fr.result)); };
-            fr.onerror = function () { reject(new Error("read failed")); };
-            fr.readAsDataURL(blob);
-          });
-        })
-        .then(done)
-        .catch(function (err) {
-          console.warn("PDF Poster: could not embed the watermark logo (" + err.message + ").");
-          done(false);
-        });
-    }
-
     function resolve() {
       var theme = THEMES[cfg.theme] || THEMES.confidential;
       var r = {};
       for (var k in theme) r[k] = theme[k];
-      // Mark type is the user's under every theme; the look belongs to the theme
-      // unless the theme is Custom. Mirrors THEME_OWNED in watermarkSVG.js -- keep
-      // the two lists in step.
-      if (cfg.markType !== undefined && cfg.markType !== "" && cfg.markType !== null) r.markType = cfg.markType;
-      if (cfg.theme === "custom") {
-        ["coverage", "angle", "strength", "size", "color", "imageStyle", "position", "outline"].forEach(function (key) {
-          if (cfg[key] !== undefined && cfg[key] !== "" && cfg[key] !== null) r[key] = cfg[key];
-        });
-      }
-      if ((theme.types || []).indexOf(r.markType) === -1) r.markType = theme.markType || "text";
       r.opacity = (STRENGTH[r.strength] || 15) / 100;
       r.deg = ANGLE[r.angle] !== undefined ? ANGLE[r.angle] : -45;
       if (r.size === "fit") r.coverage = "off";
-      if (r.markType !== "text" && !inlinedLogo(cfg.image)) r.markType = r.markType === "both" ? "text" : "none";
       // No dark-mode colour lift here, unlike the wrapper: the theme param only
       // themes the pdf.js chrome, while the mark sits on the PDF's own page --
       // which is usually white even when the toolbar is dark.
       // Same rule as watermarkBlend() in components/Common/watermarkSVG.js -- keep
       // them in step, or one design looks different in PDF.js and in dFlip.
       r.contrast = !!r.outline || r.opacity > 0.35;
-      r.blend = r.imageStyle === "white" || r.contrast ? "normal" : "multiply";
+      r.blend = r.contrast ? "normal" : "multiply";
       return r;
     }
 
@@ -397,19 +335,9 @@ document.addEventListener("DOMContentLoaded", function () {
       var targetW = r.size === "fit" ? (nearFlat ? pageW * 0.95 : diag * 0.95) : pageW * frac;
       var tracking = r.tracking != null ? r.tracking : 2;
       var chars = Math.max(1, String(text || "").length);
-      var fontSize = 0, markW = 0, markH = 0;
-
-      if (r.markType !== "image") {
-        fontSize = Math.max(6, (targetW - (chars - 1) * tracking) / (chars * AVG_ADVANCE));
-        markW = targetW;
-        markH = fontSize * 1.2;
-      }
-      if (r.markType !== "text") {
-        var imgW = r.markType === "both" ? targetW * 0.55 : targetW;
-        var imgH = imgW * IMAGE_RATIO;
-        if (r.markType === "both") { markW = Math.max(markW, imgW); markH = imgH + fontSize * 0.55 + markH; }
-        else { markW = imgW; markH = imgH; }
-      }
+      var fontSize = Math.max(6, (targetW - (chars - 1) * tracking) / (chars * AVG_ADVANCE));
+      var markW = targetW;
+      var markH = fontSize * 1.2;
 
       var rad = (Math.abs(r.deg) * Math.PI) / 180;
       var bw = Math.abs(markW * Math.cos(rad)) + Math.abs(markH * Math.sin(rad));
@@ -455,45 +383,24 @@ document.addEventListener("DOMContentLoaded", function () {
           .replace(/\s{2,}/g, " ").replace(/^[\s\u00b7|,\-\u2013\u2014]+|[\s\u00b7|,\-\u2013\u2014]+$/g, "");
       }
 
-      var imageUrl = r.markType !== "text" ? inlinedLogo(cfg.image) : null;
-      var hasText = r.markType !== "image" && String(text).trim() !== "";
-      var hasImage = !!imageUrl;
-      if (!hasText && !hasImage) return null;
+      if (String(text).trim() === "") return null;
 
-      var m = measure(r, hasText ? text : "", w, h);
+      var m = measure(r, text, w, h);
       var tw = m.tileW, th = m.tileH, fs = m.fontSize;
-      var body = "", defs = "";
-      var imgH = hasImage ? (r.markType === "both" ? m.markW * 0.55 : m.markW) * IMAGE_RATIO : 0;
 
-      if (hasImage) {
-        var iw = r.markType === "both" ? m.markW * 0.55 : m.markW;
-        var icy = r.markType === "both" ? th / 2 - (m.markH / 2 - imgH / 2) : th / 2;
-        var flt = FILTERS[r.imageStyle];
-        if (flt) defs += flt;
-        body += '<image x="' + (tw / 2 - iw / 2).toFixed(2) + '" y="' + (icy - imgH / 2).toFixed(2) +
-          '" width="' + iw.toFixed(2) + '" height="' + imgH.toFixed(2) + '"' + (flt ? ' filter="url(#f)"' : "") +
-          ' preserveAspectRatio="xMidYMid meet" href="' + esc(imageUrl) + '"/>';
-      }
-
-      if (hasText) {
-        var ty = r.markType === "both" ? th / 2 + (m.markH / 2 - fs * 0.6) : th / 2;
-        // Drawn verbatim: the mark is the text the user typed, in the case they typed it.
-        var val = String(text);
-        var stroke = r.contrast
-          ? ' stroke="#ffffff" stroke-width="' + Math.max(1, fs * 0.03).toFixed(2) + '" paint-order="stroke"'
-          : "";
-        body += '<text x="' + (tw / 2).toFixed(2) + '" y="' + ty.toFixed(2) + '" fill="' + esc(r.color || "#808080") +
-          '" font-family="Helvetica,Arial,sans-serif" font-size="' + fs.toFixed(2) + '" font-weight="' + (r.weight || 700) +
-          '" letter-spacing="' + (r.tracking != null ? r.tracking : 2) + '" text-anchor="middle" dominant-baseline="middle"' +
-          stroke + ">" + esc(val) + "</text>";
-      }
-
-      if (!body) return null;
+      // Drawn verbatim: the mark is the text the user typed, in the case they typed it.
+      var stroke = r.contrast
+        ? ' stroke="#ffffff" stroke-width="' + Math.max(1, fs * 0.03).toFixed(2) + '" paint-order="stroke"'
+        : "";
+      var body = '<text x="' + (tw / 2).toFixed(2) + '" y="' + (th / 2).toFixed(2) + '" fill="' + esc(r.color || "#808080") +
+        '" font-family="Helvetica,Arial,sans-serif" font-size="' + fs.toFixed(2) + '" font-weight="' + (r.weight || 700) +
+        '" letter-spacing="' + (r.tracking != null ? r.tracking : 2) + '" text-anchor="middle" dominant-baseline="middle"' +
+        stroke + ">" + esc(String(text)) + "</text>";
 
       // overflow:visible so a mark wider than its tile bleeds instead of being clipped
       // into fragments of letters.
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' +
-        tw.toFixed(2) + '" height="' + th.toFixed(2) + '" overflow="visible">' + (defs ? "<defs>" + defs + "</defs>" : "") +
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+        tw.toFixed(2) + '" height="' + th.toFixed(2) + '" overflow="visible">' +
         '<g transform="rotate(' + r.deg + " " + (tw / 2).toFixed(2) + " " + (th / 2).toFixed(2) + ')">' + body + "</g></svg>";
 
       return { url: 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")', tiled: m.tiled, tw: tw, th: th };
@@ -501,17 +408,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function mark(pageDiv, page, total) {
       if (!pageDiv || visitorPending) return;
-      // Fetch the logo the first time a page needs it, then repaint every page.
-      if (cfg.image && (cfg.markType || "text") !== "text" && !inlinedLogo(cfg.image)) {
-        ensureLogo(cfg.image, function () { sweep(); });
-      }
       // A page that hasn't been laid out yet has no box to measure, which would
       // build a zero-sized SVG. Skip it; the next sweep picks it up.
       if (!pageDiv.clientWidth || !pageDiv.clientHeight) return;
       var r = resolve();
       var layer = pageDiv.querySelector(":scope > .pdfp-wm");
 
-      if (r.markType === "none" || !inScope(page, total)) {
+      if (!inScope(page, total)) {
         if (layer) layer.remove();
         return;
       }
@@ -572,29 +475,6 @@ document.addEventListener("DOMContentLoaded", function () {
         sweep();
       });
 
-      // Tamper restore: put the layer back if it's deleted, and re-assert it if the
-      // computed style was overridden (which a childList observer can't see).
-      if (cfg.lock) {
-        new MutationObserver(function (records) {
-          for (var i = 0; i < records.length; i++) {
-            var removed = records[i].removedNodes;
-            for (var j = 0; j < removed.length; j++) {
-              if (removed[j].nodeType === 1 && removed[j].classList && removed[j].classList.contains("pdfp-wm")) {
-                sweep();
-                return;
-              }
-            }
-          }
-        }).observe(document.getElementById("viewer") || document.body, { childList: true, subtree: true });
-
-        setInterval(function () {
-          document.querySelectorAll("#viewer .page > .pdfp-wm").forEach(function (el) {
-            var cs = getComputedStyle(el);
-            if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) el.remove();
-          });
-          sweep();
-        }, 2000);
-      }
     }, 100);
   })();
 

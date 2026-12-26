@@ -5,15 +5,36 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $pdfp_attributes = $attributes;
-$pdfp_attributes['isPremium'] = false;
 
 if (array_key_exists('adobeEmbedder', $pdfp_attributes)) {
     $pdfp_attributes['adobeEmbedder'] = \PDFPro\Helper\PDFP_Functions::pdfp_resolve_viewer($pdfp_attributes['adobeEmbedder']);
 }
 
 if (in_array(($pdfp_attributes['adobeEmbedder'] ?? ''), array('flipbook', 'slider'), true)) {
-    wp_enqueue_script('dflip-script');
-    wp_enqueue_style('dflip-style');
+    wp_enqueue_script('pdfp-dflip');
+    wp_enqueue_style('pdfp-dflip-style');
+}
+
+// Size and alignment reach inline styles and the viewer's data: keep only valid CSS values.
+$pdfp_attributes['height'] = \PDFPro\Helper\PDFP_Functions::pdfp_css_sizes($pdfp_attributes['height'] ?? '', array('desktop' => '840px', 'tablet' => '700px', 'mobile' => '500px'));
+$pdfp_attributes['width'] = \PDFPro\Helper\PDFP_Functions::pdfp_css_sizes($pdfp_attributes['width'] ?? '', array('desktop' => '100%', 'tablet' => '100%', 'mobile' => '100%'));
+$pdfp_attributes['alignment'] = \PDFPro\Helper\PDFP_Functions::pdfp_text_align($pdfp_attributes['alignment'] ?? 'left');
+
+// So do the button colours, padding and popup sizes. Only this output is cleaned; the saved block stays as it is.
+foreach (array('btnStyles', 'popupBtnStyle') as $pdfp_style_key) {
+    if (isset($pdfp_attributes[$pdfp_style_key])) {
+        $pdfp_attributes[$pdfp_style_key] = \PDFPro\Helper\PDFP_Functions::pdfp_button_style($pdfp_attributes[$pdfp_style_key]);
+    }
+}
+if (isset($pdfp_attributes['popupOptions'])) {
+    $pdfp_attributes['popupOptions'] = (array) $pdfp_attributes['popupOptions'];
+    if (isset($pdfp_attributes['popupOptions']['btnStyle'])) {
+        $pdfp_attributes['popupOptions']['btnStyle'] = \PDFPro\Helper\PDFP_Functions::pdfp_button_style($pdfp_attributes['popupOptions']['btnStyle']);
+    }
+    foreach (array('imageHeight', 'imageWidth') as $pdfp_style_key) {
+        $pdfp_attributes['popupOptions'][$pdfp_style_key] = \PDFPro\Helper\PDFP_Functions::pdfp_css_size($pdfp_attributes['popupOptions'][$pdfp_style_key] ?? '');
+    }
+    $pdfp_attributes['popupOptions']['triggerAlignment'] = \PDFPro\Helper\PDFP_Functions::pdfp_text_align($pdfp_attributes['popupOptions']['triggerAlignment'] ?? '', '');
 }
 
 $pdfp_id = wp_unique_id('block-');
@@ -51,16 +72,15 @@ $pdfp_has_images = in_array(($pdfp_attributes['adobeEmbedder'] ?? ''), array('fl
     && count(array_filter((array) ($pdfp_attributes['flipbookImages'] ?? array()))) > 0;
 if ('' === trim((string) $pdfp_attributes['file']) && !$pdfp_has_images) {
     $pdfp_empty_w = $pdfp_attributes['width'] ?? '100%';
-    echo \PDFPro\Helper\PDFP_Functions::pdfp_empty_state( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-        !empty($pdfp_attributes['posterId']) ? 'poster' : 'block',
-        array(
-            'width' => is_array($pdfp_empty_w) ? ($pdfp_empty_w['desktop'] ?? '100%') : (string) $pdfp_empty_w,
-            'theme' => $pdfp_attributes['themeMode'] ?? 'light',
-            'poster_id' => $pdfp_attributes['posterId'] ?? 0,
-            'align' => $pdfp_align !== '' ? $pdfp_align : 'none',
-            'class' => $pdfp_class_name,
-        )
+    $pdfp_empty_context = !empty($pdfp_attributes['posterId']) ? 'poster' : 'block';
+    $pdfp_empty_args = array(
+        'width' => is_array($pdfp_empty_w) ? ($pdfp_empty_w['desktop'] ?? '100%') : (string) $pdfp_empty_w,
+        'theme' => $pdfp_attributes['themeMode'] ?? 'light',
+        'poster_id' => $pdfp_attributes['posterId'] ?? 0,
+        'align' => $pdfp_align !== '' ? $pdfp_align : 'none',
+        'class' => $pdfp_class_name,
     );
+    echo \PDFPro\Helper\PDFP_Functions::pdfp_empty_state($pdfp_empty_context, $pdfp_empty_args); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside pdfp_empty_state().
     return;
 }
 
@@ -80,9 +100,20 @@ if (\PDFPro\Helper\PDFP_Functions::pdfp_tracking_enabled() && ($pdfp_attributes[
     $pdfp_track_origin = (int) get_the_ID();
 }
 
+// A template's sample PDF: visitors get this site's copy and never contact the template site.
+// After the document key above, so existing view counts stay with the same document.
+$pdfp_sample = class_exists('\PDFPro\Admin\PDFP_Templates') ? \PDFPro\Admin\PDFP_Templates::resolve_sample($pdfp_file) : null;
+if ($pdfp_sample) {
+    $pdfp_file = $pdfp_sample[0];
+    $pdfp_attributes['file'] = $pdfp_file;
+    $pdfp_attributes['ownCopyOnly'] = !$pdfp_sample[1];
+    $pdfp_attributes['remoteProxy'] = $pdfp_sample[1] ? '' : \PDFPro\Rest\PDFP_RemoteProxy::proxy_url($pdfp_file);
+}
+
+// The block's own Custom CSS, on a handle named after its content so a repeat prints once.
 $pdfp_block_css = trim((string) ($pdfp_attributes['additional']['CSS'] ?? ''));
 if ('' !== $pdfp_block_css) {
-    echo '<style>' . wp_strip_all_tags($pdfp_block_css) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    echo \PDFPro\Helper\PDFP_Functions::pdfp_inline_style('pdfp-block-css-' . substr(md5($pdfp_block_css), 0, 10), $pdfp_block_css, array('pdfp-public', 'pdfp-pdfposter-style')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core's own style-tag output, tags stripped.
 }
 
 $pdfp_height = $pdfp_attributes['height'] ?? '400px';
@@ -125,8 +156,7 @@ if ($pdfp_is_dropbox) {
     ?>
     <a data-height="<?php echo esc_attr(is_string($pdfp_height) ? $pdfp_height : ($pdfp_height['desktop'] ?? '400px')) ?>" 
        data-width="<?php echo esc_attr(is_string($pdfp_width) ? $pdfp_width : ($pdfp_width['desktop'] ?? '100%')) ?>"
-        href="<?php echo esc_url($pdfp_file) ?>" target="_blank" class="dropbox-embed" rel="noopener noreferrer">Open in new
-        tab</a>
+        href="<?php echo esc_url($pdfp_file) ?>" target="_blank" class="dropbox-embed" rel="noopener noreferrer"><?php esc_html_e('Open in new tab', 'pdf-poster'); ?></a>
     <?php
 } else {
     ?>
@@ -136,7 +166,7 @@ if ($pdfp_is_dropbox) {
         <?php echo $pdfp_is_rtl ? "dir='rtl'" : ''; ?>
         <?php echo $pdfp_theme_attr ? "data-pdfp-theme='" . esc_attr($pdfp_theme_attr) . "'" : ''; ?>
         <?php echo $pdfp_is_watermarked ? "data-pdfp-wm='1'" : ''; ?>
-        <?php echo $pdfp_track_enabled ? "data-pdfp-doc='" . esc_attr($pdfp_track_doc_key) . "' data-pdfp-track='1'" : ''; ?>
+        <?php echo $pdfp_track_enabled ? "data-pdfp-doc='" . esc_attr($pdfp_track_doc_key) . "' data-pdfp-sig='" . esc_attr(\PDFPro\Helper\PDFP_Functions::pdfp_doc_sig($pdfp_track_doc_key)) . "' data-pdfp-track='1'" : ''; ?>
         <?php echo ($pdfp_track_enabled && $pdfp_track_origin) ? "data-pdfp-origin='" . esc_attr($pdfp_track_origin) . "'" : ''; ?>
         style="text-align: <?php echo esc_attr($pdfp_alignment) ?>">
         <?php if ($pdfp_cover_first) {

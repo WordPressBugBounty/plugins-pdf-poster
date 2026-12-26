@@ -38,7 +38,7 @@ if ( ! class_exists( 'PDFPro\Model\PDFP_AjaxCall' ) ) {
     }
 
     public function prepareAjax() {
-        check_ajax_referer('wp_ajax', 'nonce');
+        check_ajax_referer('pdfp_ajax', 'nonce');
 
         if ( isset( $_GET['nonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             $this->params      = array_map( 'sanitize_text_field', wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -52,30 +52,39 @@ if ( ! class_exists( 'PDFPro\Model\PDFP_AjaxCall' ) ) {
         wp_die();
     }
 
+    /** The only models this router may build: request name => class. Nothing else is ever instantiated. */
+    const MODELS = [
+        'Analytics' => 'PDFPro\Model\PDFP_Analytics',
+        'Block'     => 'PDFPro\Model\PDFP_Block',
+    ];
+
+    const METHODS = ['get', 'getBlock', 'totals', 'today', 'documents'];
+
     public function proceedRequest()
     {
         $data   = $this->params;
         $nonce  = $this->isset( $data, 'nonce' );
 
-        $this->requestModel  = sanitize_text_field( $this->isset( $data, 'model', 'Model' ) );
-        $this->requestMethod = sanitize_text_field( $this->isset( $data, 'method', 'invalid' ) );
-        if (!class_exists($this->namespace . $this->requestModel)) {
+        // Who is asking comes first: nothing below runs for anyone else.
+        if (!current_user_can('edit_others_pages') || !wp_verify_nonce($nonce, 'pdfp_ajax')) {
             return $this->invalid();
         }
-        $this->model = $this->namespace . $this->requestModel;
+
+        $this->requestModel  = sanitize_text_field( $this->isset( $data, 'model', '' ) );
+        $this->requestMethod = sanitize_text_field( $this->isset( $data, 'method', '' ) );
+
+        if (!isset(self::MODELS[$this->requestModel]) || !in_array($this->requestMethod, self::METHODS, true)) {
+            return $this->invalid();
+        }
+
+        $this->model = self::MODELS[$this->requestModel];
+        if (!class_exists($this->model) || !method_exists($this->model, $this->requestMethod)) {
+            return $this->invalid();
+        }
         $model = new $this->model();
 
-        $allowed_methods = ['get', 'getBlock', 'totals', 'today', 'documents', 'summary', 'export'];
-
-        if (wp_verify_nonce($nonce, 'wp_ajax') && in_array($this->requestMethod, $allowed_methods) && method_exists($model, $this->requestMethod) && current_user_can('edit_others_pages')) {
-            unset($this->params['method']);
-            unset($this->params['action']);
-            unset($this->params['nonce']);
-            unset($this->params['model']);
-            return $model->{$this->requestMethod}($this->params);
-        } else {
-            return $this->invalid();
-        }
+        unset($this->params['method'], $this->params['action'], $this->params['nonce'], $this->params['model']);
+        return $model->{$this->requestMethod}($this->params);
     }
 
     public function invalid()

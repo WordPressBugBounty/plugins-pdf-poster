@@ -1,9 +1,9 @@
 {
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
-  "name": "meta-box/document-embedder",
+  "name": "pdfp/selector",
   "title": "PDF Poster Selector",
-  "description": "",
+  "description": "Embed a saved PDF Poster by choosing it from a list.",
   "category": "design",
   "icon": "pdf",
   "keywords": [

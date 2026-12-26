@@ -12,11 +12,9 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
 
     class PDFP_Analytics
     {
-        /** All-time totals for one document. */
+        /** Today's counts for one document (editor panel). */
         public function totals($data = array())
         {
-            global $wpdb;
-
             $doc = isset($data['doc']) ? sanitize_text_field($data['doc']) : '';
             $post = isset($data['post']) ? (int) $data['post'] : 0;
             $file = isset($data['file']) ? esc_url_raw($data['file']) : '';
@@ -45,71 +43,18 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
                 );
             }
 
-            $table = Utils::pdfp_stats_table();
-
-            $today = Utils::pdfp_doc_today($doc);
-
             $payload = array(
                 'doc' => $doc,
-                'pro' => Utils::pdfp_analytics_available(),
-                'today' => $today,
+                'today' => Utils::pdfp_doc_today($doc),
                 'firstDay' => Utils::pdfp_first_day($doc),
                 'countingSince' => Utils::pdfp_counting_since_text($doc),
-                'reportUrl' => admin_url(
-                    'edit.php?post_type=pdfposter&page=pdf-poster-analytics'
-                ),
-                'reportDocUrl' => add_query_arg(
-                    'doc',
-                    $doc,
-                    admin_url('edit.php?post_type=pdfposter&page=pdf-poster-analytics')
-                ),
                 'tracking' => Utils::pdfp_tracking_enabled(),
                 'excludeEditors' => Utils::pdfp_excluding_editors(),
+                'keepHistory' => Utils::pdfp_keep_history(),
+                'settingsUrl' => admin_url('edit.php?post_type=pdfposter&page=fpdf-settings#tab=analytics'),
             );
 
-            if (!$payload['pro']) {
-                $payload['history'] = Utils::pdfp_recorded_history($doc);
-
-                return new \WP_REST_Response($payload, 200);
-            }
-
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $row = $wpdb->get_row(
-                $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                    "SELECT SUM(views) AS views,
-                            SUM(downloads) AS downloads,
-                            SUM(prints) AS prints,
-                            MAX(day) AS last_day,
-                            MAX(last_seen) AS last_seen
-                     FROM {$table}
-                     WHERE doc_id = %s",
-                    $doc
-                ),
-                ARRAY_A
-            );
-
-            $spark = Utils::pdfp_doc_series($doc, 14);
-
-            $half = (int) floor(count($spark) / 2);
-            $recent = array_sum(array_slice($spark, $half));
-            $earlier = array_sum(array_slice($spark, 0, $half));
-
-            return new \WP_REST_Response(
-                array_merge($payload, array(
-                    'views' => isset($row['views']) ? (int) $row['views'] : 0,
-                    'downloads' => isset($row['downloads']) ? (int) $row['downloads'] : 0,
-                    'prints' => isset($row['prints']) ? (int) $row['prints'] : 0,
-                    'lastDay' => isset($row['last_day']) ? $row['last_day'] : null,
-                    'lastSeen' => isset($row['last_seen']) ? $row['last_seen'] : null,
-                    'spark' => $spark,
-                    'sparkDays' => 14,
-                    'trend' => $earlier > 0
-                        ? (int) round((($recent - $earlier) / $earlier) * 100)
-                        : null,
-                )),
-                200
-            );
+            return new \WP_REST_Response($payload, 200);
         }
 
         /** Get available documents. */
@@ -146,6 +91,7 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
                 $posters[] = array(
                     'doc' => 'p:' . (int) $post->ID,
                     'title' => $title !== '' ? $title : sprintf(
+                        /* translators: %d: post ID of a PDF Poster that has no title. */
                         __('(no title) · %d', 'pdf-poster'),
                         (int) $post->ID
                     ),
@@ -154,12 +100,16 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
 
             $table = Utils::pdfp_stats_table();
 
-            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $seen = $wpdb->get_col(
-                "SELECT DISTINCT doc_id
-                 FROM {$table}
-                 WHERE doc_id LIKE 'u:%'
-                 LIMIT 500"
+                $wpdb->prepare(
+                    'SELECT DISTINCT doc_id
+                     FROM %i
+                     WHERE doc_id LIKE %s
+                     LIMIT 500',
+                    $table,
+                    $wpdb->esc_like('u:') . '%'
+                )
             );
 
             $keys = array_unique(
@@ -190,11 +140,13 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
                     'doc' => $key,
                     'title' => !empty($origin['title'])
                         ? sprintf(
+                            /* translators: 1: title of the page the PDF is embedded on, 2: short ID of the embedded file. */
                             __('%1$s · %2$s', 'pdf-poster'),
                             $origin['title'],
                             $hash
                         )
                         : sprintf(
+                            /* translators: %s: short ID of a PDF embedded by URL. */
                             __('Embedded file · %s', 'pdf-poster'),
                             $hash
                         ),
@@ -223,18 +175,21 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $rows = $wpdb->get_results(
                 $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                     "SELECT doc_id,
                             MAX(post_id) AS post_id,
                             MAX(origin_post_id) AS origin_post_id,
                             SUM(views) AS views,
                             SUM(downloads) AS downloads
-                     FROM {$table}
-                     WHERE day = %s" . ($doc ? " AND doc_id = %s" : "") . "
+                     FROM %i
+                     WHERE day = %s
+                       AND (%s = '' OR doc_id = %s)
                      GROUP BY doc_id
                      ORDER BY views DESC, downloads DESC
                      LIMIT 20",
-                    $doc ? array($day, $doc) : array($day)
+                    $table,
+                    $day,
+                    (string) $doc,
+                    (string) $doc
                 ),
                 ARRAY_A
             );
@@ -270,6 +225,7 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
 
                 if ($title === '') {
                     $title = sprintf(
+                        /* translators: %s: short ID of a PDF embedded by URL. */
                         __('Embedded file · %s', 'pdf-poster'),
                         substr((string) $row['doc_id'], 2, 6)
                     );
@@ -294,11 +250,8 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
                 );
             }
 
-            $pro = Utils::pdfp_analytics_available();
-
             $payload = array(
                 'day' => $day,
-                'pro' => $pro,
                 'doc' => $doc,
                 'docTitle' => $doc ? $this->doc_title($doc) : null,
                 'totals' => array(
@@ -311,232 +264,11 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
                 'countingSince' => Utils::pdfp_counting_since_text($doc),
                 'tracking' => Utils::pdfp_tracking_enabled(),
                 'excludeEditors' => Utils::pdfp_excluding_editors(),
+                'keepHistory' => Utils::pdfp_keep_history(),
+                'settingsUrl' => admin_url('edit.php?post_type=pdfposter&page=fpdf-settings#tab=analytics'),
             );
-
-            if (!$pro) {
-                $payload['history'] = Utils::pdfp_recorded_history($doc);
-            }
 
             return new \WP_REST_Response($payload, 200);
-        }
-
-        /** Analytics summary. */
-        public function summary($data = array())
-        {
-            if (!Utils::pdfp_analytics_available()) {
-                return new \WP_REST_Response(
-                    array('error' => 'pro_required'),
-                    403
-                );
-            }
-
-            global $wpdb;
-
-            $table = Utils::pdfp_stats_table();
-
-            list($from, $to, $days) = $this->resolve_range($data);
-            $doc = $this->resolve_doc($data);
-
-            $prev_to = gmdate(
-                'Y-m-d',
-                strtotime($from . ' -1 day')
-            );
-
-            $prev_from = gmdate(
-                'Y-m-d',
-                strtotime($prev_to . ' -' . ($days - 1) . ' day')
-            );
-
-            $totals = $this->window_totals($from, $to, $doc);
-            $previous = $this->window_totals($prev_from, $prev_to, $doc);
-
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $rows = $wpdb->get_results(
-                $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                    "SELECT day,
-                            SUM(views) AS views,
-                            SUM(downloads) AS downloads
-                     FROM {$table}
-                     WHERE day BETWEEN %s AND %s" . ($doc ? " AND doc_id = %s" : "") . "
-                     GROUP BY day
-                     ORDER BY day ASC",
-                    $doc ? array($from, $to, $doc) : array($from, $to)
-                ),
-                ARRAY_A
-            );
-
-            $by_day = array();
-
-            foreach ((array) $rows as $row) {
-                $by_day[$row['day']] = array(
-                    'views' => (int) $row['views'],
-                    'downloads' => (int) $row['downloads']
-                );
-            }
-
-            $series = array();
-
-            for ($i = 0; $i < $days; $i++) {
-                $day = gmdate(
-                    'Y-m-d',
-                    strtotime($from . ' +' . $i . ' day')
-                );
-
-                $series[] = array(
-                    'day' => $day,
-                    'views' => isset($by_day[$day])
-                        ? $by_day[$day]['views']
-                        : 0,
-                    'downloads' => isset($by_day[$day])
-                        ? $by_day[$day]['downloads']
-                        : 0,
-                );
-            }
-
-            return new \WP_REST_Response(array(
-                'range' => array(
-                    'from' => $from,
-                    'to' => $to,
-                    'days' => $days
-                ),
-                'firstDay' => Utils::pdfp_first_day($doc),
-                'totals' => $totals,
-                'previous' => array(
-                    'views' => $previous['views'],
-                    'downloads' => $previous['downloads']
-                ),
-                'series' => $series,
-                'docs' => $this->window_docs($from, $to, 20, $doc),
-                'docCount' => $this->window_doc_count($from, $to, $doc),
-                'doc' => $doc,
-                'docTitle' => $doc ? $this->doc_title($doc) : null,
-                'docEditUrl' => ($doc && Utils::pdfp_doc_post_id($doc))
-                    ? get_edit_post_link(Utils::pdfp_doc_post_id($doc), 'raw')
-                    : null,
-                'docOrigin' => ($doc && !Utils::pdfp_doc_post_id($doc))
-                    ? $this->origin_of($this->origin_for_doc($doc), $doc)
-                    : array(),
-                'allUrl' => admin_url(
-                    'edit.php?post_type=pdfposter&page=pdf-poster-analytics'
-                ),
-                'tracking' => Utils::pdfp_tracking_enabled(),
-                'excludeEditors' => Utils::pdfp_excluding_editors(),
-            ), 200);
-        }
-
-        /** Export analytics as CSV. */
-        public function export($data = array())
-        {
-            if (!Utils::pdfp_analytics_available()) {
-                return new \WP_REST_Response(
-                    array('error' => 'pro_required'),
-                    403
-                );
-            }
-
-            list($from, $to, $days) = $this->resolve_range($data);
-            $filter = $this->resolve_doc($data);
-
-            $lines = array();
-
-            $lines[] = $this->csv_row(array(
-                'Document',
-                'Document key',
-                'Views',
-                'Downloads',
-                'Download rate'
-            ));
-
-            foreach ($this->window_docs($from, $to, 500, $filter) as $doc) {
-                $lines[] = $this->csv_row(array(
-                    $doc['title'],
-                    $doc['doc'],
-                    $doc['views'],
-                    $doc['downloads'],
-                    $doc['views'] > 0
-                    ? round(($doc['downloads'] / $doc['views']) * 100, 1) . '%'
-                    : '',
-                ));
-            }
-
-            return new \WP_REST_Response(array(
-                'filename' => 'pdf-poster-insights-' . $from . '-to-' . $to . '.csv',
-                'csv' => implode("\r\n", $lines),
-            ), 200);
-        }
-
-        /** CSV row formatting. */
-        protected function csv_row($cells)
-        {
-            $out = array();
-
-            foreach ($cells as $cell) {
-                $out[] = '"' . str_replace('"', '""', (string) $cell) . '"';
-            }
-
-            return implode(',', $out);
-        }
-
-        /** Resolve date range. */
-        protected function resolve_range($data)
-        {
-            $today = current_time('Y-m-d');
-
-            $from_raw = isset($data['from'])
-                ? sanitize_text_field($data['from'])
-                : '';
-
-            $to_raw = isset($data['to'])
-                ? sanitize_text_field($data['to'])
-                : '';
-
-            $valid = function ($value) {
-                return (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)
-                    && strtotime($value);
-            };
-
-            if ($valid($from_raw) && $valid($to_raw)) {
-
-                $from = $from_raw;
-                $to = $to_raw;
-
-                if (strtotime($from) > strtotime($to)) {
-                    list($from, $to) = array($to, $from);
-                }
-
-            } else {
-
-                $days = isset($data['days'])
-                    ? (int) $data['days']
-                    : 30;
-
-                if (!in_array($days, array(1, 7, 30, 90), true)) {
-                    $days = 30;
-                }
-
-                $to = $today;
-
-                $from = gmdate(
-                    'Y-m-d',
-                    strtotime($to . ' -' . ($days - 1) . ' day')
-                );
-            }
-
-            $span = (int) round(
-                (strtotime($to) - strtotime($from)) / DAY_IN_SECONDS
-            ) + 1;
-
-            if ($span > 366) {
-                $span = 366;
-                $from = gmdate('Y-m-d', strtotime($to . ' -365 day'));
-            }
-
-            if ($span < 1) {
-                $span = 1;
-            }
-
-            return array($from, $to, $span);
         }
 
         /** Resolve document key. */
@@ -624,115 +356,10 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             }
 
             return sprintf(
+                /* translators: %s: short ID of a PDF embedded by URL. */
                 __('Embedded file · %s', 'pdf-poster'),
                 substr((string) $doc, 2, 6)
             );
-        }
-
-        /** Window totals. */
-        protected function window_totals($from, $to, $doc = '')
-        {
-            global $wpdb;
-
-            $table = Utils::pdfp_stats_table();
-
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $row = $wpdb->get_row(
-                $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                    "SELECT SUM(views) AS views,
-                            SUM(downloads) AS downloads,
-                            SUM(prints) AS prints
-                     FROM {$table}
-                     WHERE day BETWEEN %s AND %s" . ($doc ? " AND doc_id = %s" : ""),
-                    $doc ? array($from, $to, $doc) : array($from, $to)
-                ),
-                ARRAY_A
-            );
-
-            return array(
-                'views' => isset($row['views']) ? (int) $row['views'] : 0,
-                'downloads' => isset($row['downloads']) ? (int) $row['downloads'] : 0,
-                'prints' => isset($row['prints']) ? (int) $row['prints'] : 0,
-            );
-        }
-
-        /** Ranked documents. */
-        protected function window_docs($from, $to, $limit = 20, $doc = '')
-        {
-            global $wpdb;
-
-            $table = Utils::pdfp_stats_table();
-
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $rows = $wpdb->get_results(
-                $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                    "SELECT doc_id,
-                            MAX(post_id) AS post_id,
-                            MAX(origin_post_id) AS origin_post_id,
-                            SUM(views) AS views,
-                            SUM(downloads) AS downloads
-                     FROM {$table}
-                     WHERE day BETWEEN %s AND %s" . ($doc ? " AND doc_id = %s" : "") . "
-                     GROUP BY doc_id
-                     ORDER BY views DESC, downloads DESC
-                     LIMIT %d",
-                    $doc
-                    ? array($from, $to, $doc, (int) $limit)
-                    : array($from, $to, (int) $limit)
-                ),
-                ARRAY_A
-            );
-
-            $out = array();
-
-            foreach ((array) $rows as $row) {
-
-                $post_id = (int) $row['post_id'];
-
-                if ($post_id && !current_user_can('edit_post', $post_id)) {
-                    continue;
-                }
-
-                $title = $post_id
-                    ? $this->plain_title($post_id)
-                    : '';
-
-                $origin = array();
-
-                if ($title === '') {
-
-                    $origin = $this->origin_of(
-                        (int) $row['origin_post_id'],
-                        $row['doc_id']
-                    );
-
-                    if (empty($origin)) {
-                        continue;
-                    }
-
-                    $title = sprintf(
-                        __('Embedded file · %s', 'pdf-poster'),
-                        substr((string) $row['doc_id'], 2, 6)
-                    );
-                }
-
-                $out[] = array(
-                    'doc' => $row['doc_id'],
-                    'postId' => $post_id,
-                    'title' => $title,
-                    'editUrl' => $post_id
-                        ? get_edit_post_link($post_id, 'raw')
-                        : '',
-                    'isEmbed' => $post_id === 0,
-                    'origin' => $origin,
-                    'views' => (int) $row['views'],
-                    'downloads' => (int) $row['downloads'],
-                );
-            }
-
-            return $out;
         }
 
         /** Get most recent origin. */
@@ -745,10 +372,10 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             return (int) $wpdb->get_var(
                 $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                     "SELECT MAX(origin_post_id)
-                     FROM {$table}
+                     FROM %i
                      WHERE doc_id = %s",
+                    $table,
                     $doc
                 )
             );
@@ -764,11 +391,15 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             return (int) $wpdb->get_var(
                 $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                     "SELECT COUNT(DISTINCT doc_id)
-                     FROM {$table}
-                     WHERE day BETWEEN %s AND %s" . ($doc ? " AND doc_id = %s" : ""),
-                    $doc ? array($from, $to, $doc) : array($from, $to)
+                     FROM %i
+                     WHERE day BETWEEN %s AND %s
+                       AND (%s = '' OR doc_id = %s)",
+                    $table,
+                    $from,
+                    $to,
+                    (string) $doc,
+                    (string) $doc
                 )
             );
         }

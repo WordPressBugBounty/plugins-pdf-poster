@@ -267,6 +267,6 @@
             "install-path": "../oomphinc/composer-installers-extender"
         }
     ],
-    "dev": true,
+    "dev": false,
     "dev-package-names": []
 }
